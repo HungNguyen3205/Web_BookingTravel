@@ -12,7 +12,6 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
-    "db:import-legacy": "tsx --env-file-if-exists=.env scripts/import-legacy.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "user:password": "tsx --env-file-if-exists=.env scripts/set-password.ts"
   },

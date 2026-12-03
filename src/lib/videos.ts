@@ -2,12 +2,12 @@
  * "Video" reel — vertical videos that play right on the page (Reels / Shorts style).
  *
  * Add a video by adding an entry below. Three kinds of source:
- *  - src:      an .mp4 in web/public/videos (vertical 9:16, H.264, ideally ≤ 15 MB). Plays muted on the card
+ *  - src:      an .mp4 in public/videos (vertical 9:16, H.264, ideally ≤ 15 MB). Plays muted on the card
  *              while it is on screen; tapping opens the full player with sound.        → best experience
  *  - youtube:  the id of a YouTube Short / video (the part after /shorts/ or ?v=).
  *  - facebook: the full URL of a PUBLIC Facebook video or reel.
  * YouTube / Facebook cards show the poster and play in the full player.
- * `poster` is a file in web/public (e.g. "videos/hoi-an-lanterns.jpg" or "images/places/hoi-an.jpg").
+ * `poster` is a file in public (e.g. "videos/hoi-an-lanterns.jpg" or "images/places/hoi-an.jpg").
  * The sample clips are royalty-free stock (see public/videos/CREDITS.md) — replace them with Mr. Lam's own trips.
  */
 type L3 = { en: string; vi: string; ko: string };

@@ -3,10 +3,10 @@
  *
  * Adding a video:
  *  - Self-hosted (best: autoplays muted while scrolling): put an .mp4 (vertical 9:16, ≤ 15 MB, H.264)
- *    in web/public/videos/ and set `video: "/videos/your-file.mp4"`.
+ *    in public/videos/ and set `video: "/videos/your-file.mp4"`.
  *  - Facebook: set `facebook` to the post/reel URL (must be public). The card opens it in a player.
  *  - Neither: the poster image is shown with a slow cinematic zoom.
- * `poster` is a file in web/public/images/. `book` pre-selects that service in the booking form.
+ * `poster` is a file in public/images/. `book` pre-selects that service in the booking form.
  */
 export type StoryCategory = "heritage" | "nature" | "culture" | "road";
 

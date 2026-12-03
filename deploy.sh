@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cập nhật & build lại website trên cPanel.
-#   Lần đầu và mỗi lần cập nhật:  cd ~/danangdriverguide/web && bash deploy.sh
+#   Lần đầu và mỗi lần cập nhật:  cd ~/danangdriverguide && bash deploy.sh
 # Cần có sẵn file .env trong thư mục này (DATABASE_URL hoặc PGLITE_DIR, SITE_URL, ADMIN_*...).
 set -Eeuo pipefail
 

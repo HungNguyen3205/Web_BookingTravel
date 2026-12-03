@@ -1,23 +1,64 @@
-# DNDRIVERGUIDE — Booking Travel
-Website song ngữ Anh/Việt và hệ thống quản trị tour, xe riêng cho Da Nang Driver-Guide Team. Sử dụng hình ảnh do chủ dự án cung cấp.
+# DNDRIVERGUIDE — Next.js
+
+Phiên bản mới của website đặt tour và hệ thống quản trị: **Next.js 16 (App Router) + TypeScript + Drizzle ORM + PostgreSQL**.
 
 ## Chạy local
-Yêu cầu Node.js 24+ (SQLite tích hợp sẵn, không cần cài dependency).
+
+Không cần cài PostgreSQL: khi không có `DATABASE_URL`, ứng dụng dùng **PGlite** (PostgreSQL thật biên dịch sang WASM), dữ liệu nằm trong `data/pglite/`.
+
 ```bash
-ADMIN_USER=admin ADMIN_PASSWORD='replace-with-your-strong-password' npm start
+cp .env.example .env            # điền ADMIN_PASSWORD (≥ 12 ký tự)
+npm install
+npm run db:setup                # tạo bảng + dữ liệu mặc định + tài khoản admin đầu tiên
+npm run dev                     # http://localhost:3000
 ```
-Mở http://localhost:3000, Admin tại http://localhost:3000/admin. Biến ADMIN_PASSWORD tối thiểu 12 ký tự chỉ tạo tài khoản quản trị lần đầu. Không lưu mật khẩu trong Git.
 
-## Chức năng
-- Trang chủ, danh mục tour/xe, tour miền Trung 5 ngày, liên hệ WhatsApp/Zalo.
-- Đặt dịch vụ trực tuyến, lưu booking vào SQLite, tạo mã xác nhận yêu cầu.
-- Admin: dashboard, booking, tour, transfer, điều phối, xe, tài xế, CRM, bảng giá, chi phí, CMS, tài khoản và phân quyền.
-- Quản lý trạng thái/giá booking, báo cáo cơ bản và CSV. Cảnh báo trùng phân công xe/tài xế cùng ngày.
-- Mỗi dịch vụ chưa có giá sẽ hiển thị yêu cầu báo giá. Giá bảng giá riêng dùng để tham chiếu; nhân viên xác nhận giá booking.
-- Dữ liệu demo danh mục lấy từ ảnh. Không có đánh giá giả, giá thực tế hay tài xế/xe giả.
+> PGlite chỉ cho **một** tiến trình mở database. Tắt `npm run dev` trước khi chạy các lệnh `db:*`.
 
-## Triển khai
-Chạy ứng dụng Node trên máy chủ có volume bền vững cho DATA_DIR (mặc định data/). Đặt PORT theo hosting, SECURE_COOKIE=true khi dùng HTTPS. Sao lưu SQLite định kỳ. Cấu hình reverse proxy HTTPS và giới hạn request. Không triển khai trên GitHub Pages vì cần backend.
+## Lệnh database
 
-## Phạm vi cần hoàn thiện trước vận hành chính thức
-Xác nhận bảng giá, chính sách hủy, điều kiện vé tham quan/khách sạn, hình ảnh xe thực tế và sức chứa. Cấu hình tên miền, email thông báo, thông tin pháp lý và bảo mật dữ liệu khách. Chưa có thanh toán trực tuyến, tài xế đăng nhập riêng hay tích hợp hệ thống email; website gửi yêu cầu để nhân viên xác nhận.
+| Lệnh | Việc làm |
+|---|---|
+| `npm run db:generate` | Sinh file migration SQL mới sau khi sửa `src/db/schema.ts` |
+| `npm run db:migrate` | Áp các migration chưa chạy |
+| `npm run db:seed` | Thêm dữ liệu mặc định vào bảng còn trống (chạy lại an toàn) |
+| `npm run db:setup` | `migrate` + `seed` |
+
+Quy trình thay đổi cấu trúc dữ liệu: sửa `src/db/schema.ts` → `npm run db:generate` → xem lại file SQL trong `drizzle/` → `npm run db:migrate` → commit cả schema lẫn migration.
+
+## Cấu trúc
+
+```
+src/db/schema.ts        Toàn bộ bảng, enum, chỉ mục, quan hệ
+src/db/index.ts         Kết nối: PostgreSQL (DATABASE_URL) hoặc PGlite
+src/db/seed-data.ts     Danh mục tour/xe, lịch trình 5 ngày, cài đặt mặc định
+src/lib/auth/password.ts  Băm mật khẩu scrypt — tương thích tài khoản cũ
+src/app/[lang]/         Website khách: layout (font, SEO, hreflang), trang chủ, Server Action đặt chỗ
+src/components/site/    Các phần giao diện (hero, tour, hành trình, form đặt chỗ, hiệu ứng)
+src/lib/catalog.ts      Đọc danh mục cho website — cache 1 giờ, xoá cache bằng revalidateTag("catalog")
+src/lib/booking.ts      Kiểm tra dữ liệu (zod) + tạo booking trong transaction
+src/proxy.ts            "/" → "/vi" | "/en"; chặn sớm /admin khi chưa có cookie phiên
+src/app/admin/          Cổng quản trị: login, (panel)/ tổng quan, tour, khách đăng ký, nhân viên…
+src/lib/auth/           Mật khẩu, phiên đăng nhập, DAL (requirePage / requireAction), quyền theo vai trò
+src/lib/admin/          Truy vấn & quy tắc nghiệp vụ admin (bảng tour & lượt đăng ký, tài chính theo tháng, CRM)
+src/components/admin/   UI admin dùng chung (ui.tsx, entity-form.tsx: form giữ dữ liệu khi lỗi + nút xóa có xác nhận)
+src/app/api/health      Kiểm tra server + database
+drizzle/                Migration SQL (commit vào git)
+scripts/                migrate, seed, set-password
+```
+
+## Triển khai lên cPanel (danangdriverguide.com)
+
+Code nằm ở `~/danangdriverguide` trên server; app trong **Setup Node.js App**: Node 22, Application root `danangdriverguide`,
+Application URL `danangdriverguide.com`, startup file `.next/standalone/server.js`. Biến môi trường để trong `.env`
+(`DATABASE_URL`, `SITE_URL`, `SECURE_COOKIE=true`, `ADMIN_USER`, `ADMIN_PASSWORD`).
+
+Lần đầu và mỗi lần cập nhật:
+
+```bash
+cd ~/danangdriverguide && bash deploy.sh
+```
+
+`deploy.sh` kéo code, `npm ci`, build bằng webpack trong một tiến trình (hosting chia sẻ giới hạn số luồng, không chạy được Turbopack),
+gom file tĩnh vào `.next/standalone`, chạy migrate + seed rồi khởi động lại app. Log ghi vào `deploy.log`.
+Kiểm tra sức khỏe: `GET /api/health` (trả `{"ok":true,...}`).
