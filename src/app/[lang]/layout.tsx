@@ -1,25 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Gowun_Batang, Noto_Sans_KR, Roboto } from "next/font/google";
+import { Noto_Sans_KR, Roboto } from "next/font/google";
 import { notFound } from "next/navigation";
 import { isLocale, locales, ogLocales, type Locale } from "@/lib/i18n";
 import { marketFor, siteUrl } from "@/lib/market";
 import "./site.css";
 import "./pages.css";
-import "./themes/phohoi.css";
+import "./themes/royal.css";
 import "./themes/hanji.css";
 
 // Roboto for headings and body (ships Vietnamese glyphs). site.css maps both --serif and --sans to it.
 const roboto = Roboto({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "700"],
+  weight: "variable", // every weight from 100 to 900 is real Roboto, never a synthesized bold
   style: ["normal", "italic"],
   variable: "--font-roboto",
   display: "swap",
 });
 
-// Korean market: Noto Sans KR for Hangul body text, Gowun Batang (a calligraphic Korean serif) for headings.
+// Roboto has no Hangul: on /ko, Noto Sans KR fills in the Korean glyphs only (Latin text stays Roboto).
 const notoKr = Noto_Sans_KR({ weight: ["400", "500", "700"], variable: "--font-kr", display: "swap", preload: false });
-const gowun = Gowun_Batang({ weight: ["400", "700"], variable: "--font-kr-serif", display: "swap", preload: false });
 
 
 export function generateStaticParams() {
@@ -72,7 +71,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} data-theme={marketFor(lang).theme} className={`${roboto.variable} ${notoKr.variable} ${gowun.variable}`}>
+    <html lang={lang} data-theme={marketFor(lang).theme} className={`${roboto.variable} ${notoKr.variable}`}>
       <body className="is-loading">
         <div id="preloader" aria-hidden="true">
           <div className="pre-mark">

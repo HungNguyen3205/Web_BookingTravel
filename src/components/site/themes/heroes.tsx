@@ -20,7 +20,7 @@ type HeroProps = {
 /** Home hero — a different scene for every market. */
 export function HomeHero(props: HeroProps) {
   const theme: Theme = marketFor(props.locale).theme;
-  if (theme === "phohoi") return <PhoHoiHero {...props} />;
+  if (theme === "royal") return <RoyalHero {...props} />;
   if (theme === "hanji") return <HanjiHero {...props} />;
   return <HeritageHero {...props} />;
 }
@@ -105,141 +105,92 @@ function HeritageHero(props: HeroProps) {
   );
 }
 
-/* ---------- VI · phố Hội: sunset, roof tiles, lantern strings, flower lanterns on the river ---------- */
+/* ---------- VI · royal: the logo's royal blue & gold — ribbons sweeping around an oval frame, Da Nang skyline ---------- */
 
-const strings = [
-  { y: 70, sag: 60, n: 9, x0: -20, x1: 760 },
-  { y: 40, sag: 70, n: 10, x0: 640, x1: 1460 },
-];
-const floats = Array.from({ length: 14 }, (_, i) => ({ x: (i * 71) % 100, y: 80 + ((i * 13) % 16), d: 18 + ((i * 7) % 14), delay: -((i * 3.1) % 20), s: 0.6 + ((i * 5) % 6) / 10 }));
-const lanternColors = ["#e8432f", "#f2b632", "#d9302c", "#f08a2c", "#c72c48", "#f6c453"];
+const PLANE_PATH = "M-60 300 C 300 120, 700 80, 1000 150 S 1400 240, 1520 120";
 
-function catenary(x0: number, x1: number, y: number, sag: number) {
-  return `M${x0} ${y} Q${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}`;
-}
-function pointOn(x0: number, x1: number, y: number, sag: number, t: number) {
-  const cx = (x0 + x1) / 2,
-    cy = y + sag * 2;
-  return { x: (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t ** 2 * x1, y: (1 - t) ** 2 * y + 2 * (1 - t) * t * cy + t ** 2 * y };
-}
-
-function PhoHoiHero(props: HeroProps) {
+function RoyalHero(props: HeroProps) {
   return (
-    <section className="hero hero-phohoi" id="hero">
+    <section className="hero hero-royal" id="hero">
       <svg className="scape" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs>
-          <radialGradient id="ph-sun" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#fff1c2" />
-            <stop offset=".3" stopColor="#f8c45a" stopOpacity=".8" />
-            <stop offset="1" stopColor="#f39a3c" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="ph-river" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c8582c" />
-            <stop offset=".35" stopColor="#5a1a14" />
-            <stop offset="1" stopColor="#240706" />
+          <linearGradient id="ry-gold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#a87a22" />
+            <stop offset=".35" stopColor="#f0d27f" />
+            <stop offset=".55" stopColor="#fbeab2" />
+            <stop offset="1" stopColor="#b8892c" />
           </linearGradient>
-          <pattern id="ph-tiles" width="16" height="10" patternUnits="userSpaceOnUse">
-            <path d="M0 10 Q4 2 8 10 Q12 2 16 10" fill="none" stroke="#4a1410" strokeWidth="1.4" />
-          </pattern>
+          <linearGradient id="ry-blue" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#2f63d6" stopOpacity="0" />
+            <stop offset=".5" stopColor="#4f86ff" />
+            <stop offset="1" stopColor="#2f63d6" stopOpacity=".2" />
+          </linearGradient>
+          <linearGradient id="ry-city" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1d3f9e" stopOpacity=".55" />
+            <stop offset="1" stopColor="#0a1d55" stopOpacity=".9" />
+          </linearGradient>
         </defs>
-        {/* sun */}
-        <g className="layer" data-depth=".08">
-          <circle cx="980" cy="560" r="300" fill="url(#ph-sun)" />
-          <circle cx="980" cy="560" r="80" fill="#fff0c4" opacity=".95" />
+        {/* Da Nang skyline: towers, the Sun Wheel, the Dragon Bridge */}
+        <g className="layer" data-depth=".12" fill="url(#ry-city)" opacity=".55">
+          <path d="M0 900 V720 h50 v-40 h40 v60 h30 v-110 h44 v110 h26 v-70 h38 v70 h40 v-150 h34 v-20 h20 v170 h46 v-60 h40 v60 h30 v-90 h50 v90 h120 v-40 h40 v40 h60 v-130 h30 v-30 h24 v160 h40 v-80 h44 v80 h70 v-60 h36 v60 h50 v-120 h46 v120 h40 v-50 h50 v50 h60 v-90 h40 v90 H1440 V900Z" />
+          <g className="royal-wheel" stroke="#2c56c4" strokeWidth="2" fill="none" opacity=".8">
+            <circle cx="1180" cy="560" r="96" />
+            <circle cx="1180" cy="560" r="10" fill="#2c56c4" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i * Math.PI) / 6;
+              return <line key={i} x1="1180" y1="560" x2={1180 + 96 * Math.cos(a)} y2={560 + 96 * Math.sin(a)} />;
+            })}
+          </g>
+          <path d="M1150 720 L1180 560 L1210 720" stroke="#2c56c4" strokeWidth="4" fill="none" opacity=".8" />
         </g>
-        {/* far rooftops */}
-        <g className="layer" data-depth=".16" fill="#7a2418" opacity=".55">
-          <path d="M0 600 V540 h60 l20-26 h70 l20 26 h40 v-30 l30-20 h80 l30 20 v30 h60 l16-22 h90 l16 22 h70 v-40 l26-18 h70 l26 18 v40 h60 l20-24 h80 l20 24 h90 v-30 l30-22 h90 l30 22 v30 h70 l18-20 h70 l18 20 h80 V600Z" />
-        </g>
-        {/* row houses with yin-yang tile roofs */}
-        <g className="layer" data-depth=".26">
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
-            const x = i * 150 - 20,
-              h = 120 + ((i * 37) % 60),
-              top = 640 - h;
-            return (
-              <g key={i}>
-                <rect x={x + 6} y={top} width="138" height={h + 20} fill={i % 3 === 1 ? "#d89a2a" : "#c4822a"} />
-                <rect x={x + 6} y={top} width="138" height={h + 20} fill="#3a0e0c" opacity={0.45 + (i % 2) * 0.1} />
-                <path d={`M${x - 6} ${top + 4} Q${x + 75} ${top - 34} ${x + 156} ${top + 4} L${x + 150} ${top + 14} L${x} ${top + 14}Z`} fill="#4a1410" />
-                <path d={`M${x - 6} ${top + 4} Q${x + 75} ${top - 34} ${x + 156} ${top + 4}`} fill="url(#ph-tiles)" opacity=".6" />
-                <g className="win" fill="#ffd27a">
-                  <rect x={x + 26} y={top + 40} width="26" height="34" rx="2" style={cssVars({ "--d": `${i * 0.4}s` })} />
-                  <rect x={x + 96} y={top + 40} width="26" height="34" rx="2" style={cssVars({ "--d": `${i * 0.4 + 1}s` })} />
-                  <rect x={x + 56} y={top + 92} width="36" height={h - 70} rx="2" opacity=".75" style={cssVars({ "--d": `${i * 0.3}s` })} />
-                </g>
-              </g>
-            );
-          })}
-        </g>
-        {/* Japanese covered bridge */}
-        <g className="layer" data-depth=".34">
-          <path d="M520 668 Q720 600 920 668 V690 H520Z" fill="#2a0806" />
-          <rect x="600" y="600" width="240" height="48" fill="#3a0e0c" />
-          <path d="M570 606 Q720 548 870 606 L860 618 H580Z" fill="#240706" />
-          <path d="M570 606 Q720 548 870 606" fill="url(#ph-tiles)" opacity=".7" />
-          <path d="M690 560 h60 l10 14 h-80Z" fill="#240706" />
-          <g fill="#ffcc6a">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <rect key={i} x={616 + i * 46} y="614" width="22" height="22" rx="2" className="win" style={cssVars({ "--d": `${i * 0.5}s` })} />
-            ))}
+        <g className="layer" data-depth=".22">
+          <path d="M0 790 H1440" stroke="#e6c36a" strokeOpacity=".35" />
+          <path d="M380 790 C 520 720, 660 720, 800 790 C 940 720, 1080 720, 1220 790" fill="none" stroke="url(#ry-gold)" strokeWidth="4" opacity=".4" />
+          <rect y="790" width="1440" height="110" fill="#081a4a" />
+          <g className="shimmer" stroke="#e6c36a" strokeLinecap="round">
+            <path d="M200 820h140" />
+            <path d="M560 840h90" opacity=".6" />
+            <path d="M860 826h160" opacity=".5" />
+            <path d="M1180 850h80" opacity=".4" />
           </g>
         </g>
-        {/* river with reflections */}
-        <g className="layer" data-depth=".42">
-          <rect y="680" width="1440" height="220" fill="url(#ph-river)" />
-          <g className="shimmer" stroke="#ffd27a" strokeLinecap="round">
-            <path d="M900 712h160" />
-            <path d="M930 740h100" opacity=".7" />
-            <path d="M860 772h220" opacity=".5" />
-            <path d="M600 720h80" opacity=".5" />
-            <path d="M300 760h120" opacity=".4" />
-          </g>
+        {/* the logo's sweeping ribbons */}
+        <g className="layer" data-depth=".06">
+          <path className="ribbon" d="M-80 640 C 260 420, 700 900, 1100 520 S 1420 160, 1540 260" stroke="url(#ry-blue)" strokeWidth="26" opacity=".45" style={cssVars({ "--d": ".2s" })} />
+          <path className="ribbon" d="M-80 690 C 300 470, 720 930, 1120 560 S 1440 200, 1540 300" stroke="url(#ry-gold)" strokeWidth="3" style={cssVars({ "--d": ".5s" })} />
+          <path className="ribbon" d="M-80 150 C 400 40, 900 120, 1540 40" stroke="url(#ry-gold)" strokeWidth="1.2" opacity=".5" style={cssVars({ "--d": ".8s" })} />
         </g>
-        {/* lantern strings */}
-        <g className="strings">
-          {strings.map((s, si) => (
-            <g key={si}>
-              <path d={catenary(s.x0, s.x1, s.y, s.sag)} fill="none" stroke="#2a0806" strokeWidth="1.5" opacity=".8" />
-              {Array.from({ length: s.n }, (_, i) => {
-                const p = pointOn(s.x0, s.x1, s.y, s.sag, (i + 0.5) / s.n);
-                const c = lanternColors[(i + si * 3) % lanternColors.length];
-                return (
-                  <g key={i} className="hang" style={cssVars({ "--o": `${p.x}px ${p.y}px`, "--d": `${-(i * 0.7 + si)}s` })}>
-                    <line x1={p.x} y1={p.y} x2={p.x} y2={p.y + 14} stroke="#2a0806" />
-                    <ellipse cx={p.x} cy={p.y + 34} rx="15" ry="20" fill={c} />
-                    <ellipse cx={p.x} cy={p.y + 34} rx="15" ry="20" fill="url(#ph-sun)" opacity=".55" />
-                    <rect x={p.x - 7} y={p.y + 12} width="14" height="4" fill="#2a0806" />
-                    <rect x={p.x - 7} y={p.y + 52} width="14" height="4" fill="#2a0806" />
-                    <line x1={p.x} y1={p.y + 56} x2={p.x} y2={p.y + 70} stroke={c} strokeWidth="2" />
-                  </g>
-                );
-              })}
-            </g>
-          ))}
+        {/* a plane flying the ribbon line */}
+        <g className="royal-plane">
+          <path transform="scale(-1.1 1.1)" d="M-14 -3 L4 -3 L14 -14 L19 -14 L13 -3 L22 -3 L26 -8 L29 -8 L27 0 L29 8 L26 8 L22 3 L13 3 L19 14 L14 14 L4 3 L-14 3 Q-18 0 -14 -3Z" fill="#4f86ff" />
+          <animateMotion dur="26s" repeatCount="indefinite" rotate="auto" path={PLANE_PATH} />
         </g>
       </svg>
-      {/* flower lanterns drifting on the river */}
-      <div className="hoadang" aria-hidden="true">
-        {floats.map((f, i) => (
-          <i key={i} style={cssVars({ "--x": `${f.x}%`, "--y": `${f.y}%`, "--dur": `${f.d}s`, "--delay": `${f.delay}s`, "--s": f.s })} />
-        ))}
-      </div>
       <div className="hero-inner">
         <HeroCopy
           {...props}
-          eyebrow="ĐÀ NẴNG · HỘI AN · HUẾ"
+          eyebrow="ĐÀ NẴNG · HỘI AN · HUẾ · TOUR RIÊNG"
           badges={
             <>
-              <span>✓ Xe 4 · 7 · 16 chỗ</span>
-              <span>✓ Không cọc</span>
-              <span>✓ Thanh toán ngày cuối</span>
+              <span>
+                <b>15+ năm</b> kinh nghiệm
+              </span>
+              <span>Đội ngũ HDV kiêm lái xe</span>
+              <span>Không cọc · thanh toán ngày cuối</span>
             </>
           }
         />
-        <div className="arch-frame fade-up" style={cssVars({ "--d": ".9s" })} aria-hidden="true">
-          <Crossfade images={props.images} sizes="(max-width: 900px) 70vw, 420px" />
-          <span className="arch-tag">Phố Hội · lên đèn</span>
+        <div className="oval fade-up" style={cssVars({ "--d": ".9s" })} aria-hidden="true">
+          <span className="oval-ring r2" />
+          <span className="oval-ring" />
+          <div className="oval-photo">
+            <Crossfade images={props.images} sizes="(max-width: 900px) 70vw, 440px" />
+          </div>
+          <div className="oval-badge">
+            <strong>15+</strong>
+            <span>năm kinh nghiệm</span>
+          </div>
+          <span className="oval-plaque">Premium &amp; Tailor-Made</span>
         </div>
       </div>
       <a className="scroll-cue" href="#manifesto">

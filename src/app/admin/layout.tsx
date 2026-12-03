@@ -4,7 +4,7 @@ import "../globals.css";
 
 const roboto = Roboto({
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "700"],
+  weight: "variable", // every weight from 100 to 900 is real Roboto, never a synthesized bold
   style: ["normal", "italic"],
   variable: "--font-roboto",
   display: "swap",

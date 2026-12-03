@@ -107,7 +107,7 @@ nav a[aria-current=page]::after{transform:scaleX(1)}
 .channel-whatsapp .channel-icon{background:#1ea952}
 .channel-zalo .channel-icon{background:#0068ff}
 .channel-fb .channel-icon{background:#1877f2}
-.channel-fb .channel-icon b{font-size:24px;font-family:Georgia,serif}
+.channel-fb .channel-icon b{font-size:24px;font-weight:700}
 .fab.call{background:var(--gold);color:var(--night)}
 .fab.call svg{width:24px;height:24px}
 

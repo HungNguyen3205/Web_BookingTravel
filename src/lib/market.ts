@@ -5,10 +5,10 @@ import type { Locale } from "./i18n";
  * Adding a country = a locale in i18n.ts + an entry here + a theme stylesheet / hero in components/site/themes.
  *
  * - heritage (EN, international): night navy & gold, lanterns over the Dragon Bridge — Vietnam as a story.
- * - phohoi   (VI, domestic):      Hội An lacquer red & wall yellow, yin-yang roof tiles, flower lanterns — familiar & warm.
+ * - royal    (VI, domestic):      the logo's royal blue & ribbon gold on warm white — lean, premium, for well-off travellers.
  * - hanji    (KO):                hanji paper, 일월오봉도 sun-moon-five-peaks, 색동 stripes, 쪽빛 indigo — feels Korean.
  */
-export type Theme = "heritage" | "phohoi" | "hanji";
+export type Theme = "heritage" | "royal" | "hanji";
 export type Channel = "whatsapp" | "zalo" | "phone";
 
 export type Market = {
@@ -21,7 +21,7 @@ export type Market = {
 
 export const markets: Record<Locale, Market> = {
   en: { theme: "heritage", channels: ["whatsapp", "zalo"], themeColor: "#06152b" },
-  vi: { theme: "phohoi", channels: ["zalo", "phone", "whatsapp"], themeColor: "#3a0e0c" },
+  vi: { theme: "royal", channels: ["zalo", "phone", "whatsapp"], themeColor: "#071436" },
   ko: { theme: "hanji", channels: ["whatsapp", "zalo"], themeColor: "#f6f1e7" },
 };
 
@@ -61,3 +61,9 @@ export function contactLinks(settings: { phone: string; whatsapp: string; zalo: 
 export const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
 
 export const FACEBOOK_URL = "https://www.facebook.com/share/1GsNMQJB74/";
+
+/** Office address (shown in the footer). */
+export const ADDRESS = "1081 Ngô Quyền, phường An Hải, TP. Đà Nẵng";
+
+/** Years Mr. Lam has led the driver-guide team — the headline selling point. */
+export const YEARS_EXPERIENCE = 15;

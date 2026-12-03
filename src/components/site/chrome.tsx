@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
-import { contactLinks, FACEBOOK_URL, href, marketFor, section, type Channel } from "@/lib/market";
+import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, section, type Channel } from "@/lib/market";
 import { WhatsAppIcon } from "./icons";
 
 /** Site footer + floating contact buttons, shared by every page. Reads the cached site settings. */
@@ -24,13 +25,11 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
       <footer id="footer">
         <div className="foot-motif" aria-hidden="true" />
         <div className="foot-sign">
-          {t("Your journey.", "Hành trình của bạn.", "당신의 여정.")} <em>{t("Your pace.", "Nhịp độ của bạn.", "당신의 속도.")}</em>
+          {t("Your journey.", "Hành trình của bạn.", "당신의 여정.")} <em>{t("Your pace.", "Nhịp điệu của bạn.", "당신의 속도.")}</em>
         </div>
         <div className="foot-grid">
           <div>
-            <strong className="brand">
-              Da Nang <span>Driver-Guide</span>
-            </strong>
+            <Image className="foot-logo" src="/images/logo.webp" alt={BRAND} width={900} height={600} sizes="220px" />
             <p>
               {t(
                 "Private driver & local guide in Da Nang, Hoi An and Hue. Private trips only — no deposit, pay on the last day.",
@@ -38,6 +37,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                 "다낭 · 호이안 · 후에 프라이빗 기사 겸 현지 가이드. 100% 단독 여행 — 선금 없이 마지막 날 결제.",
               )}
             </p>
+            <p className="foot-address">{ADDRESS}</p>
           </div>
           <div>
             <small>{t("Contact", "Liên hệ", "문의")}</small>

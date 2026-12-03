@@ -5,7 +5,7 @@ import { todayInVietnam } from "@/lib/booking";
 import { getCatalog } from "@/lib/catalog";
 import { pick, translator, type Locale } from "@/lib/i18n";
 import { getDestination } from "@/lib/destinations";
-import { contactLinks, FACEBOOK_URL, href, marketFor, section } from "@/lib/market";
+import { contactLinks, FACEBOOK_URL, href, marketFor, section, YEARS_EXPERIENCE } from "@/lib/market";
 import { l3, viewDays, viewHero, viewServices } from "@/lib/views";
 import { SectionHead } from "./blocks";
 import { BookingForm } from "./booking-form";
@@ -45,14 +45,14 @@ export async function Home({ locale }: { locale: Locale }) {
 
   const manifesto = t(
     "We do not simply drive you from place to place. We open the doors of Central Vietnam — misty mountain passes, lantern-lit rivers and imperial gardens — at the pace your heart chooses.",
-    "Chúng tôi không chỉ đưa bạn đi từ nơi này đến nơi khác. Chúng tôi mở cánh cửa miền Trung — những con đèo mờ sương, dòng sông lung linh đèn lồng và cung điện cổ kính — theo đúng nhịp trái tim bạn chọn.",
+    "Mỗi chuyến đi dành riêng cho nhóm của quý khách — giờ khởi hành, điểm đón và thời gian tham quan đều linh hoạt, để miền Trung được khám phá đúng theo nhịp của quý khách.",
     "우리는 단순히 이곳에서 저곳으로 모셔다 드리지 않습니다. 안개 낀 고개, 등불이 반짝이는 강, 고즈넉한 황궁 — 베트남 중부의 문을 당신의 마음이 원하는 속도로 열어 드립니다.",
   );
   const promises: [IconName, string, string][] = [
-    ["shield", t("Private journeys", "Hành trình riêng", "프라이빗 여행"), t("No joining other tourists — just you and yours.", "Không ghép đoàn — chỉ bạn và người thân.", "다른 여행객과 합류 없이, 오직 당신과 일행만.")],
-    ["chat", t("Your driver is your guide", "Tài xế cũng là hướng dẫn viên", "기사님이 곧 가이드"), t("A local who knows every road — and the story behind it.", "Người địa phương thuộc từng con đường — và câu chuyện phía sau.", "모든 길과 그 뒤의 이야기를 아는 현지인.")],
-    ["wallet", t("No deposit", "Không đặt cọc", "선금 없음"), t("Transparent pricing with no hidden charges.", "Giá minh bạch, không phí ẩn.", "숨은 비용 없는 투명한 가격.")],
-    ["sun", t("Pay on the last day", "Thanh toán ngày cuối", "마지막 날 결제"), t("Relax first, settle up when the journey ends.", "Tận hưởng trước, thanh toán khi kết thúc.", "먼저 즐기시고, 여행이 끝나면 결제하세요.")],
+    ["shield", t("Private journeys", "Hành trình riêng", "프라이빗 여행"), t("No joining other tourists — just you and yours.", "Không ghép đoàn — chỉ quý khách và người thân.", "다른 여행객과 합류 없이, 오직 당신과 일행만.")],
+    ["chat", t("Your driver is your guide", "Hướng dẫn viên kiêm lái xe", "기사님이 곧 가이드"), t("A local who knows every road — and the story behind it.", "Gợi ý điểm chụp ảnh, quán ăn địa phương và khung giờ tham quan hợp lý.", "모든 길과 그 뒤의 이야기를 아는 현지인.")],
+    ["wallet", t("No deposit", "Không đặt cọc", "선금 없음"), t("Transparent pricing with no hidden charges.", "Báo giá theo lịch trình và loại xe, không phí ẩn.", "숨은 비용 없는 투명한 가격.")],
+    ["sun", t("Pay on the last day", "Thanh toán ngày cuối", "마지막 날 결제"), t("Relax first, settle up when the journey ends.", "Tận hưởng trọn vẹn, thanh toán vào ngày cuối hành trình.", "먼저 즐기시고, 여행이 끝나면 결제하세요.")],
   ];
   const fleet: [4 | 7 | 16, string, string][] = [
     [4, "Sedan", t("Couples & business travel", "Cặp đôi & công tác", "커플 & 출장")],
@@ -60,13 +60,13 @@ export async function Home({ locale }: { locale: Locale }) {
     [16, "Minivan", t("Groups & events", "Đoàn & sự kiện", "단체 & 행사")],
   ];
   const steps: [string, string][] = [
-    [t("Share your plans", "Chia sẻ kế hoạch", "일정 알려주기"), t("Tell us dates, guests and dreams.", "Ngày đi, số khách và mong muốn.", "날짜, 인원, 하고 싶은 것을 알려주세요.")],
-    [t("Receive your quote", "Nhận báo giá", "견적 받기"), t("A personal itinerary and price.", "Lịch trình và giá riêng cho bạn.", "나만을 위한 일정과 가격.")],
+    [t("Share your plans", "Chia sẻ kế hoạch", "일정 알려주기"), t("Tell us dates, guests and dreams.", "Ngày đi, số khách và điểm muốn ghé.", "날짜, 인원, 하고 싶은 것을 알려주세요.")],
+    [t("Receive your quote", "Nhận báo giá", "견적 받기"), t("A personal itinerary and price.", "Lịch trình và giá riêng cho nhóm của quý khách.", "나만을 위한 일정과 가격.")],
     [t("Enjoy, pay last day", "Tận hưởng, trả ngày cuối", "즐기고 마지막 날 결제"), t("No deposit, no hidden fees.", "Không cọc, không phí ẩn.", "선금도, 숨은 비용도 없습니다.")],
   ];
   const stats: [number, string, string][] = [
+    [YEARS_EXPERIENCE, "+", t("Years of experience", "Năm kinh nghiệm", "년 이상 경력")],
     [3, "", t("Heritage cities", "Thành phố di sản", "유산 도시")],
-    [5, "", t("Day signature journey", "Ngày hành trình đặc trưng", "일 시그니처 여정")],
     [16, "", t("Seats — up to, private", "Chỗ — xe riêng tối đa", "인승까지 전용 차량")],
     [0, theme === "hanji" ? "원" : " ₫", t("Deposit required", "Tiền đặt cọc", "선금")],
   ];
@@ -79,7 +79,7 @@ export async function Home({ locale }: { locale: Locale }) {
         <div className="marquee-track">
           {[...PLACES[locale], ...PLACES[locale]].map((p, i) => (
             <span key={i}>
-              <span>{p}</span> <b>{theme === "hanji" ? "●" : theme === "phohoi" ? "✿" : "✦"}</b>
+              <span>{p}</span> <b>{theme === "hanji" ? "●" : theme === "royal" ? "◆" : "✦"}</b>
             </span>
           ))}
         </div>
@@ -106,6 +106,8 @@ export async function Home({ locale }: { locale: Locale }) {
           ))}
         </div>
       </section>
+
+      {theme === "royal" && <TeamBand />}
 
       {/* ---------- stories reel ---------- */}
       <section className="section stories" id="stories">
@@ -143,7 +145,7 @@ export async function Home({ locale }: { locale: Locale }) {
       </section>
 
       {theme === "hanji" && <KoreanPicks locale={locale} />}
-      {theme === "phohoi" && <VietRoutes settings={settings} />}
+      {theme === "royal" && <VietRoutes settings={settings} />}
 
       {/* ---------- signature journey ---------- */}
       {days.length > 0 && (
@@ -245,26 +247,28 @@ export async function Home({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="about-copy">
-          <p className="eyebrow reveal">{t("YOUR LOCAL DRIVER & GUIDE", "TÀI XẾ & HƯỚNG DẪN VIÊN ĐỊA PHƯƠNG", "현지 기사 겸 가이드")}</p>
+          <p className="eyebrow reveal">
+            {t(`TEAM LEADER · ${YEARS_EXPERIENCE}+ YEARS`, `TEAM LEADER · ${YEARS_EXPERIENCE}+ NĂM KINH NGHIỆM`, `팀 리더 · 경력 ${YEARS_EXPERIENCE}년+`)}
+          </p>
           <h2 className="reveal">
             {ko ? null : t("Meet ", "Gặp gỡ ")}
-            <em>{contact}</em>
+            <em>{vi ? "anh Lâm" : contact}</em>
             {ko ? " 기사님을 소개합니다" : null}
           </h2>
           <blockquote className="reveal">
-            “{t("Your journey. Your pace. Your experience.", "Hành trình của bạn. Nhịp độ của bạn. Trải nghiệm của bạn.", "당신의 여정. 당신의 속도. 당신의 경험.")}”
+            “{t("Your journey. Your pace. Your experience.", "Hành trình của bạn. Nhịp điệu của bạn. Trải nghiệm của bạn.", "당신의 여정. 당신의 속도. 당신의 경험.")}”
           </blockquote>
           <p className="reveal">
             {t(
-              "Born and raised in Central Vietnam, Mr. Lam is more than a driver — he is your guide behind the wheel. From the Hai Van Pass to the lanterns of Hoi An and the gates of Imperial Hue, he knows the photo stops, the hidden noodle shops and the quiet hours before the crowds arrive.",
-              "Sinh ra và lớn lên ở miền Trung, Mr. Lam không chỉ là tài xế — anh là hướng dẫn viên ngay sau tay lái. Từ đèo Hải Vân đến phố đèn lồng Hội An và cổng Đại Nội Huế, anh biết từng điểm chụp ảnh đẹp, những quán mì ẩn mình và cả giờ vắng khách nhất.",
-              "베트남 중부에서 나고 자란 람 기사님은 단순한 운전기사가 아닌, 운전대를 잡은 가이드입니다. 하이번 고개부터 호이안의 등불, 후에 황궁의 문까지 — 사진 명소, 숨은 국숫집, 그리고 인파가 몰리기 전의 한적한 시간을 알고 있습니다.",
+              `Born and raised in Central Vietnam, Mr. Lam leads a team of driver-guides with more than ${YEARS_EXPERIENCE} years of experience — he is your guide behind the wheel. From the Hai Van Pass to the lanterns of Hoi An and the gates of Imperial Hue, he knows the photo stops, the hidden noodle shops and the quiet hours before the crowds arrive.`,
+              `Anh Lâm là Team Leader của đội ngũ hướng dẫn viên kiêm lái xe, với hơn ${YEARS_EXPERIENCE} năm kinh nghiệm dẫn khách khắp miền Trung. Anh trực tiếp tư vấn lịch trình, gợi ý điểm dừng chụp ảnh, quán ăn địa phương và khung giờ tham quan phù hợp với từng nhóm.`,
+              `베트남 중부에서 나고 자란 람 기사님은 ${YEARS_EXPERIENCE}년 이상 경력의 드라이버 가이드 팀을 이끄는 팀 리더이자, 운전대를 잡은 가이드입니다. 하이번 고개부터 호이안의 등불, 후에 황궁의 문까지 — 사진 명소, 숨은 국숫집, 그리고 인파가 몰리기 전의 한적한 시간을 알고 있습니다.`,
             )}
           </p>
           <p className="reveal">
             {t(
               "Every trip is private and planned around you: no deposit, and you pay on the last day. Follow our Facebook page “Da Nang – Hoi An & Hue Private Driver Guide” to see real journeys with travellers like you.",
-              "Mỗi chuyến đi đều riêng tư và lên kế hoạch theo bạn: không đặt cọc, thanh toán vào ngày cuối. Theo dõi trang Facebook “Da Nang – Hoi An & Hue Private Driver Guide” để xem những hành trình thật cùng du khách.",
+              "Mỗi chuyến đi dành riêng cho nhóm của quý khách: báo giá theo lịch trình và loại xe, không yêu cầu đặt cọc, thanh toán vào ngày cuối hành trình. Theo dõi trang Facebook “Da Nang – Hoi An & Hue Private Driver Guide” để xem những hành trình thật cùng du khách.",
               "모든 여행은 프라이빗하게, 오직 당신에게 맞춰 계획됩니다. 선금 없이 마지막 날 결제하세요. 페이스북 페이지 “Da Nang – Hoi An & Hue Private Driver Guide”에서 여행자들과 함께한 진짜 여정을 확인하세요.",
             )}
           </p>
@@ -300,7 +304,7 @@ export async function Home({ locale }: { locale: Locale }) {
               )}
             </h2>
             <p className="reveal">
-              {t("Share your plans and receive a personalized quote.", "Gửi yêu cầu để nhận báo giá theo lịch trình.", "일정을 알려주시면 맞춤 견적을 보내드립니다.")}
+              {t("Share your plans and receive a personalized quote.", "Quý khách chỉ cần gửi ngày đi, số lượng khách và những điểm muốn ghé để anh Lâm tư vấn lịch trình và báo giá.", "일정을 알려주시면 맞춤 견적을 보내드립니다.")}
             </p>
             <ol className="steps">
               {steps.map(([title, body], i) => (
@@ -396,6 +400,37 @@ function KoreanPicks({ locale }: { locale: Locale }) {
         </ol>
       </section>
     </>
+  );
+}
+
+/* ---------- VI only: the team leader band — the headline selling point ---------- */
+function TeamBand() {
+  return (
+    <section className="team" aria-label="Đội ngũ">
+      <div className="team-num reveal">
+        {YEARS_EXPERIENCE}
+        <sup>+</sup>
+      </div>
+      <div className="reveal" style={cssVars({ "--d": "120ms" })}>
+        <p className="eyebrow">TEAM LEADER · NĂM KINH NGHIỆM</p>
+        <h2>
+          Đội ngũ <b>hướng dẫn viên kiêm lái xe</b>, dẫn dắt bởi anh Lâm
+        </h2>
+        <p>
+          Một người vừa cầm lái vừa kể chuyện: quý khách không cần thuê riêng tài xế và hướng dẫn viên. Hơn {YEARS_EXPERIENCE} năm đưa khách
+          khắp Đà Nẵng, Hội An, Bà Nà Hills và Huế — biết đường, biết giờ, biết những điểm dừng đáng giá.
+        </p>
+        <div className="team-tags">
+          <span>Xe 4 · 7 · 16 chỗ</span>
+          <span>Đưa đón sân bay</span>
+          <span>Tour trong ngày &amp; 5 ngày</span>
+          <span>Lịch trình theo yêu cầu</span>
+        </div>
+      </div>
+      <a className="button reveal" href="#booking" style={cssVars({ "--d": "240ms" })}>
+        Nhận tư vấn <Icon name="arrow" />
+      </a>
+    </section>
   );
 }
 
