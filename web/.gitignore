@@ -45,3 +45,7 @@ next-env.d.ts
 
 # keep the documented env template
 !.env.example
+
+# cPanel deploy
+deploy.log
+/tmp/
