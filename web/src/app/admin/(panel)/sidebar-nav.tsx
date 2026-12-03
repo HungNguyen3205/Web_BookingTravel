@@ -1,0 +1,105 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { logout } from "../login/actions";
+
+export type NavItem = { href: string; label: string; icon: keyof typeof icons; group?: "more" };
+
+const icons = {
+  home: "M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10",
+  ticket: "M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4V8Zm10-2v12",
+  users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 10a6 6 0 0 1 12 0m1-10a3 3 0 1 0 0-6m2 16a5 5 0 0 0-3-4.6",
+  wallet: "M3 7h16a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2V7Zm0 0 12-4 2 4m-1 7h2",
+  tag: "M3 12V4h8l10 10-8 8L3 12Zm5-4h.01",
+  map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
+  file: "M6 3h9l4 4v14H6V3Zm9 0v4h4M9 12h7M9 16h5",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.6 7.6 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2l.4 2.6h5l.4-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
+  shield: "M12 3 4 6v6c0 4.5 3.4 8.4 8 9 4.6-.6 8-4.5 8-9V6l-8-3Z",
+} as const;
+
+/** Night-sky sidebar: the main sections are stops along a dashed route; extras sit below. */
+export function SidebarNav({ items, user }: { items: NavItem[]; user: { name: string; role: string } }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  const main = items.filter((i) => !i.group);
+  const more = items.filter((i) => i.group === "more");
+
+  const link = (item: NavItem, route: boolean) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      onClick={() => setOpen(false)}
+      aria-current={active(item.href) ? "page" : undefined}
+      className={`adm-stop flex items-center gap-3 rounded-2xl px-3 py-2 text-[15px] transition-colors ${
+        active(item.href) ? "bg-white/10 font-medium text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
+      }`}
+    >
+      <span className={route ? "adm-dot" : "grid w-[30px] place-items-center"}>
+        <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={icons[item.icon]} />
+        </svg>
+      </span>
+      {item.label}
+    </Link>
+  );
+
+  return (
+    <aside className="adm-side sticky top-0 z-30 text-white lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col">
+      <span className="adm-lantern" style={{ right: 34, top: 26 }} aria-hidden="true" />
+      <span className="adm-lantern" style={{ right: 70, top: 58, transform: "scale(.7)", animationDelay: "-3s" }} aria-hidden="true" />
+      <div className="flex items-center justify-between px-6 py-5 lg:py-7">
+        <Link href="/admin" className="text-xl font-semibold leading-none tracking-wide" onClick={() => setOpen(false)}>
+          Da Nang <span className="text-gold-light">Driver-Guide</span>
+          <small className="mt-2 block text-[10px] font-normal uppercase tracking-[0.32em] text-white/50">Quản lý tour</small>
+        </Link>
+        <button
+          type="button"
+          className="relative z-10 rounded-lg p-2 text-white/80 hover:bg-white/10 lg:hidden"
+          aria-label="Mở menu"
+          aria-expanded={open}
+          aria-controls="admin-nav"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d={open ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} />
+          </svg>
+        </button>
+      </div>
+
+      <div id="admin-nav" className={`${open ? "block" : "hidden"} relative z-10 border-t border-white/10 lg:flex lg:flex-1 lg:flex-col lg:border-0`}>
+        <nav className="flex flex-col px-3 py-3 lg:flex-1 lg:overflow-y-auto">
+          <p className="px-3 pb-2 text-[10px] uppercase tracking-[0.3em] text-white/40">Hành trình</p>
+          <div className="adm-route flex flex-col gap-1">{main.map((i) => link(i, true))}</div>
+          {more.length > 0 && (
+            <>
+              <p className="mt-6 px-3 pb-2 text-[10px] uppercase tracking-[0.3em] text-white/40">Khác</p>
+              <div className="flex flex-col gap-0.5">{more.map((i) => link(i, false))}</div>
+            </>
+          )}
+        </nav>
+        <div className="border-t border-white/10 px-6 py-4">
+          <Link href="/admin/account" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg hover:text-gold-light">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold font-semibold text-night">{user.name.slice(0, 1).toUpperCase()}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-medium">{user.name}</span>
+              <span className="block text-xs text-white/50">{user.role} · Tài khoản</span>
+            </span>
+          </Link>
+          <div className="mt-3 flex items-center gap-4 text-xs">
+            <Link href="/" className="text-white/60 hover:text-gold-light">
+              Xem website ↗
+            </Link>
+            <form action={logout}>
+              <button type="submit" className="text-white/60 hover:text-gold-light">
+                Đăng xuất
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}

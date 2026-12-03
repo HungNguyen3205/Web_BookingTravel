@@ -1,0 +1,121 @@
+/* ===================== KO · "한지 & 단청" — hanji paper, 일월오봉도, 색동 stripes, 쪽빛 indigo ===================== */
+html[data-theme=hanji]{
+ --ink:#1c1c1e;--night:#1a2a4f;--deep:#24386a;--gold:#c8402e;--gold-2:#f0b93a;--gold-3:#f7d98a;--jade:#2f6b4f;
+ --ivory:#f6f1e7;--paper:#fffdf8;--muted:#6b6660;--line:#e4dccb;--radius:26px;
+ --serif:var(--font-kr-serif),var(--font-kr),serif;--sans:var(--font-roboto),var(--font-kr),system-ui,sans-serif;
+ --saekdong:linear-gradient(90deg,#c8402e 0 16.6%,#f0b93a 0 33.3%,#2f6b4f 0 50%,#24508a 0 66.6%,#d9708f 0 83.3%,#fffdf8 0);
+ --saekdong-v:linear-gradient(180deg,#c8402e 0 16.6%,#f0b93a 0 33.3%,#2f6b4f 0 50%,#24508a 0 66.6%,#d9708f 0 83.3%,#fffdf8 0);
+ --hanji-tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme=hanji] body{background:var(--ivory) var(--hanji-tex);word-break:keep-all}
+[data-theme=hanji] em{font-style:normal;color:var(--gold)}
+[data-theme=hanji] ::selection{background:var(--gold-2);color:var(--ink)}
+[data-theme=hanji] h1,[data-theme=hanji] h2{letter-spacing:-.02em}
+[data-theme=hanji] .eyebrow{color:var(--gold);letter-spacing:3px}
+[data-theme=hanji] .eyebrow .line{height:3px;width:42px;background:var(--saekdong)}
+
+/* header: ink on paper */
+[data-theme=hanji] header{color:var(--ink)}
+[data-theme=hanji] header::before{background:rgba(246,241,231,.9);box-shadow:0 1px 0 var(--line)}
+[data-theme=hanji] .brand span{color:var(--gold)}
+[data-theme=hanji] nav a::after{background:var(--gold)}
+[data-theme=hanji] nav a[aria-current=page]{color:var(--gold)}
+[data-theme=hanji] .langs{border-color:#1c1c1e30}
+[data-theme=hanji] .lang{color:#1c1c1e99}
+[data-theme=hanji] .lang:hover{color:var(--gold)}
+[data-theme=hanji] .lang.active{background:var(--ink);color:#fff}
+[data-theme=hanji] .menu i{background:var(--ink)}
+@media(max-width:900px){[data-theme=hanji] nav{background:rgba(246,241,231,.98)}}
+/* over a dark photo banner the header stays light until scrolled */
+[data-theme=hanji] .button{background:var(--ink);color:#fff;border-radius:14px}
+[data-theme=hanji] .button:hover{background:var(--gold);box-shadow:0 14px 34px #c8402e44}
+[data-theme=hanji] .glow::before{display:none}
+[data-theme=hanji] .link-btn{border-color:var(--gold)}
+
+/* cards: soft, white, rounded — Korean app feel */
+[data-theme=hanji] .card,[data-theme=hanji] .fleet article,[data-theme=hanji] .facts,[data-theme=hanji] .channel{box-shadow:0 1px 0 var(--line),0 18px 40px -30px #1a2a4f55}
+[data-theme=hanji] .chip{background:#1c1c1ecc;color:#fff;letter-spacing:1px}
+[data-theme=hanji] .chip-best{background:var(--gold);color:#fff}
+[data-theme=hanji] .tag{border-color:#24508a33;color:#24508a;background:#24508a0d}
+[data-theme=hanji] .filters .active,[data-theme=hanji] .story-filters .active{background:var(--ink);color:#fff;border-color:var(--ink)}
+[data-theme=hanji] .place-shade{background:linear-gradient(180deg,transparent 35%,#1a2a4fe6 100%)}
+[data-theme=hanji] .place-meta{background:#fffdf8e6;color:var(--ink)}
+[data-theme=hanji] .place-more{background:var(--gold);color:#fff}
+[data-theme=hanji] .stat strong{color:var(--gold);font-family:var(--serif)}
+[data-theme=hanji] .marquee{background:var(--ink);color:#fff;border-top:0}
+[data-theme=hanji] .marquee-track{font-style:normal}
+[data-theme=hanji] .marquee b{color:var(--gold);font-size:10px}
+[data-theme=hanji] .word.accent{font-style:normal;color:var(--gold)}
+[data-theme=hanji] .mw.lit{color:var(--ink)}
+[data-theme=hanji] .tl-dot{border-color:var(--gold);color:var(--gold)}
+[data-theme=hanji] .timeline::before{background:linear-gradient(var(--gold),transparent)}
+[data-theme=hanji] .about-img .frame{border-color:var(--gold);border-radius:999px 999px var(--radius) var(--radius)}
+[data-theme=hanji] .about-img img{border-radius:999px 999px var(--radius) var(--radius)}
+
+/* indigo (쪽빛) dark sections with 색동 edges */
+[data-theme=hanji] .journey{background:radial-gradient(ellipse at 20% 0%,#2a4478 0%,var(--night) 62%)}
+[data-theme=hanji] .journey-glow{background:radial-gradient(#c8402e33,transparent 65%)}
+[data-theme=hanji] .booking{background:linear-gradient(160deg,var(--night),#22386a 60%,#284178)}
+[data-theme=hanji] .booking::before{background:radial-gradient(#f0b93a26,transparent 65%)}
+[data-theme=hanji] .cta-band{border-top:8px solid transparent;border-image:var(--saekdong) 1}
+[data-theme=hanji] .cta-band-art{background:radial-gradient(circle at 86% 30%,#c8402e 0 64px,transparent 65px),radial-gradient(circle at 86% 30%,#c8402e22 0 110px,transparent 111px)}
+[data-theme=hanji] footer{background:#141f3b}
+[data-theme=hanji] .foot-motif{height:8px;margin:-110px -6% 102px;background:var(--saekdong)}
+[data-theme=hanji] .foot-sign em{color:var(--gold-2)}
+
+/* ornament: 색동 stripes */
+[data-theme=hanji] .motif{height:20px;opacity:1;max-width:none;background:var(--saekdong) center/220px 6px no-repeat}
+[data-theme=hanji] .motif::after{display:none}
+
+/* home hero: 일월오봉도 on hanji */
+.hero-hanji{color:var(--ink);background:linear-gradient(180deg,#f6f1e7 0%,#efe6d3 62%,#e6d8bd 100%)}
+.hero-hanji::before{content:"";position:absolute;inset:0;background:var(--hanji-tex);pointer-events:none}
+.hero-hanji .eyebrow.light{color:var(--gold)}
+.hero-hanji h1{font-weight:700}
+.hero-hanji .lead{color:#4a4540;font-weight:400}
+.hero-hanji .ghost{color:var(--ink);border-color:#1c1c1e44}
+.hero-hanji .ghost:hover{color:var(--gold);border-color:var(--gold)}
+.hero-hanji .hero-badges span{background:#fffdf8;border-color:var(--line);color:#24508a;font-weight:500}
+.hero-hanji .scroll-cue{color:#1c1c1e88}
+.hero-hanji .scroll-cue span{background:linear-gradient(#1c1c1e00,#1c1c1e66)}
+.hero-hanji .hj-waves{animation:waves 7s ease-in-out infinite alternate}
+@keyframes waves{to{transform:translateX(-30px)}}
+.saekdong-v{position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--saekdong-v);z-index:2}
+.vertical-mark{position:absolute;z-index:2;right:3.2%;top:150px;margin:0;writing-mode:vertical-rl;font-family:var(--serif);font-size:15px;letter-spacing:.6em;color:#1c1c1e88}
+.moon{position:relative;justify-self:center;width:min(34vw,460px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 12px #fffdf8,0 0 0 13px #d9cdb5,0 50px 90px -30px #1a2a4f66;animation:float 9s ease-in-out infinite}
+.moon-seal{position:absolute;z-index:1;right:15%;bottom:12%;width:54px;height:54px;display:grid;place-items:center;background:#c8402e;color:#fff;font-family:var(--serif);font-size:24px;font-weight:700;border-radius:6px;transform:rotate(-6deg);box-shadow:0 6px 16px #0004}
+@media(max-width:900px){.moon{width:min(64vw,320px);order:-1}.vertical-mark{display:none}}
+
+/* inner banners: text on paper, photo in an arched window */
+[data-theme=hanji] .page-hero{color:var(--ink);background:var(--ivory) var(--hanji-tex);min-height:70vh}
+[data-theme=hanji] .page-hero::before{display:none}
+[data-theme=hanji] .page-hero:not(.has-image){min-height:46vh;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260'%3E%3Ccircle cx='500' cy='70' r='34' fill='%23c8402e'/%3E%3Cpath d='M0 260 L90 130 L170 260Z M120 260 L230 95 L340 260Z M250 260 L360 40 L470 260Z M380 260 L480 110 L580 260Z' fill='%232d6f73' opacity='.85'/%3E%3C/svg%3E") right 4% bottom/min(46vw,560px) auto no-repeat,var(--ivory) var(--hanji-tex)}
+[data-theme=hanji] .page-hero-media{inset:120px 6% 70px 54%;border-radius:999px 999px 28px 28px;overflow:hidden;box-shadow:0 0 0 10px #fffdf8,0 0 0 11px #d9cdb5,0 40px 80px -30px #1a2a4f66}
+[data-theme=hanji] .page-hero-media img{transform:none!important}
+[data-theme=hanji] .page-hero.has-image .page-hero-inner{padding-right:50%}
+[data-theme=hanji] .page-hero .lead{color:#4a4540}
+[data-theme=hanji] .page-hero .eyebrow.light{color:var(--gold)}
+[data-theme=hanji] .page-hero .ghost{color:var(--ink);border-color:#1c1c1e44}
+[data-theme=hanji] .crumbs{color:#1c1c1e88}
+[data-theme=hanji] .crumbs a:hover{color:var(--gold)}
+[data-theme=hanji] .motif-edge{opacity:1;height:8px;background:var(--saekdong)}
+@media(max-width:900px){
+ [data-theme=hanji] .page-hero{flex-direction:column;align-items:stretch}
+ [data-theme=hanji] .page-hero-media{position:relative;inset:auto;height:280px;margin:100px 16px 0;border-radius:180px 180px 22px 22px}
+ [data-theme=hanji] .page-hero.has-image .page-hero-inner{padding:36px 16px 60px}
+}
+
+/* KO extras */
+.ko-styles,.ko-spots{padding-top:90px;padding-bottom:90px}
+[data-theme=hanji] .spot-rank{font-family:var(--serif)}
+[data-theme=hanji] .style-tag{background:var(--gold);color:#fff}
+/* fade in first, then float (both animations, or the frame would stay invisible) */
+.moon.fade-up{animation:fadeUp 1.1s var(--d) var(--ease) forwards,float 9s 2.2s ease-in-out infinite}
+/* copy sits on a hanji panel so it stays legible over the peaks */
+.hero-hanji .hero-copy{padding:44px 46px 40px;border-radius:30px;background:rgba(255,253,248,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);box-shadow:0 40px 80px -40px #1a2a4f55;position:relative}
+.hero-hanji .hero-copy::before{content:"";position:absolute;left:46px;right:46px;top:0;height:5px;background:var(--saekdong);border-radius:0 0 4px 4px}
+.hero-hanji h1{font-size:clamp(40px,5vw,78px)}
+.hero-hanji .scape .layer:nth-of-type(2){transform-origin:50% 100%}
+@media(max-width:650px){.hero-hanji .hero-copy{padding:30px 22px}}
+[data-theme=hanji] .video-sec{border-top:8px solid transparent;border-image:var(--saekdong) 1}

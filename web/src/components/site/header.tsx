@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { BRAND, LOCALE_COOKIE, localeNames, locales, translator, type Locale } from "@/lib/i18n";
+import { href, section, type SectionId } from "@/lib/market";
+
+export function Header({ locale }: { locale: Locale }) {
+  const t = translator(locale);
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    // close the mobile menu after navigating
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const links: [SectionId, string][] = [
+    ["tours", t("Tours", "Tour", "투어")],
+    ["itinerary", t("5-Day Journey", "Hành trình 5 ngày", "5일 여정")],
+    ["fleet", t("Private car", "Thuê xe", "전용 차량")],
+    ["about", t("About", "Về chúng tôi", "소개")],
+  ];
+  const videos = href(locale, "videos");
+  // Same page in another language: swap the first path segment.
+  const rest = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "");
+
+  return (
+    <header id="top" className={scrolled || open ? "scrolled" : undefined}>
+      <Link className="brand" href={href(locale, "home")} aria-label={BRAND}>
+        Da Nang <span>Driver-Guide</span>
+        <small>{t("PRIVATE DRIVER GUIDE", "TÀI XẾ RIÊNG KIÊM HDV", "프라이빗 드라이버 가이드")}</small>
+      </Link>
+      <nav id="nav" className={open ? "open" : undefined}>
+        {links.map(([id, label]) => (
+          <Link key={id} href={section(locale, id)} onClick={() => setOpen(false)}>
+            {label}
+          </Link>
+        ))}
+        <Link href={videos} aria-current={pathname === videos ? "page" : undefined}>
+          {t("Videos", "Video", "영상")}
+        </Link>
+        <Link href={section(locale, "booking")} className="nav-book" onClick={() => setOpen(false)}>
+          {t("Book now", "Đặt xe ngay", "예약 문의")}
+        </Link>
+      </nav>
+      <div className="header-actions">
+        <div className="langs" role="group" aria-label={t("Language", "Ngôn ngữ", "언어")}>
+          {locales.map((l) => (
+            <Link
+              key={l}
+              href={`/${l}${rest}`}
+              className={`lang${l === locale ? " active" : ""}`}
+              aria-current={l === locale ? "true" : undefined}
+              aria-label={localeNames[l]}
+              title={localeNames[l]}
+              hrefLang={l}
+              onClick={() => {
+                document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+              }}
+            >
+              {l.toUpperCase()}
+            </Link>
+          ))}
+        </div>
+        <Link className="button" href={section(locale, "booking")}>
+          {t("Book now", "Đặt xe ngay", "예약 문의")}
+        </Link>
+        <button
+          type="button"
+          className="menu"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="nav"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <i />
+          <i />
+        </button>
+      </div>
+    </header>
+  );
+}

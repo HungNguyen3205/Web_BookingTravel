@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+/* Admin portal theme — same brand palette as the public site, tuned for dense, readable screens. */
+@theme inline {
+  --font-sans: var(--font-roboto), system-ui, sans-serif;
+  --font-serif: var(--font-roboto), system-ui, sans-serif;
+
+  --color-night: #06152b;
+  --color-ink: #0b1e3a;
+  --color-gold: #c9a45c;
+  --color-gold-light: #e8c987;
+  --color-ivory: #f8f4ec;
+  --color-paper: #fffdf8;
+  --color-line: #e6dccb;
+  --color-muted: #5f6c80;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+input[type="date"],
+input[type="time"] {
+  min-height: 2.5rem;
+}
+
+/* ===================== travel feel ===================== */
+body {
+  background:
+    radial-gradient(ellipse at 100% 0%, #f3e3bf55, transparent 45%),
+    radial-gradient(ellipse at 0% 100%, #dfe9f355, transparent 50%),
+    var(--color-ivory);
+  background-attachment: fixed;
+}
+
+/* sidebar: night sky with lanterns, menu items as stops on a route */
+.adm-side {
+  background:
+    radial-gradient(ellipse at 30% -10%, #1c3b6b 0%, transparent 60%),
+    linear-gradient(180deg, #06152b 0%, #0b1e3a 100%);
+  position: relative;
+  overflow: hidden;
+}
+.adm-side::after {
+  content: "";
+  position: absolute;
+  inset: auto -40px -60px -40px;
+  height: 180px;
+  background: radial-gradient(ellipse at 50% 100%, #c9a45c33, transparent 65%);
+  pointer-events: none;
+}
+.adm-lantern {
+  position: absolute;
+  width: 14px;
+  height: 18px;
+  border-radius: 45%;
+  background: radial-gradient(circle at 50% 40%, #ffd98a, #e2742f 70%);
+  box-shadow: 0 0 18px 6px #f0a64a55;
+  animation: adm-float 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.adm-lantern::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  height: 10px;
+  border-left: 1px solid #ffffff40;
+}
+@keyframes adm-float {
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+.adm-route {
+  position: relative;
+}
+.adm-route::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 18px;
+  bottom: 18px;
+  border-left: 2px dashed #ffffff22;
+}
+.adm-stop {
+  position: relative;
+}
+.adm-stop .adm-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #0b1e3a;
+  border: 1px solid #ffffff26;
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.adm-stop[aria-current="page"] .adm-dot {
+  background: var(--color-gold);
+  border-color: var(--color-gold-light);
+  color: var(--color-night);
+  box-shadow: 0 0 0 5px #c9a45c33;
+}
+.adm-stop:hover .adm-dot {
+  border-color: var(--color-gold-light);
+}
+
+/* photo banners */
+.adm-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 28px;
+  color: #fff;
+  background: #06152b;
+  box-shadow: 0 30px 60px -35px #06152bcc;
+}
+.adm-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  animation: adm-zoom 24s ease-in-out infinite alternate;
+}
+.adm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #06152bf0 0%, #06152bb8 45%, #06152b33 100%);
+}
+@keyframes adm-zoom {
+  to { transform: scale(1.08); }
+}
+
+/* boarding-pass style stat */
+.adm-ticket {
+  position: relative;
+  border-radius: 22px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 18px 40px -30px #0b1e3a73;
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s;
+}
+.adm-ticket::before,
+.adm-ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: var(--color-ivory);
+  border: 1px solid var(--color-line);
+}
+.adm-ticket::before { left: -10px; clip-path: inset(0 0 0 50%); }
+.adm-ticket::after { right: -10px; clip-path: inset(0 50% 0 0); }
+a.adm-ticket:hover,
+.adm-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 26px 50px -30px #0b1e3a99;
+}
+
+/* tour cards */
+.adm-tour {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 18px 40px -30px #0b1e3a73;
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s;
+}
+.adm-tour .adm-photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.adm-tour .adm-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+.adm-tour:hover .adm-photo img {
+  transform: scale(1.06);
+}
+.adm-tour .adm-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, #06152bd9);
+}
+.adm-rise {
+  animation: adm-rise 0.7s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes adm-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-lantern, .adm-hero > img, .adm-rise { animation: none; }
+}

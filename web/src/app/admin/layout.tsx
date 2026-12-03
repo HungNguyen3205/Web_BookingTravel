@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { Roboto } from "next/font/google";
+import "../globals.css";
+
+const roboto = Roboto({
+  subsets: ["latin", "vietnamese"],
+  weight: ["300", "400", "500", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-roboto",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: { default: "Quản trị · Da Nang Driver-Guide", template: "%s · Quản trị Da Nang Driver-Guide" },
+  robots: { index: false, follow: false },
+};
+
+/** Root layout for the staff portal (separate from the public site's /[lang] root layout). */
+export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
+  return (
+    <html lang="vi" className={roboto.variable}>
+      <body className="min-h-screen">{children}</body>
+    </html>
+  );
+}

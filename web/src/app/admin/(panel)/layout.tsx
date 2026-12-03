@@ -1,0 +1,41 @@
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { can, roleLabels, type Module } from "@/lib/auth/permissions";
+import { SidebarNav, type NavItem } from "./sidebar-nav";
+
+const NAV: (NavItem & { module: Module })[] = [
+  { href: "/admin", label: "Tổng quan", icon: "home", module: "dashboard" },
+  { href: "/admin/services", label: "Tour", icon: "map", module: "services" },
+  { href: "/admin/bookings", label: "Khách đăng ký", icon: "ticket", module: "bookings" },
+  { href: "/admin/customers", label: "Khách hàng", icon: "users", module: "customers" },
+  { href: "/admin/users", label: "Nhân viên", icon: "shield", module: "users" },
+  { href: "/admin/finance", label: "Tài chính", icon: "wallet", module: "expenses", group: "more" },
+  { href: "/admin/pricing", label: "Bảng giá", icon: "tag", module: "pricing", group: "more" },
+  { href: "/admin/content", label: "Nội dung web", icon: "file", module: "content", group: "more" },
+  { href: "/admin/settings", label: "Cài đặt web", icon: "settings", module: "settings", group: "more" },
+];
+
+async function Sidebar() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/admin/login");
+  return (
+    <SidebarNav
+      items={NAV.filter((i) => can(user.role, i.module)).map(({ href, label, icon, group }) => ({ href, label, icon, group }))}
+      user={{ name: user.fullName || user.username, role: roleLabels[user.role] }}
+    />
+  );
+}
+
+export default function PanelLayout({ children }: LayoutProps<"/admin">) {
+  return (
+    <div className="min-h-screen lg:flex">
+      <Suspense fallback={<aside className="hidden w-72 shrink-0 bg-night lg:block" />}>
+        <Sidebar />
+      </Suspense>
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 xl:px-12">
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-white/60" />}>{children}</Suspense>
+      </main>
+    </div>
+  );
+}
