@@ -36,7 +36,7 @@ npm ci --include=dev --no-audit --no-fund
 
 step "Build (có thể mất vài phút)"
 rm -rf .next
-NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-2048}" npx next build --webpack
+BUILD_CPUS="${BUILD_CPUS:-1}" UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-2048} --v8-pool-size=2" npx next build --webpack
 [ -f .next/standalone/server.js ] && [ -d .next/static ] || { echo "✗ Build không tạo ra .next/standalone hoặc .next/static"; exit 1; }
 
 step "Gom file tĩnh vào bản standalone"
