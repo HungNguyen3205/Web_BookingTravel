@@ -7,7 +7,15 @@ set -Eeuo pipefail
 NODE_VERSION="${NODE_VERSION:-22}"
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$APP_DIR"
-exec > >(tee -a deploy.log) 2>&1
+
+# Ghi log ra deploy.log (dùng pipe thường — shell cPanel không có /dev/fd nên không dùng được >(tee))
+if [ -z "${DEPLOY_LOGGING:-}" ]; then
+  export DEPLOY_LOGGING=1
+  set +e
+  bash "${BASH_SOURCE[0]}" "$@" 2>&1 | tee -a deploy.log
+  exit "${PIPESTATUS[0]}"
+fi
+
 trap 'echo; echo "✗ LỖI ở dòng $LINENO: $BASH_COMMAND — xem deploy.log"; exit 1' ERR
 step() { echo; echo "==> $*"; }
 
