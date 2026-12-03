@@ -28,14 +28,36 @@ node -v && npm -v
 
 [ -f .env ] || { echo "✗ Thiếu file .env trong $APP_DIR"; exit 1; }
 
+# Database: PostgreSQL nếu .env có DATABASE_URL, ngược lại PGlite (lưu trong thư mục PGLITE_DIR).
+if grep -qE '^DATABASE_URL=.+' .env; then
+  echo "Database: PostgreSQL (DATABASE_URL)"
+else
+  PGLITE_DIR="$(grep -E '^PGLITE_DIR=' .env | tail -1 | cut -d= -f2- | tr -d "\"' ")"
+  case "$PGLITE_DIR" in
+    /*) ;;
+    *) echo "✗ Dùng PGlite thì .env phải có PGLITE_DIR là đường dẫn tuyệt đối, nằm ngoài thư mục code, vd:"
+       echo "    PGLITE_DIR=$HOME/dndata/pglite"
+       exit 1 ;;
+  esac
+  case "$PGLITE_DIR" in "$APP_DIR"/*) echo "✗ PGLITE_DIR không được nằm trong $APP_DIR"; exit 1 ;; esac
+  mkdir -p "$(dirname "$PGLITE_DIR")"
+  echo "Database: PGlite tại $PGLITE_DIR"
+fi
+
 step "Lấy code mới từ GitHub"
 git pull --ff-only
 
 step "Cài thư viện (npm ci)"
 npm ci --include=dev --no-audit --no-fund
 
-step "Build (có thể mất vài phút)"
+# PGlite chỉ cho một tiến trình mở database: tắt app trước khi build/migrate.
+# Xóa .next luôn để LiteSpeed không tự bật lại app (không còn server.js) trong lúc đang cập nhật.
+step "Tạm dừng website"
 rm -rf .next
+pkill -u "$(id -u)" -f "lsnode:${APP_DIR}" 2>/dev/null || true
+sleep 2
+
+step "Build (có thể mất vài phút)"
 BUILD_CPUS="${BUILD_CPUS:-1}" UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-2048} --v8-pool-size=2" npx next build --webpack
 [ -f .next/standalone/server.js ] && [ -d .next/static ] || { echo "✗ Build không tạo ra .next/standalone hoặc .next/static"; exit 1; }
 
@@ -44,12 +66,14 @@ cp -r public .next/standalone/
 mkdir -p .next/standalone/.next
 cp -r .next/static .next/standalone/.next/
 cp .env .next/standalone/.env
+mv .next/standalone .next/standalone.ready   # chưa cho app chạy khi database đang cập nhật
 
 step "Cập nhật database"
 npm run db:migrate
 npm run db:seed
 
 step "Khởi động lại app"
+mv .next/standalone.ready .next/standalone
 mkdir -p tmp && touch tmp/restart.txt
 
 echo
