@@ -7,6 +7,8 @@ import "./site.css";
 import "./pages.css";
 import "./themes/royal.css";
 import "./themes/hanji.css";
+import "./themes/light-tours.css";
+import "./themes/concierge.css";
 
 // Roboto for headings and body (ships Vietnamese glyphs). site.css maps both --serif and --sans to it.
 const roboto = Roboto({
@@ -72,16 +74,8 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   if (!isLocale(lang)) notFound();
   return (
     <html lang={lang} data-theme={marketFor(lang).theme} className={`${roboto.variable} ${notoKr.variable}`}>
-      <body className="is-loading">
-        <div id="preloader" aria-hidden="true">
-          <div className="pre-mark">
-            <svg viewBox="0 0 120 120">
-              <circle cx="60" cy="60" r="54" />
-            </svg>
-            <span>DN</span>
-          </div>
-          <p>Da Nang · Hoi An · Hue</p>
-        </div>
+      <body>
+        <a className="skip-link" href="#main">{lang === "vi" ? "Đến nội dung chính" : lang === "ko" ? "본문으로 바로가기" : "Skip to content"}</a>
         <div id="progress" aria-hidden="true" />
         {children}
       </body>

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BRAND, LOCALE_COOKIE, localeNames, locales, translator, type Locale } from "@/lib/i18n";
 import { href, section, type SectionId } from "@/lib/market";
+import { OPEN_PLANNER_EVENT } from "@/lib/trip-planner";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = translator(locale);
@@ -26,8 +28,8 @@ export function Header({ locale }: { locale: Locale }) {
   }, []);
 
   const links: [SectionId, string][] = [
-    ["tours", t("Tours", "Tour", "투어")],
-    ["itinerary", t("5-Day Journey", "Hành trình 5 ngày", "5일 여정")],
+    ["tours", t("Private tours", "Tour riêng", "프라이빗 투어")],
+    ["services", t("Services", "Dịch vụ", "서비스")],
     ["fleet", t("Private car", "Thuê xe", "전용 차량")],
     ["about", t("About", "Về chúng tôi", "소개")],
   ];
@@ -38,8 +40,10 @@ export function Header({ locale }: { locale: Locale }) {
   return (
     <header id="top" className={scrolled || open ? "scrolled" : undefined}>
       <Link className="brand" href={href(locale, "home")} aria-label={BRAND}>
-        Da Nang <span>Driver-Guide</span>
-        <small>{t("PRIVATE DRIVER GUIDE", "TÀI XẾ RIÊNG KIÊM HDV", "프라이빗 드라이버 가이드")}</small>
+        <Image className="brand-mark" src="/images/logo.webp" alt="" width={76} height={56} sizes="64px" />
+        <div className="brand-wordmark">Da Nang <span>Driver-Guide</span>
+          <small>PREMIUM &amp; TAILOR-MADE</small>
+        </div>
       </Link>
       <nav id="nav" className={open ? "open" : undefined}>
         {links.map(([id, label]) => (
@@ -50,8 +54,12 @@ export function Header({ locale }: { locale: Locale }) {
         <Link href={videos} aria-current={pathname === videos ? "page" : undefined}>
           {t("Videos", "Video", "영상")}
         </Link>
-        <Link href={section(locale, "booking")} className="nav-book" onClick={() => setOpen(false)}>
-          {t("Book now", "Đặt xe ngay", "예약 문의")}
+        <Link href={section(locale, "booking")} className="nav-book" onClick={(event) => {
+          event.preventDefault();
+          setOpen(false);
+          window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT));
+        }}>
+          {t("Plan my tour", "Thiết kế tour", "맞춤 투어")}
         </Link>
       </nav>
       <div className="header-actions">
@@ -73,8 +81,11 @@ export function Header({ locale }: { locale: Locale }) {
             </Link>
           ))}
         </div>
-        <Link className="button" href={section(locale, "booking")}>
-          {t("Book now", "Đặt xe ngay", "예약 문의")}
+        <Link className="button" href={section(locale, "booking")} onClick={(event) => {
+          event.preventDefault();
+          window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT));
+        }}>
+          {t("Plan my tour", "Thiết kế tour", "맞춤 투어")}
         </Link>
         <button
           type="button"

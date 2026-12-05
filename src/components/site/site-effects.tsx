@@ -12,7 +12,7 @@ export function SiteEffects() {
   const pathname = usePathname();
   // Re-attached on every page change: each page brings its own parallax / reveal / count-up nodes.
   useEffect(() => {
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.theme === "royal";
     const fine = matchMedia("(pointer: fine)").matches;
     // HTMLElement typing also covers the SVG <g> layers (both expose .style and .dataset).
     const $ = (s: string) => document.querySelector<HTMLElement>(s);

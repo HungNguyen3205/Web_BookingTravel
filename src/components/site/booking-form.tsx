@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { submitBooking, type BookingState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
+import { mergeTripNotes, PREFILL_BOOKING_EVENT, type BookingPrefill } from "@/lib/trip-planner";
 import { Icon } from "./icons";
 
 type Option = { id: string; label: string };
@@ -25,6 +26,26 @@ export function BookingForm({
   const [serviceId, setServiceId] = useState(services.some((s) => s.id === initialService) ? initialService : "");
   const [vehicle, setVehicle] = useState(["4", "7", "16"].includes(initialVehicle) ? initialVehicle : "4");
   const form = useRef<HTMLFormElement>(null);
+  const [plannerApplied, setPlannerApplied] = useState(false);
+
+  useEffect(() => {
+    const prefill = (event: Event) => {
+      const detail = (event as CustomEvent<BookingPrefill>).detail;
+      if (!detail || !form.current || !services.some((service) => service.id === detail.serviceId)) return;
+      setServiceId(detail.serviceId);
+      setVehicle(detail.vehicle);
+      const values = { date: detail.date, guests: String(detail.guests), destination: detail.destination, notes: detail.notes };
+      for (const [name, value] of Object.entries(values)) {
+        const field = form.current.elements.namedItem(name);
+        if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) continue;
+        // Keep contact details, pickup location and any notes the guest already entered.
+        field.value = name === "notes" ? mergeTripNotes(field.value, value) : value;
+      }
+      setPlannerApplied(true);
+    };
+    window.addEventListener(PREFILL_BOOKING_EVENT, prefill);
+    return () => window.removeEventListener(PREFILL_BOOKING_EVENT, prefill);
+  }, [services]);
 
   // "Reserve" / "Request quote" buttons anywhere on the page pre-fill this form.
   useEffect(() => {
@@ -49,6 +70,7 @@ export function BookingForm({
     if (state.status === "success") {
       setServiceId("");
       setVehicle("4");
+      setPlannerApplied(false);
     }
   }
   useEffect(() => {
@@ -79,6 +101,7 @@ export function BookingForm({
         startTransition(() => action(data));
       }}
     >
+      {plannerApplied ? <p className="planner-applied wide" role="status">{t("Your trip brief is ready. Add your pickup location and contact details to request a quote.", "Đã điền mong muốn chuyến đi. Anh/chị bổ sung điểm đón và thông tin liên hệ để nhận tư vấn, báo giá nhé.", "여행 초안이 입력되었습니다. 픽업 장소와 연락처를 입력해 견적을 요청하세요.")}</p> : null}
       <label>
         {t("Service", "Dịch vụ", "서비스")}
         <select name="serviceId" required value={serviceId} onChange={(e) => setServiceId(e.target.value)}>

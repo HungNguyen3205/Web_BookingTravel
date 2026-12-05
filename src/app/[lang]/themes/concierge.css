@@ -1,0 +1,84 @@
+/* A lightweight CSS 3D welcome: one logo-to-avatar turn, no canvas or WebGL dependency. */
+.travel-concierge { position:fixed; z-index:65; right:25px; bottom:max(20px,env(safe-area-inset-bottom)); color:#102b4e; font-size:14px; }
+.concierge-launcher-row { display:flex; gap:10px; align-items:center; position:relative; }
+.concierge-launcher { position:relative; width:88px; height:88px; padding:0; border:1px solid #d6b874; border-radius:50%; background:#fff; perspective:700px; box-shadow:0 10px 32px #102b4e26,0 0 0 5px #fff9; }
+.concierge-coin { position:absolute; inset:0; border-radius:50%; transform-style:preserve-3d; animation:concierge-turn 1.8s .7s both; }
+.coin-face { position:absolute; inset:0; display:grid; place-items:center; overflow:hidden; border-radius:50%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.coin-logo { background:#fff; border:4px solid #f0ddb5; }
+.coin-logo img { width:100%; height:100%; object-fit:contain; }
+.coin-guide { transform:rotateY(180deg); background:radial-gradient(circle at 30% 25%,#fff,#e7f1f5 65%,#d6e5eb); }
+.coin-guide img { width:100%; height:100%; object-fit:contain; padding-top:4px; transform-origin:50% 85%; animation:concierge-wave 2.2s 2.5s both; }
+@keyframes concierge-turn { 0% { transform:rotateY(0) rotateZ(-5deg); } 40% { transform:rotateY(20deg) rotateZ(0); } 85% { transform:rotateY(192deg) rotateZ(0); } 100% { transform:rotateY(180deg); } }
+@keyframes concierge-wave { 0%,100% { transform:rotate(0); } 25%,65% { transform:rotate(5deg); } 45%,85% { transform:rotate(-4deg); } }
+.concierge-chat-mark { position:absolute; right:-2px; bottom:0; width:25px; height:25px; background:#102b4e; color:#f1d68e; border:2px solid #fff; border-radius:50%; display:grid; place-items:center; }
+.concierge-chat-mark .ico { width:13px; height:13px; }
+.concierge-caption { border:1px solid #e4e8ea; background:#fff; color:#102b4e; border-radius:12px; box-shadow:0 6px 24px #102b4e0d; padding:12px 17px; text-align:left; font-size:12px; font-weight:600; }
+.concierge-caption small { display:block; color:#7a6a49; font-size:9px; font-weight:400; margin-top:5px; }
+.concierge-minimize { position:absolute; right:-8px; top:-7px; display:grid; place-items:center; width:23px; height:23px; border:1px solid #e2e7eb; background:#fff; color:#52677d; border-radius:50%; font-size:15px; }
+.is-minimized .concierge-launcher { width:54px; height:54px; }
+.concierge-greeting { position:absolute; right:0; bottom:109px; width:245px; padding:18px 20px; background:#fff; border:1px solid #e6dec9; border-radius:16px 16px 4px 16px; box-shadow:0 10px 45px #102b4e1c; animation:concierge-appear .3s ease-out; }
+.greeting-dismiss { position:absolute; right:5px; top:3px; width:25px; height:25px; border:0; background:none; color:#6d7b89; font-size:17px; }
+.greeting-message { display:block; background:none; padding:0; border:0; text-align:left; color:#102b4e; }
+.greeting-message b { display:block; font-size:13px; margin-bottom:7px; }
+.greeting-message > span { display:block; color:#5b6b7e; font-size:12px; line-height:1.6; }
+.concierge-panel { position:absolute; right:0; bottom:105px; width:min(410px,calc(100vw - 36px)); max-height:min(700px,calc(100dvh - 145px)); display:flex; flex-direction:column; background:#fff; border:1px solid #dfe6e9; border-radius:22px; box-shadow:0 22px 90px #102b4e33; overflow:hidden; animation:concierge-appear .2s ease-out; }
+@keyframes concierge-appear { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+.concierge-header { display:flex; align-items:center; gap:12px; padding:18px 20px 15px; border-bottom:1px solid #e9edf0; background:linear-gradient(125deg,#fff,#f3f7f8); }
+.concierge-header-avatar { width:49px; height:49px; flex-shrink:0; border:1px solid #dcc69c; background:#eaf2f4; border-radius:50%; overflow:hidden; }
+.concierge-header-avatar img { width:100%; height:100%; object-fit:contain; }
+.concierge-header small { display:block; font-size:7px; letter-spacing:1.5px; color:#896625; margin-bottom:6px; }
+.concierge-header h2 { margin:0; font-size:17px; font-weight:600; letter-spacing:-.4px; outline:none; }
+.concierge-close { width:34px; height:34px; border:1px solid #dce4e8; border-radius:50%; background:#fff; color:#53677d; font-size:22px; line-height:1; margin-left:auto; flex-shrink:0; }
+.concierge-progress { display:flex; justify-content:space-between; padding:15px 20px; gap:7px; border-bottom:1px solid #edf0f2; }
+.concierge-progress > span { display:flex; align-items:center; gap:6px; color:#73818d; font-size:10px; }
+.concierge-progress i { display:grid; place-items:center; width:21px; height:21px; border-radius:50%; background:#edf1f3; font-style:normal; font-size:9px; }
+.concierge-progress .active { color:#102b4e; }
+.concierge-progress .active i { background:#efdbad; color:#102b4e; }
+.concierge-body { overflow:auto; padding:19px 20px; overscroll-behavior:contain; }
+.concierge-bubble { font-size:13px; line-height:1.75; padding:14px 16px; background:#f2f6f8; border-radius:3px 14px 14px; color:#314c65; margin:0 0 19px; }
+.destination-options { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:20px; }
+.destination-options button { display:flex; justify-content:space-between; align-items:center; gap:7px; padding:13px 14px; border:1px solid #dbe4e9; border-radius:9px; color:#102b4e; background:#fff; font-size:12px; }
+.destination-options button[aria-pressed=true] { border-color:#c1a063; background:#fbf6e9; }
+.destination-options button span { color:#886424; }
+.concierge-step label { display:flex; flex-direction:column; color:#304e67; font-size:10px; letter-spacing:.3px; text-transform:none; gap:8px; }
+.concierge-step :is(input,select,textarea) { background:#fff; border:1px solid #d7e1e7; border-radius:8px; padding:11px 12px; color:#102b4e; font-size:13px; line-height:1.5; color-scheme:light; }
+.concierge-step :is(input,textarea)::placeholder { color:#71818e; opacity:1; }
+.concierge-fields { display:grid; grid-template-columns:1fr 1fr; gap:17px 14px; }
+.concierge-step label small { font-size:10px; color:#6b7d8a; line-height:1.6; }
+.concierge-summary { background:#fffdf8; border:1px solid #e7dcc4; padding:18px; border-radius:12px; }
+.summary-title { display:flex; align-items:center; gap:8px; font-size:13px; }
+.summary-title .ico { width:19px; height:19px; color:#896625; }
+.summary-destinations { font-size:16px; line-height:1.5; font-weight:500; margin:16px 0; }
+.concierge-summary dl { margin:0; font-size:12px; }
+.concierge-summary dl > div { display:flex; gap:15px; justify-content:space-between; padding:9px 0; border-bottom:1px solid #e9e4da; }
+.concierge-summary dt { color:#677787; flex-shrink:0; }
+.concierge-summary dd { margin:0; text-align:right; overflow-wrap:anywhere; }
+.summary-wishes { font-size:12px; line-height:1.7; color:#5c6d7d; white-space:pre-wrap; overflow-wrap:anywhere; }
+.concierge-summary > small { display:block; font-size:10px; color:#756a53; line-height:1.7; margin-top:17px; }
+.concierge-error { font-size:12px; color:#9c3636; line-height:1.6; margin:13px 0 0; }
+.concierge-panel-actions { display:flex; justify-content:space-between; gap:12px; align-items:center; border-top:1px solid #e6ebee; padding:15px 20px; }
+.concierge-panel-actions .button { padding:12px 17px; font-size:12px; }
+.concierge-back { border:0; padding:10px 0; background:none; color:#5b6b7e; font-size:12px; }
+.concierge-private { font-size:10px; color:#6e7e8c; }
+.concierge-contact { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:11px 18px 14px; background:#f6f8f9; font-size:10px; }
+.concierge-contact > span { flex-basis:100%; text-align:center; color:#71808b; font-size:9px; }
+.concierge-contact a { font-weight:500; padding:3px 0; }
+.concierge-contact a:hover { text-decoration:underline; }
+@media (max-width:650px) {
+  .travel-concierge { right:15px; bottom:max(14px,env(safe-area-inset-bottom)); }
+  .concierge-caption { display:none; }
+  .concierge-launcher { width:69px; height:69px; }
+  .concierge-panel { bottom:84px; width:calc(100vw - 30px); max-height:calc(100dvh - 115px); border-radius:18px; }
+  .concierge-greeting { bottom:90px; width:225px; }
+  .concierge-header { padding:14px 16px; }
+  .concierge-header h2 { font-size:16px; }
+  .concierge-progress { padding:12px 16px; }
+  .concierge-body { padding:16px; }
+  .concierge-panel-actions { padding:13px 16px; }
+  .concierge-private { max-width:125px; line-height:1.5; }
+  .concierge-step :is(input,select,textarea) { font-size:16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .concierge-coin { animation:none; transform:rotateY(180deg); }
+  .coin-guide img, .concierge-panel, .concierge-greeting { animation:none; }
+}

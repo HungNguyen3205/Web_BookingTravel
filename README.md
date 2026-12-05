@@ -62,3 +62,16 @@ cd ~/danangdriverguide && bash deploy.sh
 `deploy.sh` kéo code, `npm ci`, build bằng webpack trong một tiến trình (hosting chia sẻ giới hạn số luồng, không chạy được Turbopack),
 gom file tĩnh vào `.next/standalone`, chạy migrate + seed rồi khởi động lại app. Log ghi vào `deploy.log`.
 Kiểm tra sức khỏe: `GET /api/health` (trả `{"ok":true,...}`).
+
+## Giao diện sáng & trợ lý thiết kế tour
+
+- EN / VI / KO dùng cùng nhận diện nền trắng ngà, xanh navy và vàng champagne; nội dung, ngôn ngữ và ưu tiên liên hệ vẫn theo thị trường.
+- Trang chủ ưu tiên tour, có ô chia sẻ mong muốn mở trợ lý thiết kế hành trình. Widget nổi xoay logo sang avatar chào khách bằng CSS 3D, có thu gọn, đóng bằng Escape và hỗ trợ `prefers-reduced-motion`.
+- Trợ lý là luồng hỏi đáp theo bước, không gọi AI và không giả lập nhân viên đang online. Chọn điểm đến → ngày, số khách, sở thích → xem bản phác thảo → hoàn thiện form booking thật. Không tự tạo đơn hoặc gửi tin nhắn.
+- Ngôn ngữ HDV là yêu cầu chờ xác nhận. Các dịch vụ vé, lưu trú, visa và phương tiện nối chuyến dẫn tới kênh tư vấn; chưa có thanh toán/giữ chỗ tự động cho các dịch vụ này.
+- Bản phác thảo chỉ lưu trong bộ nhớ của trang; `sessionStorage` chỉ ghi trạng thái ẩn lời chào. Avatar là nhân vật trợ lý hư cấu, không phải ảnh của anh Lâm.
+- `SITE_URL` mặc định về `https://www.danangdriverguide.com`; URL localhost trong production cũng được thay bằng tên miền này để tránh sai canonical / hreflang / sitemap.
+
+Kiểm tra: `npm test`, `npm run lint`, `npm run build`. Build tạo các kiểu route trước khi chạy `npm run typecheck` trên checkout mới.
+
+Avatar: `public/images/travel-concierge.png`, tạo bằng công cụ sinh ảnh tích hợp. Prompt: “Transparent website travel-concierge avatar: a friendly fictional Vietnamese male local tour guide, neat dark hair, navy polo with champagne-gold collar trim, warm smile, natural welcoming wave, waist-up, bright studio lighting, polished 3D materials; no text, logo, watermark, headset or environment.” Logo gốc được giữ tại `public/images/logo.webp` và hiển thị riêng ở mặt trước hiệu ứng xoay.

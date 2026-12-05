@@ -17,6 +17,7 @@ import { Stories } from "./stories";
 import { Tours } from "./tours";
 import { HomeHero } from "./themes/heroes";
 import { VideoReel } from "./video-reel";
+import { TravelServices } from "./travel-services";
 
 const PLACES: Record<Locale, string[]> = {
   en: ["Da Nang", "Hoi An", "Hue", "Ba Na Hills", "My Son", "Hai Van Pass", "Marble Mountains", "Son Tra"],
@@ -75,6 +76,29 @@ export async function Home({ locale }: { locale: Locale }) {
     <>
       <HomeHero locale={locale} title={hero} lead={description} contact={contact} settings={settings} images={heroImages} orbit={orbitImages} />
 
+      {/* ---------- tours ---------- */}
+      <section className="section tours" id="tours">
+        <SectionHead
+          eyebrow={t("CURATED EXPERIENCES", "TOUR ĐƯỢC CHỌN NHIỀU", "추천 투어")}
+          title={
+            vi ? (
+              <>
+                Khám phá theo <em>nhịp</em> của bạn
+              </>
+            ) : ko ? (
+              <>
+                <em>나만의 속도</em>로 떠나는 여행
+              </>
+            ) : (
+              <>
+                Explore at <em>your</em> pace
+              </>
+            )
+          }
+        />
+        <Tours locale={locale} services={services} />
+      </section>
+
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">
           {[...PLACES[locale], ...PLACES[locale]].map((p, i) => (
@@ -99,7 +123,7 @@ export async function Home({ locale }: { locale: Locale }) {
           {stats.map(([n, suffix, label], i) => (
             <div key={label} className="stat reveal" style={cssVars({ "--d": `${i * 120}ms` })}>
               <strong data-count={n} data-suffix={suffix}>
-                0
+                {n}{suffix}
               </strong>
               <span>{label}</span>
             </div>
@@ -107,7 +131,7 @@ export async function Home({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {theme === "royal" && <TeamBand />}
+      {vi && <TeamBand />}
 
       {/* ---------- stories reel ---------- */}
       <section className="section stories" id="stories">
@@ -121,31 +145,8 @@ export async function Home({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* ---------- tours ---------- */}
-      <section className="section tours" id="tours">
-        <SectionHead
-          eyebrow={t("CURATED EXPERIENCES", "TOUR ĐƯỢC CHỌN NHIỀU", "추천 투어")}
-          title={
-            vi ? (
-              <>
-                Khám phá theo <em>nhịp</em> của bạn
-              </>
-            ) : ko ? (
-              <>
-                <em>나만의 속도</em>로 떠나는 여행
-              </>
-            ) : (
-              <>
-                Explore at <em>your</em> pace
-              </>
-            )
-          }
-        />
-        <Tours locale={locale} services={services} />
-      </section>
-
-      {theme === "hanji" && <KoreanPicks locale={locale} />}
-      {theme === "royal" && <VietRoutes settings={settings} />}
+      {ko && <KoreanPicks locale={locale} />}
+      {vi && <VietRoutes settings={settings} />}
 
       {/* ---------- signature journey ---------- */}
       {days.length > 0 && (
@@ -190,6 +191,8 @@ export async function Home({ locale }: { locale: Locale }) {
           </article>
         ))}
       </section>
+
+      <TravelServices locale={locale} whatsapp={whatsapp} />
 
       {/* ---------- fleet ---------- */}
       <section className="section fleet-sec" id="fleet">

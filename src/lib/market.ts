@@ -1,12 +1,12 @@
 import type { Locale } from "./i18n";
+import { resolveSiteOrigin } from "./site-url";
 
 /**
- * One "market" per language: its own look (theme) and its own way of getting in touch.
+ * One "market" per language: a shared bright identity and its preferred contact channels.
  * Adding a country = a locale in i18n.ts + an entry here + a theme stylesheet / hero in components/site/themes.
  *
- * - heritage (EN, international): night navy & gold, lanterns over the Dragon Bridge — Vietnam as a story.
- * - royal    (VI, domestic):      the logo's royal blue & ribbon gold on warm white — lean, premium, for well-off travellers.
- * - hanji    (KO):                hanji paper, 일월오봉도 sun-moon-five-peaks, 색동 stripes, 쪽빛 indigo — feels Korean.
+ * Royal is the current light navy/champagne theme in every locale. Heritage and hanji
+ * remain available as legacy variants; language never changes the booking workflow.
  */
 export type Theme = "heritage" | "royal" | "hanji";
 export type Channel = "whatsapp" | "zalo" | "phone";
@@ -20,9 +20,9 @@ export type Market = {
 };
 
 export const markets: Record<Locale, Market> = {
-  en: { theme: "heritage", channels: ["whatsapp", "zalo"], themeColor: "#06152b" },
-  vi: { theme: "royal", channels: ["zalo", "phone", "whatsapp"], themeColor: "#071436" },
-  ko: { theme: "hanji", channels: ["whatsapp", "zalo"], themeColor: "#f6f1e7" },
+  en: { theme: "royal", channels: ["whatsapp", "zalo"], themeColor: "#faf9f5" },
+  vi: { theme: "royal", channels: ["zalo", "phone", "whatsapp"], themeColor: "#faf9f5" },
+  ko: { theme: "royal", channels: ["whatsapp", "zalo"], themeColor: "#faf9f5" },
 };
 
 export const marketFor = (locale: Locale) => markets[locale];
@@ -45,7 +45,7 @@ export const href = (locale: Locale, page: PageId, rest = "") =>
   `/${locale}${pages.find((p) => p.id === page)!.path}${rest}`;
 
 /** Sections of the home landing page. */
-export type SectionId = "stories" | "videos" | "tours" | "itinerary" | "fleet" | "about" | "booking";
+export type SectionId = "stories" | "videos" | "tours" | "itinerary" | "fleet" | "about" | "booking" | "services";
 export const section = (locale: Locale, id: SectionId) => `/${locale}#${id}`;
 
 /** Contact links from the site settings. */
@@ -58,7 +58,8 @@ export function contactLinks(settings: { phone: string; whatsapp: string; zalo: 
   } satisfies Record<Channel, string>;
 }
 
-export const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+// A missing deployment variable must never publish localhost in the sitemap or metadata.
+export const siteUrl = resolveSiteOrigin(process.env.SITE_URL, process.env.NODE_ENV === "production");
 
 export const FACEBOOK_URL = "https://www.facebook.com/share/1GsNMQJB74/";
 

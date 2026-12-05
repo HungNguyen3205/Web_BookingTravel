@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { LightHero } from "../light-hero";
 import { translator, type Locale } from "@/lib/i18n";
 import { contactLinks, marketFor, type Theme } from "@/lib/market";
 import { cssVars, HeroArt, Orbit } from "../hero-art";
@@ -20,7 +21,7 @@ type HeroProps = {
 /** Home hero — a different scene for every market. */
 export function HomeHero(props: HeroProps) {
   const theme: Theme = marketFor(props.locale).theme;
-  if (theme === "royal") return <RoyalHero {...props} />;
+  if (theme === "royal") return <LightHero locale={props.locale} title={props.title} lead={props.lead} />;
   if (theme === "hanji") return <HanjiHero {...props} />;
   return <HeritageHero {...props} />;
 }
@@ -100,102 +101,6 @@ function HeritageHero(props: HeroProps) {
       <a className="scroll-cue" href="#manifesto">
         <span />
         Scroll to explore
-      </a>
-    </section>
-  );
-}
-
-/* ---------- VI · royal: the logo's royal blue & gold — ribbons sweeping around an oval frame, Da Nang skyline ---------- */
-
-const PLANE_PATH = "M-60 300 C 300 120, 700 80, 1000 150 S 1400 240, 1520 120";
-
-function RoyalHero(props: HeroProps) {
-  return (
-    <section className="hero hero-royal" id="hero">
-      <svg className="scape" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="ry-gold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#a87a22" />
-            <stop offset=".35" stopColor="#f0d27f" />
-            <stop offset=".55" stopColor="#fbeab2" />
-            <stop offset="1" stopColor="#b8892c" />
-          </linearGradient>
-          <linearGradient id="ry-blue" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#2f63d6" stopOpacity="0" />
-            <stop offset=".5" stopColor="#4f86ff" />
-            <stop offset="1" stopColor="#2f63d6" stopOpacity=".2" />
-          </linearGradient>
-          <linearGradient id="ry-city" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1d3f9e" stopOpacity=".55" />
-            <stop offset="1" stopColor="#0a1d55" stopOpacity=".9" />
-          </linearGradient>
-        </defs>
-        {/* Da Nang skyline: towers, the Sun Wheel, the Dragon Bridge */}
-        <g className="layer" data-depth=".12" fill="url(#ry-city)" opacity=".55">
-          <path d="M0 900 V720 h50 v-40 h40 v60 h30 v-110 h44 v110 h26 v-70 h38 v70 h40 v-150 h34 v-20 h20 v170 h46 v-60 h40 v60 h30 v-90 h50 v90 h120 v-40 h40 v40 h60 v-130 h30 v-30 h24 v160 h40 v-80 h44 v80 h70 v-60 h36 v60 h50 v-120 h46 v120 h40 v-50 h50 v50 h60 v-90 h40 v90 H1440 V900Z" />
-          <g className="royal-wheel" stroke="#2c56c4" strokeWidth="2" fill="none" opacity=".8">
-            <circle cx="1180" cy="560" r="96" />
-            <circle cx="1180" cy="560" r="10" fill="#2c56c4" />
-            {Array.from({ length: 12 }, (_, i) => {
-              const a = (i * Math.PI) / 6;
-              return <line key={i} x1="1180" y1="560" x2={1180 + 96 * Math.cos(a)} y2={560 + 96 * Math.sin(a)} />;
-            })}
-          </g>
-          <path d="M1150 720 L1180 560 L1210 720" stroke="#2c56c4" strokeWidth="4" fill="none" opacity=".8" />
-        </g>
-        <g className="layer" data-depth=".22">
-          <path d="M0 790 H1440" stroke="#e6c36a" strokeOpacity=".35" />
-          <path d="M380 790 C 520 720, 660 720, 800 790 C 940 720, 1080 720, 1220 790" fill="none" stroke="url(#ry-gold)" strokeWidth="4" opacity=".4" />
-          <rect y="790" width="1440" height="110" fill="#081a4a" />
-          <g className="shimmer" stroke="#e6c36a" strokeLinecap="round">
-            <path d="M200 820h140" />
-            <path d="M560 840h90" opacity=".6" />
-            <path d="M860 826h160" opacity=".5" />
-            <path d="M1180 850h80" opacity=".4" />
-          </g>
-        </g>
-        {/* the logo's sweeping ribbons */}
-        <g className="layer" data-depth=".06">
-          <path className="ribbon" d="M-80 640 C 260 420, 700 900, 1100 520 S 1420 160, 1540 260" stroke="url(#ry-blue)" strokeWidth="26" opacity=".45" style={cssVars({ "--d": ".2s" })} />
-          <path className="ribbon" d="M-80 690 C 300 470, 720 930, 1120 560 S 1440 200, 1540 300" stroke="url(#ry-gold)" strokeWidth="3" style={cssVars({ "--d": ".5s" })} />
-          <path className="ribbon" d="M-80 150 C 400 40, 900 120, 1540 40" stroke="url(#ry-gold)" strokeWidth="1.2" opacity=".5" style={cssVars({ "--d": ".8s" })} />
-        </g>
-        {/* a plane flying the ribbon line */}
-        <g className="royal-plane">
-          <path transform="scale(-1.1 1.1)" d="M-14 -3 L4 -3 L14 -14 L19 -14 L13 -3 L22 -3 L26 -8 L29 -8 L27 0 L29 8 L26 8 L22 3 L13 3 L19 14 L14 14 L4 3 L-14 3 Q-18 0 -14 -3Z" fill="#4f86ff" />
-          <animateMotion dur="26s" repeatCount="indefinite" rotate="auto" path={PLANE_PATH} />
-        </g>
-      </svg>
-      <div className="hero-inner">
-        <HeroCopy
-          {...props}
-          eyebrow="ĐÀ NẴNG · HỘI AN · HUẾ · TOUR RIÊNG"
-          badges={
-            <>
-              <span>
-                <b>15+ năm</b> kinh nghiệm
-              </span>
-              <span>Đội ngũ HDV kiêm lái xe</span>
-              <span>Không cọc · thanh toán ngày cuối</span>
-            </>
-          }
-        />
-        <div className="oval fade-up" style={cssVars({ "--d": ".9s" })} aria-hidden="true">
-          <span className="oval-ring r2" />
-          <span className="oval-ring" />
-          <div className="oval-photo">
-            <Crossfade images={props.images} sizes="(max-width: 900px) 70vw, 440px" />
-          </div>
-          <div className="oval-badge">
-            <strong>15+</strong>
-            <span>năm kinh nghiệm</span>
-          </div>
-          <span className="oval-plaque">Premium &amp; Tailor-Made</span>
-        </div>
-      </div>
-      <a className="scroll-cue" href="#manifesto">
-        <span />
-        Cuộn để khám phá
       </a>
     </section>
   );

@@ -2,14 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
+import { todayInVietnam } from "@/lib/booking";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, section, type Channel } from "@/lib/market";
-import { WhatsAppIcon } from "./icons";
+import { TravelConcierge } from "./travel-concierge";
 
 /** Site footer + floating contact buttons, shared by every page. Reads the cached site settings. */
 export async function SiteFooter({ locale }: { locale: Locale }) {
   await connection();
-  const { settings } = await getCatalog();
+  const { settings, services } = await getCatalog();
   const t = translator(locale);
   const links = contactLinks(settings);
   const market = marketFor(locale);
@@ -70,25 +71,8 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </footer>
 
-      <div className="floating">
-        {[...market.channels].reverse().map((c) =>
-          c === "whatsapp" ? (
-            <a key={c} className="fab wa" href={links.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp">
-              <WhatsAppIcon />
-            </a>
-          ) : c === "zalo" ? (
-            <a key={c} className="fab zalo" href={links.zalo} target="_blank" rel="noopener" aria-label="Zalo">
-              Zalo
-            </a>
-          ) : (
-            <a key={c} className="fab call" href={links.phone} aria-label={t("Call", "Gọi điện", "전화")}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" strokeLinejoin="round" />
-              </svg>
-            </a>
-          ),
-        )}
-      </div>
+      <TravelConcierge locale={locale} minDate={todayInVietnam()} serviceIds={services.filter((service) => service.type === "tour").map((service) => service.id)}
+        whatsapp={links.whatsapp} zalo={links.zalo} phone={links.phone} />
     </>
   );
 }
