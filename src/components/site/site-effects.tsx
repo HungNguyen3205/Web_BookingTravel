@@ -12,7 +12,8 @@ export function SiteEffects() {
   const pathname = usePathname();
   // Re-attached on every page change: each page brings its own parallax / reveal / count-up nodes.
   useEffect(() => {
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.theme === "royal";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = reduced || document.documentElement.dataset.theme === "royal";
     const fine = matchMedia("(pointer: fine)").matches;
     // HTMLElement typing also covers the SVG <g> layers (both expose .style and .dataset).
     const $ = (s: string) => document.querySelector<HTMLElement>(s);
@@ -58,6 +59,8 @@ export function SiteEffects() {
 
     /* scroll-linked effects */
     const layers = $$(".hero [data-depth]");
+    const heroBg = $('[data-hero-depth="bg"]');
+    const heroTitle = $('[data-hero-depth="title"]');
     const parallax = $$("[data-parallax]");
     const words = $$(".mw");
     const manifesto = $(".manifesto-text");
@@ -72,6 +75,14 @@ export function SiteEffects() {
         h = window.innerHeight;
       if (progress)
         progress.style.transform = `scaleX(${y / Math.max(1, document.documentElement.scrollHeight - h)})`;
+      if (!reduced && y < h * 1.25) {
+        if (heroBg) {
+          heroBg.style.transform = `translate3d(${(mouseX * -14).toFixed(1)}px, ${(y * 0.22 + mouseY * -8).toFixed(1)}px, 0) scale(1.07)`;
+        }
+        if (heroTitle) {
+          heroTitle.style.transform = `translate3d(${(mouseX * 12).toFixed(1)}px, ${(y * -0.06 + mouseY * 6).toFixed(1)}px, 0)`;
+        }
+      }
       if (calm) return;
       if (y < h * 1.2) {
         layers.forEach((l) => {

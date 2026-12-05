@@ -11,15 +11,16 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
   const mainTitle = words.slice(0, splitAt).join(" ");
   const accentTitle = words.slice(splitAt).join(" ");
 
+  const monumentTitle = locale === "vi" ? "Đà Nẵng" : "Da Nang";
   const scriptWhisper = t(
-    "Your Journey, Your Pace",
+    "Your journey, your pace",
     "Hành trình theo nhịp riêng",
     "당신만의 프라이빗 여정",
   );
 
   return (
     <section className="hero light-tour-hero" id="hero">
-      <div className="light-hero-landscape">
+      <div className="light-hero-landscape" data-hero-depth="bg">
         <Image
           src="/images/places/ba-na-hills-2.jpg"
           alt={t(
@@ -34,18 +35,14 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
         />
       </div>
       <div className="hero-atmosphere" aria-hidden="true" />
-      <span className="hero-watermark" aria-hidden="true">DA NANG</span>
 
       <div className="light-hero-stage">
         <div className="light-hero-center">
-          <p className="hero-kicker">
-            <span>PREMIUM &amp; TAILOR-MADE</span>
-            <i aria-hidden="true" />
-            <span>DA NANG · HOI AN · HUE</span>
-          </p>
-          <p className="hero-script">
-            {scriptWhisper}
-          </p>
+          <div className="hero-monument-lockup" data-hero-depth="title">
+            <span className="hero-monument-title">{monumentTitle}</span>
+            <span className="hero-monument-script">{scriptWhisper}</span>
+          </div>
+
           <h1>
             {mainTitle} <em>{accentTitle}</em>
           </h1>

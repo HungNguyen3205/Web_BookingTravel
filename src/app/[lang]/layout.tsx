@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Great_Vibes, Noto_Sans_KR, Noto_Serif } from "next/font/google";
+import { Be_Vietnam_Pro, Great_Vibes, Noto_Sans_KR, Noto_Serif, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
 import { isLocale, locales, ogLocales, type Locale } from "@/lib/i18n";
 import { marketFor, siteUrl } from "@/lib/market";
@@ -33,6 +33,14 @@ const greatVibes = Great_Vibes({
   variable: "--font-script",
   display: "swap",
   preload: false,
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin", "vietnamese"],
+  weight: ["700", "800"],
+  style: ["italic"],
+  variable: "--font-display",
+  display: "swap",
 });
 
 // Noto Sans KR fills in Hangul on /ko.
@@ -89,7 +97,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} data-theme={marketFor(lang).theme} className={`${notoSerif.variable} ${beVietnam.variable} ${greatVibes.variable} ${notoKr.variable}`}>
+    <html lang={lang} data-theme={marketFor(lang).theme} className={`${notoSerif.variable} ${beVietnam.variable} ${greatVibes.variable} ${playfairDisplay.variable} ${notoKr.variable}`}>
       <body>
         <a className="skip-link" href="#main">{lang === "vi" ? "Đến nội dung chính" : lang === "ko" ? "본문으로 바로가기" : "Skip to content"}</a>
         <div id="progress" aria-hidden="true" />

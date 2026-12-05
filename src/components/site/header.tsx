@@ -55,7 +55,9 @@ export function Header({ locale }: { locale: Locale }) {
   return (
     <header id="top" className={scrolled || open ? "scrolled" : undefined}>
       <Link className="brand" href={href(locale, "home")} aria-label={BRAND}>
-        <Image className="brand-mark" src="/images/logo.webp" alt="" width={76} height={56} sizes="64px" />
+        <span className="brand-mark-wrap">
+          <Image className="brand-mark" src="/images/logo.webp" alt="" width={76} height={56} sizes="64px" />
+        </span>
         <div className="brand-wordmark">Da Nang <span>Driver-Guide</span>
           <small>PREMIUM &amp; TAILOR-MADE</small>
         </div>
