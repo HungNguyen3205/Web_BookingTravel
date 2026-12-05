@@ -5,6 +5,7 @@ import { getCatalog } from "@/lib/catalog";
 import { todayInVietnam } from "@/lib/booking";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, section, type Channel } from "@/lib/market";
+import { viewServices } from "@/lib/views";
 import { TravelConcierge } from "./travel-concierge";
 
 /** Site footer + floating contact buttons, shared by every page. Reads the cached site settings. */
@@ -71,8 +72,15 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </footer>
 
-      <TravelConcierge locale={locale} minDate={todayInVietnam()} serviceIds={services.filter((service) => service.type === "tour").map((service) => service.id)}
-        whatsapp={links.whatsapp} zalo={links.zalo} phone={links.phone} />
+      <TravelConcierge
+        locale={locale}
+        minDate={todayInVietnam()}
+        services={viewServices(locale, services)}
+        whatsapp={links.whatsapp}
+        zalo={links.zalo}
+        phone={links.phone}
+        phoneDisplay={settings.phone}
+      />
     </>
   );
 }

@@ -1,7 +1,7 @@
 :root{
  --ink:#0b1e3a;--night:#06152b;--deep:#0a2042;--gold:#c9a45c;--gold-2:#e8c987;--gold-3:#f6e2b3;--jade:#0f5a47;
  --ivory:#f8f4ec;--paper:#fffdf8;--muted:#5f6c80;--line:#e6dccb;
- --serif:var(--font-roboto),system-ui,-apple-system,"Segoe UI",sans-serif;--sans:var(--font-roboto),system-ui,-apple-system,"Segoe UI",sans-serif;
+ --serif:var(--font-serif),Georgia,"Times New Roman",serif;--sans:var(--font-sans),system-ui,-apple-system,"Segoe UI",sans-serif;--script:var(--font-script),cursive;
  --ease:cubic-bezier(.2,.75,.15,1);--radius:22px;
 }
 *{box-sizing:border-box}
@@ -335,8 +335,8 @@ footer{background:var(--night);color:#c8d2e4;padding:110px 6% 36px;overflow:hidd
 }
 @media(max-width:900px){
  .menu{display:flex}
- nav{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;align-items:center;gap:30px;font-family:var(--serif);font-size:34px;text-transform:none;letter-spacing:0;background:rgba(6,21,43,.97);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
- nav.open{opacity:1;visibility:visible}
+ header>nav{position:fixed;inset:0;z-index:-1;flex-direction:column;justify-content:center;align-items:center;gap:30px;font-family:var(--serif);font-size:34px;text-transform:none;letter-spacing:0;background:rgba(6,21,43,.97);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+ header>nav.open{opacity:1;visibility:visible}
  .header-actions .button{display:none}
  .hero-inner{grid-template-columns:1fr;padding-top:120px;padding-bottom:140px;gap:50px}
  .orbit-wrap{width:min(70vw,360px);order:-1}
@@ -384,7 +384,7 @@ footer{background:var(--night);color:#c8d2e4;padding:110px 6% 36px;overflow:hidd
  #preloader{display:none}
 }
 
-/* ---------- Korean: Roboto has no Hangul, so Noto Sans KR takes over ---------- */
-html[lang=ko]{--serif:var(--font-roboto),var(--font-kr),system-ui,sans-serif;--sans:var(--font-roboto),var(--font-kr),system-ui,sans-serif}
+/* ---------- Korean: Hangul typography paired with Noto Sans KR ---------- */
+html[lang=ko]{--serif:var(--font-serif),var(--font-kr),system-ui,sans-serif;--sans:var(--font-kr),var(--font-sans),system-ui,sans-serif;--script:var(--font-kr),var(--font-serif),sans-serif}
 html[lang=ko] body{word-break:keep-all}
 html[lang=ko] em{font-style:normal}

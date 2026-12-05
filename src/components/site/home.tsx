@@ -11,7 +11,6 @@ import { l3, viewDays, viewHero, viewServices } from "@/lib/views";
 import { SectionHead } from "./blocks";
 import { cssVars } from "./hero-art";
 import { CarIcon, Icon, type IconName } from "./icons";
-import { Journey } from "./journey";
 import { SiteEffects } from "./site-effects";
 import { Stories } from "./stories";
 import { TourCard, Tours } from "./tours";
@@ -79,7 +78,7 @@ export async function Home({ locale }: { locale: Locale }) {
         <section className="section best-selling" id="best-selling" aria-labelledby="best-selling-title">
           <div className="best-selling-intro">
             <div>
-              <p className="eyebrow reveal">PREMIUM &amp; TAILOR-MADE</p>
+              <p className="eyebrow reveal">01 / PREMIUM &amp; TAILOR-MADE</p>
               <h2 id="best-selling-title" className="reveal">Best selling <em>Tour</em></h2>
               <p className="best-selling-lead reveal">{t(
                 "From unique countryside slow-travel to 2–6 day private journeys. Every route is led by your own English-speaking driver-guide with 15+ years of local experience.",
@@ -90,7 +89,9 @@ export async function Home({ locale }: { locale: Locale }) {
             <Link className="link-btn reveal" href="#tours">{t("Explore all tours", "Xem tất cả hành trình", "전체 투어 보기")} <Icon name="arrow" /></Link>
           </div>
           <div className="cards best-selling-grid">
-            {bestSelling.map((service, i) => <TourCard key={service.id} locale={locale} service={service} delay={(i % 3) * 90} />)}
+            {bestSelling.map((service, i) => (
+              <TourCard key={service.id} locale={locale} service={service} delay={(i % 3) * 90} index={i + 1} />
+            ))}
           </div>
           <div className="best-selling-assurance reveal">
             <span><Icon name="shield" />{t("100% private · No joining groups", "100% đi riêng · Không ghép đoàn", "100% 단독 · 단체 합류 없음")}</span>
@@ -106,7 +107,7 @@ export async function Home({ locale }: { locale: Locale }) {
       {/* ---------- tours ---------- */}
       <section className="section tours" id="tours">
         <SectionHead
-          eyebrow={t("ALL PRIVATE EXPERIENCES", "TẤT CẢ HÀNH TRÌNH RIÊNG", "모든 프라이빗 여행")}
+          eyebrow={t("02 / ALL PRIVATE EXPERIENCES", "02 / TẤT CẢ HÀNH TRÌNH RIÊNG", "02 / 모든 프라이빗 여행")}
           title={
             vi ? (
               <>
@@ -173,14 +174,14 @@ export async function Home({ locale }: { locale: Locale }) {
       {ko && <KoreanPicks locale={locale} />}
       {vi && <VietRoutes settings={settings} />}
 
-      {/* ---------- signature journey ---------- */}
+      {/* ---------- signature journey: Dark Coastal Asymmetric Editorial Bento ---------- */}
       {days.length > 0 && (
-        <section className="journey" id="itinerary">
-          <div className="journey-glow" />
+        <section className="journey bento-journey" id="itinerary">
+          <div className="bento-glow" aria-hidden="true" />
           <div className="section">
-            <div className="section-head">
+            <div className="section-head bento-head">
               <div>
-                <p className="eyebrow light reveal">SIGNATURE EXPERIENCE</p>
+                <p className="eyebrow light reveal">03 / SIGNATURE EXPERIENCE · 5D4N</p>
                 <h2 className="reveal">
                   {vi ? (
                     <>
@@ -196,12 +197,49 @@ export async function Home({ locale }: { locale: Locale }) {
                     </>
                   )}
                 </h2>
+                <p className="bento-lead reveal">
+                  {t(
+                    "Stay comfortably at your chosen hotel in Da Nang while our private driver-guide connects Son Tra, Ba Na Hills, Hoi An and Imperial Hue at your own rhythm.",
+                    "Nghỉ tại khách sạn yêu thích ở Đà Nẵng suốt hành trình, để xe riêng cùng tài xế kiêm hướng dẫn viên đưa quý khách chạm trọn Sơn Trà, Bà Nà, Hội An và cố đô Huế.",
+                    "다낭 호텔에 편안히 머물며 전용 차량과 드라이버 가이드와 함께 선짜, 바나힐, 호이안, 후에를 여유롭게 연결하는 대표 여정입니다.",
+                  )}
+                </p>
               </div>
-              <button type="button" className="button reveal" data-book="5-day">
-                {t("Customize this tour", "Tùy chỉnh tour này", "이 투어 맞춤 설정")} <Icon name="arrow" />
-              </button>
+              <div className="bento-head-actions reveal">
+                <Link className="bento-link-ghost" href={href(locale, "tours", `/${SIGNATURE_TOUR_ID}`)}>
+                  {t("View full 5-day route", "Xem chi tiết lịch trình", "5일 일정 전체 보기")} <Icon name="arrow" />
+                </Link>
+                <button type="button" className="button" data-book="5-day">
+                  {t("Customize this tour", "Tùy chỉnh tour này", "이 투어 맞춤 설정")} <Icon name="arrow" />
+                </button>
+              </div>
             </div>
-            <Journey locale={locale} days={days} />
+
+            <div className={`bento-grid${days.length >= 5 ? " is-five" : ""}`}>
+              {days.map((d, i) => (
+                <Link
+                  key={d.dayNumber}
+                  href={href(locale, "tours", `/${SIGNATURE_TOUR_ID}`)}
+                  className={`bento-card${i === 0 ? " is-lead" : ""} reveal`}
+                  style={cssVars({ "--d": `${i * 80}ms` })}
+                >
+                  <Image
+                    src={`/images/${d.image}`}
+                    alt={d.title}
+                    fill
+                    sizes={i === 0 ? "(max-width: 900px) 92vw, 560px" : "(max-width: 900px) 92vw, 360px"}
+                  />
+                  <span className="bento-shade" aria-hidden="true" />
+                  <div className="bento-content">
+                    <span className="bento-day-pill">
+                      {t("DAY", "NGÀY", "DAY")} {String(d.dayNumber).padStart(2, "0")}
+                    </span>
+                    <h3>{d.title}</h3>
+                    <p>{d.details}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -260,23 +298,42 @@ export async function Home({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* ---------- about ---------- */}
-      <section className="section about" id="about">
-        <div className="about-img reveal">
-          <div className="frame" />
-          <div className="about-photo" data-parallax=".06">
+      {/* ---------- about: Vinhomes-inspired Ivory Editorial Collage Spread ---------- */}
+      <section className="section about editorial-about" id="about">
+        <div className="about-collage reveal">
+          <div className="about-frame" aria-hidden="true" />
+          <span className="about-badge">
+            <b>{YEARS_EXPERIENCE}+</b>
+            <span>{t("YEARS · DA NANG · HOI AN · HUE", "NĂM · ĐÀ NẴNG · HỘI AN · HUẾ", "년+ · 다낭 · 호이안 · 후에")}</span>
+          </span>
+          <div className="about-photo-main" data-parallax=".05">
             <Image
-              src="/images/mr-lam.webp"
-              alt={t("Mr. Lam — Da Nang, Hoi An & Hue private driver guide", "Mr. Lam — tài xế riêng kiêm hướng dẫn viên Đà Nẵng, Hội An & Huế", "람 기사님 — 다낭 · 호이안 · 후에 프라이빗 드라이버 가이드")}
-              width={900}
-              height={900}
-              sizes="(max-width: 900px) 92vw, 520px"
+              src="/images/places/road-trip.jpg"
+              alt={t(
+                "Private cars winding along the lush emerald curve of Hai Van Pass between Da Nang and Hue",
+                "Xe riêng lăn bánh êm ái qua cung đường đèo Hải Vân xanh mướt giữa Đà Nẵng và Huế",
+                "다낭과 후에를 잇는 푸른 하이번 고개 길을 달리는 프라이빗 차량",
+              )}
+              fill
+              sizes="(max-width: 900px) 92vw, 480px"
+            />
+          </div>
+          <div className="about-photo-inset">
+            <Image
+              src="/images/places/hoi-an-2.jpg"
+              alt={t(
+                "Golden heritage shophouses and wooden boats along the sunlit Hoai River in Hoi An",
+                "Những dãy nhà cổ tường vàng và thuyền gỗ yên bình bên sông Hoài phố cổ Hội An",
+                "햇살 아래 호이안 고대 마을과 강변 목선 풍경",
+              )}
+              fill
+              sizes="(max-width: 900px) 48vw, 240px"
             />
           </div>
         </div>
         <div className="about-copy">
           <p className="eyebrow reveal">
-            {t(`TEAM LEADER · ${YEARS_EXPERIENCE}+ YEARS`, `TEAM LEADER · ${YEARS_EXPERIENCE}+ NĂM KINH NGHIỆM`, `팀 리더 · 경력 ${YEARS_EXPERIENCE}년+`)}
+            {t(`04 / TEAM LEADER · ${YEARS_EXPERIENCE}+ YEARS`, `04 / TEAM LEADER · ${YEARS_EXPERIENCE}+ NĂM KINH NGHIỆM`, `04 / 팀 리더 · 경력 ${YEARS_EXPERIENCE}년+`)}
           </p>
           <h2 className="reveal">
             {ko ? null : t("Meet ", "Gặp gỡ ")}
@@ -289,17 +346,36 @@ export async function Home({ locale }: { locale: Locale }) {
           <p className="reveal">
             {t(
               `Born and raised in Central Vietnam, Mr. Lam leads a team of driver-guides with more than ${YEARS_EXPERIENCE} years of experience — he is your guide behind the wheel. From the Hai Van Pass to the lanterns of Hoi An and the gates of Imperial Hue, he knows the photo stops, the hidden noodle shops and the quiet hours before the crowds arrive.`,
-              `Anh Lâm là Team Leader của đội ngũ hướng dẫn viên kiêm lái xe, với hơn ${YEARS_EXPERIENCE} năm kinh nghiệm dẫn khách khắp miền Trung. Anh trực tiếp tư vấn lịch trình, gợi ý điểm dừng chụp ảnh, quán ăn địa phương và khung giờ tham quan phù hợp với từng nhóm.`,
+              `Anh Lâm là Team Leader của đội ngũ tài xế kiêm hướng dẫn viên, với hơn ${YEARS_EXPERIENCE} năm kinh nghiệm địa phương khắp miền Trung. Anh trực tiếp tư vấn lịch trình, gợi ý điểm dừng chụp ảnh, quán ăn bản địa và khung giờ tham quan phù hợp với từng nhóm.`,
               `베트남 중부에서 나고 자란 람 기사님은 ${YEARS_EXPERIENCE}년 이상 경력의 드라이버 가이드 팀을 이끄는 팀 리더이자, 운전대를 잡은 가이드입니다. 하이번 고개부터 호이안의 등불, 후에 황궁의 문까지 — 사진 명소, 숨은 국숫집, 그리고 인파가 몰리기 전의 한적한 시간을 알고 있습니다.`,
             )}
           </p>
           <p className="reveal">
             {t(
               "Every trip is private and planned around you: no deposit, and you pay on the last day. Follow our Facebook page “Da Nang – Hoi An & Hue Private Driver Guide” to see real journeys with travellers like you.",
-              "Mỗi chuyến đi dành riêng cho nhóm của quý khách: báo giá theo lịch trình và loại xe, không yêu cầu đặt cọc, thanh toán vào ngày cuối hành trình. Theo dõi trang Facebook “Da Nang – Hoi An & Hue Private Driver Guide” để xem những hành trình thật cùng du khách.",
+              "Mỗi chuyến đi dành riêng cho nhóm của quý khách: báo giá rõ ràng theo lịch trình và loại xe, không yêu cầu đặt cọc, thanh toán vào ngày cuối hành trình. Theo dõi trang Facebook “Da Nang – Hoi An & Hue Private Driver Guide” để xem những hành trình thật cùng du khách.",
               "모든 여행은 프라이빗하게, 오직 당신에게 맞춰 계획됩니다. 선금 없이 마지막 날 결제하세요. 페이스북 페이지 “Da Nang – Hoi An & Hue Private Driver Guide”에서 여행자들과 함께한 진짜 여정을 확인하세요.",
             )}
           </p>
+
+          <div className="about-specs reveal">
+            <div>
+              <span aria-hidden="true">✦</span>
+              <strong>{t("Driver & Guide in one", "Tài xế kiêm HDV")}</strong>
+              <small>{t(`${YEARS_EXPERIENCE}+ years local expertise`, `Hơn ${YEARS_EXPERIENCE} năm dẫn khách miền Trung`, `${YEARS_EXPERIENCE}년+ 현지 전문 경력`)}</small>
+            </div>
+            <div>
+              <span aria-hidden="true">✦</span>
+              <strong>{t("100% private groups", "100% đi riêng")}</strong>
+              <small>{t("Flexible hours, no joining strangers", "Linh hoạt giờ đón, không ghép đoàn", "유연한 시간, 단독 진행")}</small>
+            </div>
+            <div>
+              <span aria-hidden="true">✦</span>
+              <strong>{t("No forced shopping", "Không ép mua sắm")}</strong>
+              <small>{t("4 · 7 · 16-seat modern A/C cars", "Xe riêng 4 · 7 · 16 chỗ đời mới", "4·7·16인승 최신 전용 차량")}</small>
+            </div>
+          </div>
+
           <div className="about-cta reveal">
             <a className="button" href={whatsapp} target="_blank" rel="noopener">
               WhatsApp · {settings.phone}
@@ -417,7 +493,7 @@ function TeamBand({ locale }: { locale: Locale }) {
         <h2>
           {t(
             "Your driver is also your personal local guide — led by Mr. Lam",
-            "Tài xế trực tiếp làm hướng dẫn viên — đội ngũ hơn 15 năm kinh nghiệm",
+            "Đội ngũ tài xế kiêm hướng dẫn viên, hơn 15 năm kinh nghiệm địa phương, dẫn dắt bởi anh Lâm",
             "운전과 가이드를 한 번에 — 15년+ 경력 람 팀장의 드라이버 가이드",
           )}
         </h2>

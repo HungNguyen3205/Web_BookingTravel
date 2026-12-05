@@ -27,7 +27,7 @@ html[data-theme=royal]{
 [data-theme=royal] header.scrolled .lang{color:#0d1f4d99}
 [data-theme=royal] .lang.active,[data-theme=royal] header.scrolled .lang.active{background:var(--royal);color:var(--gold-3)}
 [data-theme=royal] header.scrolled .menu i{background:var(--ink)}
-@media(max-width:900px){[data-theme=royal] nav{background:rgba(7,20,54,.98);color:#fff}}
+@media(max-width:900px){[data-theme=royal] header>nav{background:rgba(7,20,54,.98);color:#fff}}
 
 /* buttons: gold ribbon, like the logo plaque */
 [data-theme=royal] .button{background:var(--gold-grad);background-size:220% 100%;color:var(--night);border-radius:6px;letter-spacing:2px}

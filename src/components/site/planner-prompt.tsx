@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { translator, type Locale } from "@/lib/i18n";
 import {
   destinationNames,
-  FOCUS_STUDIO_EVENT,
   OPEN_PLANNER_EVENT,
   parseTripPrompt,
   vehicleForGuests,
@@ -72,15 +71,6 @@ export function PlannerPrompt({ locale }: { locale: Locale }) {
 
   function launchWithPrompt(text: string) {
     const clean = text.trim();
-    const studio = document.querySelector("[data-trip-studio]");
-    if (studio) {
-      window.dispatchEvent(new CustomEvent(FOCUS_STUDIO_EVENT, { detail: { prompt: clean } }));
-      studio.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        block: "start",
-      });
-      return;
-    }
     window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT, { detail: { prompt: clean } }));
   }
 

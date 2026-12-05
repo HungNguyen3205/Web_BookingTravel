@@ -179,15 +179,20 @@ export function TripStudio({ locale, minDate, services, whatsapp, zalo, phone }:
   // Listen for Floating 3D Concierge -> prefill Studio & jump to Contact step without losing personal info/notes
   useEffect(() => {
     const onPrefill = (event: Event) => {
-      const detail = (event as CustomEvent<BookingPrefill>).detail;
+      const detail = (
+        event as CustomEvent<BookingPrefill & { destinations?: Destination[]; style?: string; language?: string }>
+      ).detail;
       if (!detail || !services.some((s) => s.id === detail.serviceId)) return;
       setServiceId(detail.serviceId);
       setVehicle(detail.vehicle);
       setCustomDestination(detail.destination);
       setDraft((prev) => ({
         ...prev,
+        destinations: detail.destinations?.length ? detail.destinations : prev.destinations,
         date: detail.date,
         guests: detail.guests,
+        style: detail.style || prev.style,
+        language: detail.language || prev.language,
       }));
       setGuestNotes((prev) => mergeTripNotes(prev, detail.notes));
       setPlannerApplied(true);
@@ -631,9 +636,11 @@ export function TripStudio({ locale, minDate, services, whatsapp, zalo, phone }:
                   </select>
                 </label>
 
-                <label className="studio-field">
+                <label className="studio-field" htmlFor="studio-wishes">
                   <span>{t("Any special wishes? (optional)", "Mong muốn riêng (không bắt buộc)", "특별히 원하시는 점 (선택)")}</span>
                   <textarea
+                    id="studio-wishes"
+                    name="wishes"
                     rows={2}
                     maxLength={800}
                     value={draft.prompt}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_KR, Roboto } from "next/font/google";
+import { Be_Vietnam_Pro, Great_Vibes, Noto_Sans_KR, Noto_Serif } from "next/font/google";
 import { notFound } from "next/navigation";
 import { isLocale, locales, ogLocales, type Locale } from "@/lib/i18n";
 import { marketFor, siteUrl } from "@/lib/market";
@@ -10,16 +10,32 @@ import "./themes/hanji.css";
 import "./themes/light-tours.css";
 import "./themes/concierge.css";
 
-// Roboto for headings and body (ships Vietnamese glyphs). site.css maps both --serif and --sans to it.
-const roboto = Roboto({
+// Quiet-luxury coastal editorial trio (full Vietnamese diacritics):
+// Noto Serif (Roman + Italic) for editorial display headings, Be Vietnam Pro for crisp UI & body, Great Vibes for calligraphic flourish.
+const notoSerif = Noto_Serif({
   subsets: ["latin", "vietnamese"],
-  weight: "variable", // every weight from 100 to 900 is real Roboto, never a synthesized bold
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-roboto",
+  variable: "--font-serif",
   display: "swap",
 });
 
-// Roboto has no Hangul: on /ko, Noto Sans KR fills in the Korean glyphs only (Latin text stays Roboto).
+const beVietnam = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400"],
+  variable: "--font-script",
+  display: "swap",
+  preload: false,
+});
+
+// Noto Sans KR fills in Hangul on /ko.
 const notoKr = Noto_Sans_KR({ weight: ["400", "500", "700"], variable: "--font-kr", display: "swap", preload: false });
 
 
@@ -73,7 +89,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} data-theme={marketFor(lang).theme} className={`${roboto.variable} ${notoKr.variable}`}>
+    <html lang={lang} data-theme={marketFor(lang).theme} className={`${notoSerif.variable} ${beVietnam.variable} ${greatVibes.variable} ${notoKr.variable}`}>
       <body>
         <a className="skip-link" href="#main">{lang === "vi" ? "Đến nội dung chính" : lang === "ko" ? "본문으로 바로가기" : "Skip to content"}</a>
         <div id="progress" aria-hidden="true" />
