@@ -18,6 +18,7 @@ export type ServiceValues = {
   image: string | null;
   price: number | null;
   active: boolean;
+  featured: boolean;
   sortOrder: number;
 };
 
@@ -49,6 +50,10 @@ export function ServiceForm({ values, images }: { values: ServiceValues; images:
               <label className="flex items-center gap-2 self-end pb-2 text-sm">
                 <input type="checkbox" name="active" defaultChecked={values.active} className="h-4 w-4 accent-[#0b1e3a]" />
                 Hiển thị trên website
+              </label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" name="featured" defaultChecked={values.featured} className="h-4 w-4 accent-[#0b1e3a]" />
+                Hiển thị trong Best selling Tour (chỉ áp dụng cho tour)
               </label>
             </div>
           </Card>
@@ -120,7 +125,7 @@ export function ItineraryEditor({ serviceId, initial, images }: { serviceId: str
     });
 
   return (
-    <Card title={`Lịch trình theo ngày (${days.length})`}>
+    <Card title={`Lịch trình chi tiết (${days.length} ngày / chặng)`}>
       <form
         className="flex flex-col gap-4 p-5"
         onSubmit={(ev) => {
@@ -132,10 +137,10 @@ export function ItineraryEditor({ serviceId, initial, images }: { serviceId: str
         }}
       >
         {state.message && <Alert tone={state.ok ? "green" : "red"}>{state.message}</Alert>}
-        {days.length === 0 && <p className="text-sm text-muted">Chưa có lịch trình. Tour 1 ngày có thể để trống.</p>}
+        {days.length === 0 && <p className="text-sm text-muted">Thêm ngày cho tour nhiều ngày, hoặc thêm từng chặng cho tour trong ngày. Nội dung hiển thị trên trang chi tiết tour.</p>}
         {days.map((d, i) => (
           <fieldset key={i} className="rounded-2xl border border-line p-4">
-            <legend className="px-2 font-serif text-lg font-semibold">Ngày {i + 1}</legend>
+            <legend className="px-2 font-serif text-lg font-semibold">Ngày / chặng {i + 1}</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Tiêu đề (EN)">
                 <Input value={d.title} onChange={(e) => update(i, { title: e.target.value })} />

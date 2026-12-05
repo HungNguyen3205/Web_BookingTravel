@@ -32,6 +32,7 @@ export function TourCard({ tour: t, index = 0, editable = false }: { tour: TourB
         ))}
       </div>
       <div className="flex flex-1 flex-col gap-3 px-5 py-4">
+        {t.featured && <span className="w-fit rounded-full bg-gold-light/30 px-3 py-1 text-[11px] font-medium text-ink">Best selling Tour</span>}
         <p className="text-sm text-muted">
           {t.next ? (
             <>

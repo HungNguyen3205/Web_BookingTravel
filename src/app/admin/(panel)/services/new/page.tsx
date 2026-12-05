@@ -14,7 +14,7 @@ export default async function NewServicePage() {
       <PageHeader title="Thêm dịch vụ" />
       <ServiceForm
         images={images}
-        values={{ type: "tour", name: "", nameVi: "", duration: null, durationVi: null, description: null, descriptionVi: null, image: null, price: null, active: true, sortOrder: 100 }}
+        values={{ type: "tour", name: "", nameVi: "", duration: null, durationVi: null, description: null, descriptionVi: null, image: null, price: null, active: true, featured: false, sortOrder: 100 }}
       />
     </>
   );

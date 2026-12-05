@@ -15,7 +15,7 @@ export async function getCatalog() {
   cacheTag(CATALOG_TAG);
 
   const { siteSettings, services, itineraryDays, contentBlocks } = schema;
-  const [settings, serviceRows, itinerary, content] = await Promise.all([
+  const [settings, serviceRows, allItinerary, content] = await Promise.all([
     db
       .select({
         brand: siteSettings.brand,
@@ -43,12 +43,14 @@ export async function getCatalog() {
         descriptionVi: services.descriptionVi,
         image: services.image,
         price: services.price,
+        featured: services.featured,
       })
       .from(services)
       .where(eq(services.active, true))
       .orderBy(asc(services.sortOrder), asc(services.name)),
     db
       .select({
+        serviceId: itineraryDays.serviceId,
         dayNumber: itineraryDays.dayNumber,
         title: itineraryDays.title,
         titleVi: itineraryDays.titleVi,
@@ -57,8 +59,7 @@ export async function getCatalog() {
         image: itineraryDays.image,
       })
       .from(itineraryDays)
-      .where(eq(itineraryDays.serviceId, SIGNATURE_TOUR_ID))
-      .orderBy(asc(itineraryDays.dayNumber)),
+      .orderBy(asc(itineraryDays.serviceId), asc(itineraryDays.dayNumber)),
     db
       .select({
         id: contentBlocks.id,
@@ -73,7 +74,7 @@ export async function getCatalog() {
   ]);
 
   if (!settings) throw new Error("Site settings missing — run `npm run db:seed`.");
-  return { settings, services: serviceRows, itinerary, content };
+  return { settings, services: serviceRows, allItinerary, itinerary: allItinerary.filter((day) => day.serviceId === SIGNATURE_TOUR_ID), content };
 }
 
 export type Catalog = Awaited<ReturnType<typeof getCatalog>>;

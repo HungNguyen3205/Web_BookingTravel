@@ -45,7 +45,7 @@ export const href = (locale: Locale, page: PageId, rest = "") =>
   `/${locale}${pages.find((p) => p.id === page)!.path}${rest}`;
 
 /** Sections of the home landing page. */
-export type SectionId = "stories" | "videos" | "tours" | "itinerary" | "fleet" | "about" | "booking" | "services";
+export type SectionId = "stories" | "videos" | "tours" | "best-selling" | "itinerary" | "fleet" | "about" | "booking" | "services";
 export const section = (locale: Locale, id: SectionId) => `/${locale}#${id}`;
 
 /** Contact links from the site settings. */

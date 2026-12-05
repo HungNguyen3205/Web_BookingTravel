@@ -1,7 +1,9 @@
 // Default catalog — copied from the legacy catalog.mjs. Used only when the tables are empty.
 import type { itineraryDays, services, siteSettings } from "./schema";
+import { customerTours } from "../lib/customer-tours";
+import { servicePhotos } from "../lib/service-photos";
 
-export const defaultServices: (typeof services.$inferInsert)[] = [
+const legacyServices: (typeof services.$inferInsert)[] = [
   {
     "id": "5-day",
     "type": "tour",
@@ -116,53 +118,23 @@ export const defaultServices: (typeof services.$inferInsert)[] = [
   }
 ];
 
-export const defaultItinerary: (typeof itineraryDays.$inferInsert)[] = [
-  {
-    "serviceId": "5-day",
-    "dayNumber": 1,
-    "title": "Welcome to Da Nang",
-    "titleVi": "Chào mừng đến Đà Nẵng",
-    "details": "Airport pickup, hotel check-in and rest",
-    "detailsVi": "Đón sân bay, nhận phòng và nghỉ ngơi",
-    "image": "day-1.webp"
-  },
-  {
-    "serviceId": "5-day",
-    "dayNumber": 2,
-    "title": "Heritage discovery",
-    "titleVi": "Khám phá di sản",
-    "details": "Marble Mountains, My Son Sanctuary, coconut basket boat, Hoi An Ancient Town & lanterns",
-    "detailsVi": "Ngũ Hành Sơn, Mỹ Sơn, thuyền thúng, phố cổ Hội An và đèn lồng",
-    "image": "day-2.webp"
-  },
-  {
-    "serviceId": "5-day",
-    "dayNumber": 3,
-    "title": "Ba Na Hills",
-    "titleVi": "Bà Nà Hills",
-    "details": "Golden Bridge, French Village, Wax Museum, Fantasy Park and roller coaster",
-    "detailsVi": "Cầu Vàng, làng Pháp, bảo tàng sáp, Fantasy Park và tàu lượn",
-    "image": "day-3.webp"
-  },
-  {
-    "serviceId": "5-day",
-    "dayNumber": 4,
-    "title": "Discover Hue",
-    "titleVi": "Khám phá Huế",
-    "details": "Hai Van Pass, Lap An Lagoon, Imperial City, Khai Dinh Tomb, Thien Mu Pagoda & incense village",
-    "detailsVi": "Đèo Hải Vân, đầm Lập An, Đại Nội, lăng Khải Định, chùa Thiên Mụ và làng hương",
-    "image": "day-4.webp"
-  },
-  {
-    "serviceId": "5-day",
-    "dayNumber": 5,
-    "title": "Farewell Da Nang",
-    "titleVi": "Tạm biệt Đà Nẵng",
-    "details": "Linh Ung Pagoda, Son Tra Marina and airport transfer",
-    "detailsVi": "Chùa Linh Ứng, Sơn Trà Marina và tiễn sân bay",
-    "image": "day-5.webp"
-  }
+const customerIds = new Set(customerTours.map((tour) => tour.id));
+export const defaultServices: (typeof services.$inferInsert)[] = [
+  ...customerTours.map((tour) => ({
+    id: tour.id, type: "tour" as const, name: tour.name.en, nameVi: tour.name.vi,
+    duration: tour.duration.en, durationVi: tour.duration.vi,
+    description: tour.description.en, descriptionVi: tour.description.vi,
+    image: tour.image, price: null, active: true, featured: tour.featured, sortOrder: tour.sortOrder,
+  })),
+  ...legacyServices.filter((service) => !customerIds.has(service.id)).map((service) => ({ ...service, image: servicePhotos[service.id] ?? service.image, featured: false, sortOrder: 100 + (service.sortOrder ?? 0) })),
 ];
+
+export const defaultItinerary: (typeof itineraryDays.$inferInsert)[] = customerTours
+  .flatMap((tour) => tour.stops.map((day, index) => ({
+    serviceId: tour.id, dayNumber: index + 1,
+    title: day.name.en, titleVi: day.name.vi,
+    details: day.text.en, detailsVi: day.text.vi, image: day.image,
+  })));
 
 export const defaultSettings: typeof siteSettings.$inferInsert = {
   "id": "site",

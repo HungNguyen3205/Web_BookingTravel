@@ -1,4 +1,5 @@
 import type { L3 } from "./destinations";
+import { customerBestFor, customerTours } from "./customer-tours";
 
 export type TourDetail = {
   overview: L3;
@@ -7,7 +8,7 @@ export type TourDetail = {
   destinations: string[];
 };
 
-export const tourDetails: Record<string, TourDetail> = {
+const defaultTourDetails: Record<string, TourDetail> = {
   "5-day": {
     overview: {
       en: "Five unhurried days through the best of Central Vietnam: ancient towns, mountain-top views, imperial Hue and the coast of Da Nang. You travel in your own private car with a local driver who shares the stories behind each place. The plan is a starting point, so we can adjust the pace and stops to suit you. There is no deposit, and you pay on the last day.",
@@ -416,4 +417,12 @@ export const tourDetails: Record<string, TourDetail> = {
     ],
     destinations: ["hoi-an", "ba-na-hills", "hue", "da-nang", "my-son", "hai-van-pass", "marble-mountains", "son-tra"],
   },
+};
+
+/** Customer routes take precedence over the older sample itineraries. */
+export const tourDetails: Record<string, TourDetail> = {
+  ...defaultTourDetails,
+  ...Object.fromEntries(customerTours.map((tour) => [tour.id, {
+    overview: tour.overview, stops: tour.stops, bestFor: customerBestFor, destinations: tour.destinations,
+  }])),
 };

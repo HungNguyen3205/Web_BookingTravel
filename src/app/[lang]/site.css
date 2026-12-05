@@ -176,7 +176,7 @@ body.is-loading .word>span,body.is-loading .fade-up{animation-play-state:paused}
 .journey{position:relative;background:radial-gradient(ellipse at 20% 0%,#16336a 0%,var(--night) 60%);color:#fff;overflow:hidden;scroll-margin-top:0}
 .journey-glow{position:absolute;width:700px;height:700px;right:-200px;bottom:-300px;border-radius:50%;background:radial-gradient(#c9a45c44,transparent 65%);filter:blur(20px);animation:float 10s ease-in-out infinite}
 .journey .section{position:relative}
-.path{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:50px}
+.path{position:relative;display:grid;grid-template-columns:repeat(var(--day-count,5),minmax(0,1fr));gap:10px;margin-bottom:50px}
 .path svg{position:absolute;left:10%;right:10%;top:20px;width:80%;height:60px;overflow:visible}
 .path path{fill:none;stroke:var(--gold-2);stroke-width:1.5;stroke-dasharray:4 8;opacity:.5;vector-effect:non-scaling-stroke}
 .stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;text-align:center;padding:0}
@@ -357,7 +357,7 @@ footer{background:var(--night);color:#c8d2e4;padding:110px 6% 36px;overflow:hidd
  .section-head{margin-bottom:36px}
  .cards{grid-template-columns:1fr;gap:22px}
  .filters{width:100%;overflow-x:auto}.filters button{white-space:nowrap;padding:10px 14px}
- .path{grid-template-columns:repeat(5,1fr);gap:4px}
+ .path{grid-template-columns:repeat(var(--day-count,5),minmax(76px,1fr));gap:4px;overflow-x:auto;padding:14px 8px 12px}
  .path svg{display:none}
  .medal{width:56px;height:56px;padding:3px}
  .stop small{font-size:15px}.stop b{display:none}

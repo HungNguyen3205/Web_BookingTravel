@@ -21,17 +21,27 @@ npm run dev                     # http://localhost:3000
 |---|---|
 | `npm run db:generate` | Sinh file migration SQL mới sau khi sửa `src/db/schema.ts` |
 | `npm run db:migrate` | Áp các migration chưa chạy |
-| `npm run db:seed` | Thêm dữ liệu mặc định vào bảng còn trống (chạy lại an toàn) |
+| `npm run db:seed` | Bổ sung dịch vụ mặc định còn thiếu; giữ nội dung đã sửa trong quản trị |
 | `npm run db:setup` | `migrate` + `seed` |
 
 Quy trình thay đổi cấu trúc dữ liệu: sửa `src/db/schema.ts` → `npm run db:generate` → xem lại file SQL trong `drizzle/` → `npm run db:migrate` → commit cả schema lẫn migration.
+
+## Bộ tour khách hàng & Best selling Tour
+
+- Migration `0002_customer_tour_catalog.sql` nhập 7 tour và 35 ngày/chặng từ nội dung khách cung cấp: 6N5Đ, 5N4Đ, 4N3Đ, 2N1Đ, city tour Đà Nẵng, Hội An buổi chiều và tour đồng quê. Chạy `npm run db:setup` trước khi khởi động bản mới (script deploy đã có bước này).
+- Các mã tour cũ được giữ để bảo toàn liên kết booking. Migration giữ giá, trạng thái ẩn/hiện và ảnh riêng đã chọn; thay lịch trình các tour liên quan bằng nội dung mới. Sao lưu database trước khi nâng cấp.
+- Trong **Quản trị → Tour → chọn tour**, bật **Hiển thị trong Best selling Tour**, đặt thứ tự hiển thị và lưu. Tour phải đang hiển thị trên website mới xuất hiện. Có thể thêm tour mới rồi đưa vào bộ sưu tập bằng cùng tùy chọn.
+- Lịch trình quản trị hiển thị trên mọi trang chi tiết tour; dùng mỗi dòng cho một ngày hoặc một chặng. Ảnh chọn trong quản trị được ưu tiên. Sitemap tự lấy các tour đang hoạt động.
+- Nội dung mẫu có bản EN/VI/KO. Quản trị hiện hỗ trợ EN/VI; nội dung EN đã chỉnh sẽ được dùng trên trang KO khi chưa có bản dịch tương ứng, tránh hiển thị bản dịch cũ.
+- Giá, khách sạn và vé chưa được khách chốt: hiển thị báo giá riêng, không tự suy ra gói bao gồm tất cả.
 
 ## Cấu trúc
 
 ```
 src/db/schema.ts        Toàn bộ bảng, enum, chỉ mục, quan hệ
 src/db/index.ts         Kết nối: PostgreSQL (DATABASE_URL) hoặc PGlite
-src/db/seed-data.ts     Danh mục tour/xe, lịch trình 5 ngày, cài đặt mặc định
+src/db/seed-data.ts     Danh mục tour/xe, lịch trình mẫu, cài đặt mặc định
+src/lib/customer-tours.ts  Nội dung 7 tour khách cung cấp (EN/VI/KO)
 src/lib/auth/password.ts  Băm mật khẩu scrypt — tương thích tài khoản cũ
 src/app/[lang]/         Website khách: layout (font, SEO, hreflang), trang chủ, Server Action đặt chỗ
 src/components/site/    Các phần giao diện (hero, tour, hành trình, form đặt chỗ, hiệu ứng)

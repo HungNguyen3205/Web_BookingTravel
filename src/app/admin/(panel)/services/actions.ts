@@ -21,8 +21,9 @@ const serviceInput = z.object({
   image: optText(120),
   price: optMoney,
   active: checkbox,
+  featured: checkbox,
   sortOrder: z.coerce.number().int().min(0).max(9999),
-});
+}).transform((value) => ({ ...value, featured: value.type === "tour" && value.featured }));
 const slug = z
   .string()
   .trim()

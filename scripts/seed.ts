@@ -1,6 +1,6 @@
 /**
  * Fill an empty database with the default catalog, site settings and (optionally) a first admin.
- * Safe to run repeatedly: it only inserts into tables that are still empty.
+ * Safe to run repeatedly: existing records and admin edits are never overwritten.
  *
  *   ADMIN_USER=admin ADMIN_PASSWORD='at-least-12-chars' npm run db:seed
  */
@@ -16,14 +16,13 @@ if (await isEmpty(schema.siteSettings)) {
   await db.insert(schema.siteSettings).values(defaultSettings);
   console.log("✓ site settings");
 }
-if (await isEmpty(schema.services)) {
-  await db.insert(schema.services).values(defaultServices);
-  console.log(`✓ ${defaultServices.length} services`);
-}
-if (await isEmpty(schema.itineraryDays)) {
-  await db.insert(schema.itineraryDays).values(defaultItinerary);
-  console.log(`✓ ${defaultItinerary.length} itinerary days`);
-}
+const added = await db.insert(schema.services).values(defaultServices).onConflictDoNothing().returning({ id: schema.services.id });
+console.log(`✓ ${defaultServices.length} default services checked`);
+// Seed routes only for newly inserted services; a later seed must not restore stops an admin removed.
+const addedIds = new Set(added.map((service) => service.id));
+const newItinerary = defaultItinerary.filter((day) => addedIds.has(day.serviceId));
+if (newItinerary.length) await db.insert(schema.itineraryDays).values(newItinerary).onConflictDoNothing();
+console.log(`✓ ${newItinerary.length} new itinerary days / stops`);
 if (await isEmpty(schema.users)) {
   const password = process.env.ADMIN_PASSWORD;
   if (password && password.length >= MIN_PASSWORD_LENGTH) {
