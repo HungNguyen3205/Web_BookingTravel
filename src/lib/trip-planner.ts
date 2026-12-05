@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n";
 
 export const OPEN_PLANNER_EVENT = "dndg:open-planner";
+export const FOCUS_STUDIO_EVENT = "dndg:focus-studio";
 export const PREFILL_BOOKING_EVENT = "dndg:prefill-booking";
 export const DESTINATIONS = ["danang", "hoian", "hue", "bana"] as const;
 export type Destination = (typeof DESTINATIONS)[number];
@@ -20,12 +21,99 @@ export type BookingPrefill = {
   destination: string;
   notes: string;
 };
+export type ParsedPrompt = {
+  destinations: Destination[];
+  guests?: number;
+  style?: string;
+  language?: string;
+};
 
 export const destinationNames: Record<Locale, Record<Destination, string>> = {
   vi: { danang: "Đà Nẵng", hoian: "Hội An", hue: "Huế", bana: "Bà Nà Hills" },
   en: { danang: "Da Nang", hoian: "Hoi An", hue: "Hue", bana: "Ba Na Hills" },
   ko: { danang: "다낭", hoian: "호이안", hue: "후에", bana: "바나힐" },
 };
+
+export const travelStyleOptions: Record<Locale, readonly [string, string, string, string]> = {
+  vi: ["Thư thái & thoải mái", "Văn hóa & ẩm thực", "Thiên nhiên & chụp ảnh", "Phù hợp gia đình"],
+  en: ["Relaxed & comfortable", "Culture & local food", "Nature & photography", "Family-friendly"],
+  ko: ["여유롭고 편안하게", "문화 & 현지 음식", "자연 & 사진", "가족과 함께"],
+};
+
+export const guideLanguageSuggestions: Record<Locale, readonly string[]> = {
+  vi: ["Tiếng Việt", "Tiếng Anh", "Tiếng Hàn", "Tiếng Trung"],
+  en: ["English", "Vietnamese", "Korean", "Chinese"],
+  ko: ["한국어", "영어", "베트남어", "중국어"],
+};
+
+function normalizeSearch(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
+}
+
+/** Lightweight client-side keyword extractor: pre-selects destinations, group size, style & guide language from free text. */
+export function parseTripPrompt(raw: string, locale: Locale): ParsedPrompt {
+  const trimmed = raw.trim();
+  if (!trimmed) return { destinations: [] };
+  const lower = trimmed.toLowerCase();
+  const ascii = normalizeSearch(trimmed);
+
+  const destinations: Destination[] = [];
+  const destPatterns: [Destination, RegExp][] = [
+    ["danang", /\b(da\s*nang|danang|son\s*tra|ngu\s*hanh\s*son|marble\s*mountain|my\s*khe|linh\s*ung)\b|다낭|선짜|오행산/],
+    ["hoian", /\b(hoi\s*an|hoian|my\s*son|pho\s*co|thuyen\s*thung|lantern|coconut)\b|호이안|미선/],
+    ["hue", /\b(hue|hai\s*van|dai\s*noi|co\s*do|imperial|citadel|thien\s*mu)\b|후에|하이번|황궁/],
+    ["bana", /\b(ba\s*na|bana|cau\s*vang|golden\s*bridge|french\s*village|lang\s*phap)\b|바나힐|골든브릿지/],
+  ];
+  for (const [id, pattern] of destPatterns) {
+    if (pattern.test(ascii) || pattern.test(lower)) destinations.push(id);
+  }
+
+  let guests: number | undefined;
+  const guestMatch =
+    ascii.match(/\b(\d{1,2})\s*(nguoi|khach|pax|guests?|people|persons?|adults?|thanh\s*vien)\b/) ??
+    lower.match(/(\d{1,2})\s*(명|인)/) ??
+    ascii.match(/\b(?:nhom|doan|group\s*of|for)\s*(\d{1,2})\b/);
+  if (guestMatch) {
+    const parsed = Number(guestMatch[1]);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 15) guests = parsed;
+  } else if (/\b(cap\s*doi|couple|honeymoon|trang\s*mat|2\s*vo\s*chong)\b|커플|허니문|신혼/.test(ascii) || /커플|허니문|신혼/.test(lower)) {
+    guests = 2;
+  }
+
+  const styles = travelStyleOptions[locale];
+  let style: string | undefined;
+  if (/\b(gia\s*dinh|tre\s*nho|tre\s*em|bo\s*me|nguoi\s*lon\s*tuoi|family|kids?|children|parents?)\b|가족|아이|부모님|효도/.test(ascii) || /가족|아이|부모님|효도/.test(lower)) {
+    style = styles[3];
+  } else if (/\b(am\s*thuc|an\s*ngon|van\s*hoa|di\s*san|food|culinary|culture|heritage|history)\b|맛집|음식|문화|역사/.test(ascii) || /맛집|음식|문화|역사/.test(lower)) {
+    style = styles[1];
+  } else if (/\b(chup\s*anh|song\s*ao|check[\s-]?in|thien\s*nhien|photo|photography|scenic|nature)\b|인생샷|사진|자연/.test(ascii) || /인생샷|사진|자연/.test(lower)) {
+    style = styles[2];
+  } else if (/\b(nghi\s*duong|thu\s*thai|nhe\s*nhang|resort|relax|chill|leisure|slow)\b|휴양|여유|편안/.test(ascii) || /휴양|여유|편안/.test(lower)) {
+    style = styles[0];
+  }
+
+  const langMap: [RegExp, Record<Locale, string>][] = [
+    [/\b(tieng\s*anh|english)\b|영어/, { vi: "Tiếng Anh", en: "English", ko: "영어" }],
+    [/\b(tieng\s*han|korean)\b|한국어/, { vi: "Tiếng Hàn", en: "Korean", ko: "한국어" }],
+    [/\b(tieng\s*viet|vietnamese)\b|베트남어/, { vi: "Tiếng Việt", en: "Vietnamese", ko: "베트남어" }],
+    [/\b(tieng\s*nhat|japanese)\b|일본어/, { vi: "Tiếng Nhật", en: "Japanese", ko: "일본어" }],
+    [/\b(tieng\s*trung|chinese|mandarin)\b|중국어/, { vi: "Tiếng Trung", en: "Chinese", ko: "중국어" }],
+    [/\b(tieng\s*phap|french)\b|프랑스어/, { vi: "Tiếng Pháp", en: "French", ko: "프랑스어" }],
+  ];
+  let language: string | undefined;
+  for (const [pattern, names] of langMap) {
+    if (pattern.test(ascii) || pattern.test(lower)) {
+      language = names[locale];
+      break;
+    }
+  }
+
+  return { destinations, guests, style, language };
+}
 
 /** Vehicle capacity includes the driver; keep this aligned with bookingInput on the server. */
 export function vehicleForGuests(guests: number): BookingPrefill["vehicle"] {

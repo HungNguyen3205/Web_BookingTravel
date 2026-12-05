@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { translator, type Locale } from "@/lib/i18n";
 import {
   createBookingPrefill, destinationNames, DESTINATIONS, isTravelDate, OPEN_PLANNER_EVENT,
-  PREFILL_BOOKING_EVENT, type Destination, type TripDraft,
+  parseTripPrompt, PREFILL_BOOKING_EVENT, travelStyleOptions, type Destination, type TripDraft,
 } from "@/lib/trip-planner";
 import { Icon } from "./icons";
 
@@ -34,12 +34,21 @@ export function TravelConcierge({ locale, minDate, serviceIds, whatsapp, zalo, p
     dismissGreeting();
     setMinimized(false);
     if (prompt?.trim()) {
-      setDraft((previous) => ({ ...previous, prompt: prompt.trim().slice(0, 800) }));
-      setStep(0);
+      const clean = prompt.trim().slice(0, 800);
+      const parsed = parseTripPrompt(clean, locale);
+      setDraft((previous) => ({
+        ...previous,
+        prompt: clean,
+        destinations: parsed.destinations.length ? parsed.destinations : previous.destinations,
+        guests: parsed.guests ?? previous.guests,
+        style: parsed.style ?? previous.style,
+        language: parsed.language ?? previous.language,
+      }));
+      setStep(parsed.destinations.length ? 1 : 0);
     }
     setError("");
     setOpen(true);
-  }, [dismissGreeting, setMinimized, setDraft, setStep, setError, setOpen]);
+  }, [dismissGreeting, locale, setMinimized, setDraft, setStep, setError, setOpen]);
 
   const closePlanner = useCallback(() => {
     setOpen(false);
@@ -153,7 +162,7 @@ export function TravelConcierge({ locale, minDate, serviceIds, whatsapp, zalo, p
                 <label className="wide">{t("Travel style", "Phong cách yêu thích", "여행 스타일")}
                   <select value={draft.style} onChange={(event) => setDraft({ ...draft, style: event.target.value })}>
                     <option value="">{t("Let our team suggest", "Để đội ngũ gợi ý", "담당자 추천 받기")}</option>
-                    {[t("Relaxed & comfortable", "Thư thái & thoải mái", "여유롭고 편안하게"), t("Culture & local food", "Văn hóa & ẩm thực", "문화 & 현지 음식"), t("Nature & photography", "Thiên nhiên & chụp ảnh", "자연 & 사진"), t("Family-friendly", "Phù hợp gia đình", "가족과 함께")].map((style) => <option key={style}>{style}</option>)}
+                    {travelStyleOptions[locale].map((style) => <option key={style}>{style}</option>)}
                   </select>
                 </label>
                 <label className="wide">{t("Preferred guide language", "Ngôn ngữ HDV mong muốn", "희망 가이드 언어")}

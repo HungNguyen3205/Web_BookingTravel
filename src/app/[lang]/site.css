@@ -5,8 +5,8 @@
  --ease:cubic-bezier(.2,.75,.15,1);--radius:22px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font-family:var(--sans);font-weight:400;background:var(--ivory);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;color:var(--ink);font-family:var(--sans);font-weight:400;background:var(--ivory);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body.is-loading{overflow:hidden;animation:unlock 0s 2.6s forwards}
 @keyframes unlock{to{overflow:visible}}
 a{color:inherit;text-decoration:none}

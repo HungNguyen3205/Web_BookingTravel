@@ -10,7 +10,7 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
   return (
     <section className="hero light-tour-hero" id="hero">
       <div className="light-hero-landscape" aria-hidden="true">
-        <Image src="/images/places/ba-na-hills-2.jpg" alt="" fill sizes="(max-width: 760px) 100vw, 62vw" loading="eager" fetchPriority="high" />
+        <Image src="/images/places/ba-na-hills-2.jpg" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" />
       </div>
       <span className="hero-watermark" aria-hidden="true">DA NANG</span>
       <div className="light-hero-layout">
@@ -20,7 +20,7 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
           <h1>{words.slice(0, -2).join(" ")} <em>{words.slice(-2).join(" ")}</em></h1>
           <p className="light-hero-lead">{lead}</p>
           <div className="light-hero-actions">
-            <a className="button" href="#booking" data-planner>
+            <a className="button" href="#booking">
               {t("Design my private tour", "Thiết kế tour riêng", "맞춤 투어 만들기")} <Icon name="arrow" />
             </a>
             <a className="ghost-dark" href="#tours">{t("Explore our tours", "Khám phá các tour", "투어 둘러보기")} <Icon name="arrow" /></a>
@@ -32,7 +32,10 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
         </div>
         <div className="light-hero-caption">
           <span className="caption-pin" aria-hidden="true">↗</span>
-          <div><small>{t("A LITTLE INSPIRATION", "MỘT CHÚT CẢM HỨNG", "여행의 영감")}</small><strong>{t("Above the clouds, Ba Na Hills", "Chạm mây trên đỉnh Bà Nà", "구름 위의 바나힐")}</strong></div>
+          <div>
+            <small>{t("A LITTLE INSPIRATION", "MỘT CHÚT CẢM HỨNG", "여행의 영감")}</small>
+            <strong>{t("Above the clouds, Ba Na Hills", "Chạm mây trên đỉnh Bà Nà", "구름 위의 바나힐")}</strong>
+          </div>
         </div>
       </div>
       <div className="light-hero-bottom">

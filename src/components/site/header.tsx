@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BRAND, LOCALE_COOKIE, localeNames, locales, translator, type Locale } from "@/lib/i18n";
 import { href, section, type SectionId } from "@/lib/market";
-import { OPEN_PLANNER_EVENT } from "@/lib/trip-planner";
+import { FOCUS_STUDIO_EVENT, OPEN_PLANNER_EVENT } from "@/lib/trip-planner";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = translator(locale);
@@ -37,6 +37,21 @@ export function Header({ locale }: { locale: Locale }) {
   // Same page in another language: swap the first path segment.
   const rest = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "");
 
+  function openTripPlanner(event: React.MouseEvent) {
+    event.preventDefault();
+    setOpen(false);
+    const studio = document.querySelector("[data-trip-studio]");
+    if (studio) {
+      window.dispatchEvent(new CustomEvent(FOCUS_STUDIO_EVENT));
+      studio.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        block: "start",
+      });
+      return;
+    }
+    window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT));
+  }
+
   return (
     <header id="top" className={scrolled || open ? "scrolled" : undefined}>
       <Link className="brand" href={href(locale, "home")} aria-label={BRAND}>
@@ -54,11 +69,7 @@ export function Header({ locale }: { locale: Locale }) {
         <Link href={videos} aria-current={pathname === videos ? "page" : undefined}>
           {t("Videos", "Video", "영상")}
         </Link>
-        <Link href={section(locale, "booking")} className="nav-book" onClick={(event) => {
-          event.preventDefault();
-          setOpen(false);
-          window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT));
-        }}>
+        <Link href={section(locale, "booking")} className="nav-book" onClick={openTripPlanner}>
           {t("Plan my tour", "Thiết kế tour", "맞춤 투어")}
         </Link>
       </nav>
@@ -81,10 +92,7 @@ export function Header({ locale }: { locale: Locale }) {
             </Link>
           ))}
         </div>
-        <Link className="button" href={section(locale, "booking")} onClick={(event) => {
-          event.preventDefault();
-          window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT));
-        }}>
+        <Link className="button" href={section(locale, "booking")} onClick={openTripPlanner}>
           {t("Plan my tour", "Thiết kế tour", "맞춤 투어")}
         </Link>
         <button

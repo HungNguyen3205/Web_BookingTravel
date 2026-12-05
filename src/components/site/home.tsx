@@ -8,7 +8,6 @@ import { getDestination } from "@/lib/destinations";
 import { contactLinks, FACEBOOK_URL, href, marketFor, section, YEARS_EXPERIENCE } from "@/lib/market";
 import { l3, viewDays, viewHero, viewServices } from "@/lib/views";
 import { SectionHead } from "./blocks";
-import { BookingForm } from "./booking-form";
 import { cssVars } from "./hero-art";
 import { CarIcon, Icon, type IconName } from "./icons";
 import { Journey } from "./journey";
@@ -18,6 +17,7 @@ import { Tours } from "./tours";
 import { HomeHero } from "./themes/heroes";
 import { VideoReel } from "./video-reel";
 import { TravelServices } from "./travel-services";
+import { TripStudio } from "./trip-studio";
 
 const PLACES: Record<Locale, string[]> = {
   en: ["Da Nang", "Hoi An", "Hue", "Ba Na Hills", "My Son", "Hai Van Pass", "Marble Mountains", "Son Tra"],
@@ -36,7 +36,8 @@ export async function Home({ locale }: { locale: Locale }) {
   const services = viewServices(locale, catalog.services);
   const days = viewDays(locale, itinerary);
   const { hero, description } = viewHero(locale, settings);
-  const { whatsapp } = contactLinks(settings);
+  const { whatsapp, zalo, phone } = contactLinks(settings);
+  const minDate = todayInVietnam();
   const contact = settings.contact ?? "Mr. Lam";
   const theme = marketFor(locale).theme;
   const heroImages = days.length ? days.map((d) => d.image) : ["places/hoi-an.jpg", "places/ba-na-hills.jpg", "places/hue.jpg"];
@@ -59,11 +60,6 @@ export async function Home({ locale }: { locale: Locale }) {
     [4, "Sedan", t("Couples & business travel", "Cặp đôi & công tác", "커플 & 출장")],
     [7, "SUV / MPV", t("Families & small groups", "Gia đình & nhóm nhỏ", "가족 & 소규모 그룹")],
     [16, "Minivan", t("Groups & events", "Đoàn & sự kiện", "단체 & 행사")],
-  ];
-  const steps: [string, string][] = [
-    [t("Share your plans", "Chia sẻ kế hoạch", "일정 알려주기"), t("Tell us dates, guests and dreams.", "Ngày đi, số khách và điểm muốn ghé.", "날짜, 인원, 하고 싶은 것을 알려주세요.")],
-    [t("Receive your quote", "Nhận báo giá", "견적 받기"), t("A personal itinerary and price.", "Lịch trình và giá riêng cho nhóm của quý khách.", "나만을 위한 일정과 가격.")],
-    [t("Enjoy, pay last day", "Tận hưởng, trả ngày cuối", "즐기고 마지막 날 결제"), t("No deposit, no hidden fees.", "Không cọc, không phí ẩn.", "선금도, 숨은 비용도 없습니다.")],
   ];
   const stats: [number, string, string][] = [
     [YEARS_EXPERIENCE, "+", t("Years of experience", "Năm kinh nghiệm", "년 이상 경력")],
@@ -286,44 +282,15 @@ export async function Home({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* ---------- booking ---------- */}
-      <section id="booking" className="booking">
-        <div className="booking-inner">
-          <div className="booking-intro">
-            <p className="eyebrow light reveal">{t("YOUR TRIP STARTS HERE", "HÀNH TRÌNH BẮT ĐẦU TỪ ĐÂY", "여행은 여기서 시작됩니다")}</p>
-            <h2 className="reveal">
-              {vi ? (
-                <>
-                  Đặt dịch vụ <em>riêng</em> của bạn
-                </>
-              ) : ko ? (
-                <>
-                  <em>프라이빗</em> 예약 요청
-                </>
-              ) : (
-                <>
-                  Request your <em>private</em> booking
-                </>
-              )}
-            </h2>
-            <p className="reveal">
-              {t("Share your plans and receive a personalized quote.", "Quý khách chỉ cần gửi ngày đi, số lượng khách và những điểm muốn ghé để anh Lâm tư vấn lịch trình và báo giá.", "일정을 알려주시면 맞춤 견적을 보내드립니다.")}
-            </p>
-            <ol className="steps">
-              {steps.map(([title, body], i) => (
-                <li key={title} className="reveal" style={cssVars({ "--d": `${i * 120}ms` })}>
-                  <span>0{i + 1}</span>
-                  <div>
-                    <b>{title}</b>
-                    <small>{body}</small>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <BookingForm locale={locale} minDate={todayInVietnam()} services={services.map((s) => ({ id: s.id, label: s.name }))} />
-        </div>
-      </section>
+      {/* ---------- booking (Interactive 3D Trip Concierge Studio) ---------- */}
+      <TripStudio
+        locale={locale}
+        minDate={minDate}
+        services={services.map((s) => ({ id: s.id, label: s.name, type: s.type }))}
+        whatsapp={whatsapp}
+        zalo={zalo}
+        phone={phone}
+      />
 
       {/* CMS blocks have no Korean column yet: on /ko they show in English. */}
       {content.map((c) => (

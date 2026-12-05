@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createBookingPrefill, isTravelDate, mergeTripNotes, serviceForTrip, vehicleForGuests, type TripDraft } from "../src/lib/trip-planner";
+import { createBookingPrefill, isTravelDate, mergeTripNotes, parseTripPrompt, serviceForTrip, vehicleForGuests, type TripDraft } from "../src/lib/trip-planner";
 import { resolveSiteOrigin } from "../src/lib/site-url";
 
 const today = "2026-12-05";
@@ -69,4 +69,28 @@ test("public SEO origins never fall back to localhost in production", () => {
   }
   assert.equal(resolveSiteOrigin("https://www.danangdriverguide.com/vi?test=1", true), "https://www.danangdriverguide.com");
   assert.equal(resolveSiteOrigin("http://localhost:3000", false), "http://localhost:3000");
+});
+
+test("smart prompt parser extracts destinations, guests, style, and guide language across VI, EN, KO", () => {
+  const viParsed = parseTripPrompt("Gia đình 5 người muốn đi Hội An, Cầu Vàng và Huế, cần HDV tiếng Anh", "vi");
+  assert.deepEqual(viParsed.destinations, ["hoian", "hue", "bana"]);
+  assert.equal(viParsed.guests, 5);
+  assert.equal(viParsed.style, "Phù hợp gia đình");
+  assert.equal(viParsed.language, "Tiếng Anh");
+
+  const enParsed = parseTripPrompt("Couple looking for Da Nang and Hoi An culinary heritage tour", "en");
+  assert.deepEqual(enParsed.destinations, ["danang", "hoian"]);
+  assert.equal(enParsed.guests, 2);
+  assert.equal(enParsed.style, "Culture & local food");
+
+  const koParsed = parseTripPrompt("부모님과 6명 바나힐 호이안 한국어 가이드 투어", "ko");
+  assert.deepEqual(koParsed.destinations, ["hoian", "bana"]);
+  assert.equal(koParsed.guests, 6);
+  assert.equal(koParsed.style, "가족과 함께");
+  assert.equal(koParsed.language, "한국어");
+
+  // Out-of-range guest count is ignored safely
+  const overflow = parseTripPrompt("20 guests going to Hue", "en");
+  assert.deepEqual(overflow.destinations, ["hue"]);
+  assert.equal(overflow.guests, undefined);
 });
