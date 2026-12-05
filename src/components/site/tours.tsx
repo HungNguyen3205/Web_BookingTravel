@@ -48,15 +48,19 @@ export function TourCard({ locale, service: s, delay = 0 }: { locale: Locale; se
     <article className="card reveal" style={cssVars({ "--d": `${delay}ms` })}>
       <Link href={href(locale, "tours", `/${s.id}`)} className="card-link" aria-label={s.name} />
       <div className="card-media">
-        <Image src={`/images/${s.image}`} alt="" fill sizes="(max-width: 650px) 92vw, (max-width: 1100px) 46vw, 340px" />
+        <Image src={`/images/${s.image}`} alt={`${s.name} — ${s.duration}`} fill sizes="(max-width: 650px) 92vw, (max-width: 1100px) 46vw, 440px" />
         <span className="chip">{s.duration}</span>
-        {s.featured && <span className="chip chip-best">{t("Best selling", "Nổi bật", "추천")}</span>}
+        {s.featured && (
+          <span className={`chip chip-best${s.id === "countryside" ? " chip-signature" : ""}`}>
+            {s.badge ?? t("Best selling", "Nổi bật", "추천")}
+          </span>
+        )}
       </div>
       <div className="card-body">
         <h3>{s.name}</h3>
         <p>{s.description}</p>
         <div className="card-foot">
-          <p className="price">{s.price != null ? `${s.price.toLocaleString("vi-VN")} VND` : t("Personal quote", "Báo giá riêng", "맞춤 견적")}</p>
+          <p className="price">{s.price != null ? `${s.price.toLocaleString("vi-VN")} VND` : t("Personal quote", "Nhận báo giá riêng", "맞춤 견적")}</p>
           <span className="link-btn">
             {t("Details", "Xem chi tiết", "자세히 보기")} <Icon name="arrow" />
           </span>

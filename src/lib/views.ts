@@ -14,6 +14,7 @@ export type ServiceView = {
   image: string;
   price: number | null;
   featured: boolean;
+  badge?: string;
 };
 export type DayView = { dayNumber: number; title: string; details: string; image: string };
 
@@ -37,6 +38,7 @@ export function viewService(locale: Locale, s: CatalogService): ServiceView {
     image: serviceImage(s.id, s.image),
     price: s.price,
     featured: s.featured,
+    badge: customer?.badge?.[locale],
   };
 }
 

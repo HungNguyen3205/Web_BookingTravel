@@ -3,12 +3,19 @@ import type { L3 } from "./destinations";
 const text = (en: string, vi: string, ko: string): L3 => ({ en, vi, ko });
 const stop = (name: L3, details: L3, image: string) => ({ name, text: details, image });
 
+export type TourHighlight = { title: L3; body: L3 };
+export type TourQuote = { heading: L3; body: L3 };
+
 export type CustomerTour = {
   id: string;
   name: L3;
   duration: L3;
   description: L3;
   overview: L3;
+  badge?: L3;
+  includesNote?: L3;
+  whyChoose: TourHighlight[];
+  quote: TourQuote;
   image: string;
   days: number | null;
   nights: number | null;
@@ -18,10 +25,56 @@ export type CustomerTour = {
   stops: ReturnType<typeof stop>[];
 };
 
+const hl = (title: L3, body: L3): TourHighlight => ({ title, body });
+
+const SHARED_PRIVATE_CAR = hl(
+  text("100% Private Transportation", "100% xe riêng — không ghép đoàn", "100% 단독 전용 차량"),
+  text("Your own vehicle exclusively for your family or group — no strangers, no shared tours.", "Xe riêng phục vụ duy nhất gia đình hoặc nhóm của bạn, không ghép khách lạ.", "우리 가족과 일행만을 위한 전용 차량으로 다른 여행객과 합류하지 않습니다."),
+);
+const SHARED_DRIVER_GUIDE = hl(
+  text("Driver-Guide · 15+ Years Experience", "Tài xế kiêm HDV · Hơn 15 năm kinh nghiệm", "15년+ 경력 드라이버 가이드"),
+  text("Your friendly local driver is also your English-speaking guide — no need to hire separately.", "Một người vừa cầm lái an toàn vừa làm hướng dẫn viên giao tiếp tiếng Anh, am hiểu từng điểm đến.", "운전과 영어 가이드를 함께 맡는 15년 이상 경력의 현지 전문가가 동행합니다."),
+);
+const SHARED_VEHICLES = hl(
+  text("Modern 4 · 7 · 16-Seat Vehicles", "Xe đời mới 4 · 7 · 16 chỗ", "쾌적한 4 · 7 · 16인승 차량"),
+  text("Spotless, air-conditioned private vehicles matched to couples, families and small groups.", "Xe riêng sạch sẽ, máy lạnh mát sâu, phù hợp cặp đôi, gia đình và nhóm nhỏ.", "커플, 가족, 소규모 그룹에 맞춘 깔끔하고 시원한 최신 전용 차량."),
+);
+const SHARED_FLEXIBLE = hl(
+  text("Flexible & Tailor-Made Pace", "Lịch trình linh hoạt theo nhịp riêng", "내 속도에 맞춘 유연한 일정"),
+  text("Adjust departure times, add destinations or linger longer at the places you love.", "Tự do đổi giờ đón, thêm điểm ghé hoặc nán lại lâu hơn ở nơi bạn yêu thích.", "출발 시간과 코스를 자유롭게 조정하고 마음에 드는 곳에 더 머물 수 있습니다."),
+);
+const SHARED_ASSISTANCE = hl(
+  text("Hotel, Tickets & Land Arrangements", "Hỗ trợ khách sạn, vé & dịch vụ mặt đất", "호텔 · 티켓 · 현지 수배 지원"),
+  text("Optional personal assistance with preferred hotels, attraction tickets and local experiences.", "Hỗ trợ tư vấn đặt phòng khách sạn, vé tham quan và các trải nghiệm địa phương theo yêu cầu.", "선호 호텔, 관광지 티켓 및 현지 체험 예약까지 맞춤 상담으로 도와드립니다."),
+);
+const SHARED_NO_SHOPPING = hl(
+  text("No Forced Shopping Stops", "Không ép mua sắm — chỉ trải nghiệm thật", "쇼핑 강요 없는 진짜 여행"),
+  text("Your holiday, your choices — authentic local food, scenic viewpoints and hidden gems only.", "Kỳ nghỉ của bạn, lựa chọn của bạn — ưu tiên ẩm thực bản địa, cảnh đẹp và góc ít đông đúc.", "강요된 쇼핑 없이 현지 맛집과 아름다운 풍경, 숨은 명소에만 집중합니다."),
+);
+const SHARED_HOTEL_PICKUP = hl(
+  text("Hotel Pick-Up & Drop-Off Included", "Đón & tiễn tận khách sạn ở Đà Nẵng", "다낭 호텔 왕복 픽업·샌딩"),
+  text("Direct door-to-door private pick-up and comfortable return to your Da Nang hotel.", "Tài xế kiêm HDV đón tận sảnh khách sạn và đưa về tận nơi sau hành trình.", "다낭 호텔 로비에서 바로 출발해 일정 종료 후 호텔까지 안전하게 모셔다드립니다."),
+);
+
 /** Customer-provided routes. Durations, stops and afternoon times follow the supplied itinerary brief. */
 export const customerTours: CustomerTour[] = [
   {
     id: "6-day", days: 6, nights: 5, featured: true, sortOrder: 10,
+    badge: text("Complete 6-Day Escape", "Trọn vẹn nhất · 6N5Đ", "6일 베스트 코스"),
+    includesNote: text(
+      "Stay at one preferred hotel in Da Nang and enjoy daily private excursions without changing hotels or joining crowded group tours.",
+      "Lưu trú cố định tại một khách sạn yêu thích ở Đà Nẵng và đi tham quan riêng mỗi ngày mà không cần đổi phòng hay ghép đoàn đông đúc.",
+      "다낭의 선호 호텔 한 곳에 머물며 숙소를 옮기거나 단체 투어에 합류하지 않고 매일 단독 여행을 즐기세요.",
+    ),
+    whyChoose: [SHARED_PRIVATE_CAR, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_ASSISTANCE, SHARED_NO_SHOPPING],
+    quote: {
+      heading: text("Your Journey. Your Pace. Your Private Experience.", "Hành trình của bạn. Nhịp điệu của bạn. Trải nghiệm riêng tư.", "당신의 여정, 당신의 속도, 프라이빗한 경험."),
+      body: text(
+        "Whether you are travelling as a couple, with family, friends or a small group, our 15+ years local driver-guide team helps you discover Central Vietnam with ease, comfort and zero rushing.",
+        "Dù đi cùng người thương, gia đình hay nhóm bạn, đội ngũ tài xế kiêm HDV hơn 15 năm kinh nghiệm luôn đồng hành để kỳ nghỉ miền Trung của bạn thật nhẹ nhàng, tinh tế và đáng nhớ.",
+        "커플, 가족, 친구, 소규모 그룹 누구와 함께하든 15년 이상 경력의 현지 드라이버 가이드 팀이 편안하고 잊지 못할 중부 베트남 여행을 만들어 드립니다.",
+      ),
+    },
     name: text("Central Vietnam Private Journey · 6 Days", "Miền Trung riêng tư · 6 ngày 5 đêm", "베트남 중부 프라이빗 여행 · 6일"),
     duration: text("6 days / 5 nights", "6 ngày 5 đêm", "5박 6일"),
     description: text("Da Nang, Ba Na Hills, Hoi An and Hue, with one Da Nang hotel base.", "Đà Nẵng, Bà Nà, Hội An và Huế; lưu trú tại khách sạn yêu thích ở Đà Nẵng.", "다낭에 머물며 바나힐, 호이안, 후에를 여유롭게 둘러보세요."),
@@ -42,6 +95,21 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "5-day", days: 5, nights: 4, featured: true, sortOrder: 20,
+    badge: text("Most Popular · 5D4N", "Được chọn nhiều · 5N4Đ", "인기 4박 5일"),
+    includesNote: text(
+      "Includes private car & English-speaking driver-guide for all 5 days; optional assistance with hotels, attraction tickets and full land arrangements.",
+      "Xe riêng & tài xế kiêm HDV giao tiếp tiếng Anh đồng hành trọn 5 ngày; hỗ trợ đặt khách sạn, vé tham quan và dịch vụ mặt đất theo yêu cầu.",
+      "전 일정 전용 차량 및 영어 소통 드라이버 가이드 동행. 호텔, 관광지 티켓 및 현지 수배도 요청 시 함께 도와드립니다.",
+    ),
+    whyChoose: [SHARED_PRIVATE_CAR, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_ASSISTANCE, SHARED_NO_SHOPPING],
+    quote: {
+      heading: text("More than famous sights — unforgettable memories.", "Không chỉ là điểm đến — mà là những kỷ niệm khó quên.", "단순한 이동을 넘어 잊지 못할 추억으로."),
+      body: text(
+        "Our goal is not just to take you to beautiful places, but to create comfortable, stress-free memories throughout your 5 days in Da Nang, Hoi An and Hue.",
+        "Mục tiêu của chúng tôi không chỉ đưa bạn đến những điểm đẹp nổi tiếng, mà còn mang lại sự thư thái và những kỷ niệm trọn vẹn suốt 5 ngày tại Đà Nẵng, Hội An và Huế.",
+        "아름다운 명소를 안내하는 것을 넘어 다낭, 호이안, 후에에서 보내는 5일 내내 편안하고 행복한 추억을 만드는 것이 저희의 목표입니다.",
+      ),
+    },
     name: text("Central Vietnam Highlights · 5 Days", "Tinh hoa miền Trung · 5 ngày 4 đêm", "베트남 중부 하이라이트 · 5일"),
     duration: text("5 days / 4 nights", "5 ngày 4 đêm", "4박 5일"),
     description: text("Da Nang, Ba Na Hills, Hoi An's coconut forest and historic Hue.", "Đà Nẵng, Bà Nà, rừng dừa Hội An và cố đô Huế.", "다낭, 바나힐, 호이안 코코넛 숲과 후에의 유산."),
@@ -57,6 +125,21 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "4-day", days: 4, nights: 3, featured: true, sortOrder: 30,
+    badge: text("Best Seller · 4D3N", "Best selling · 4N3Đ", "베스트 · 3박 4일"),
+    includesNote: text(
+      "No joining groups, no rushing — private airport pickup, Ba Na Hills, Coconut Forest, Hoi An lanterns and return transfer with hotel & ticket support on request.",
+      "Không ghép đoàn, không vội vã — đón tiễn sân bay riêng, Bà Nà Hills, rừng dừa, phố cổ Hội An; hỗ trợ đặt khách sạn và vé tham quan theo nhu cầu.",
+      "단체 합류나 서두름 없이 공항 픽업부터 바나힐, 코코넛 숲, 호이안 등불 거리까지 여유롭게. 호텔·티켓 예약 지원 가능.",
+    ),
+    whyChoose: [SHARED_PRIVATE_CAR, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_ASSISTANCE, SHARED_NO_SHOPPING],
+    quote: {
+      heading: text("Enjoy every moment with the people you love.", "Tận hưởng trọn vẹn từng khoảnh khắc bên người thân yêu.", "사랑하는 이들과 모든 순간을 여유롭게."),
+      body: text(
+        "We believe a great journey is not just about ticking off famous landmarks — it is about slowing down, tasting local culture and sharing unhurried days together.",
+        "Chúng tôi tin một chuyến đi đẹp không chỉ là ghé đủ điểm nổi tiếng, mà là tận hưởng từng khoảnh khắc bình yên, khám phá văn hóa bản địa cùng người thân.",
+        "좋은 여행은 유명 명소를 빠르게 도는 것이 아니라, 현지 문화를 느끼며 사랑하는 사람들과 여유로운 시간을 나누는 것입니다.",
+      ),
+    },
     name: text("Da Nang & Hoi An Escape · 4 Days", "Đà Nẵng & Hội An · 4 ngày 3 đêm", "다낭 & 호이안 여행 · 4일"),
     duration: text("4 days / 3 nights", "4 ngày 3 đêm", "3박 4일"),
     description: text("Coastal Da Nang, Golden Bridge and a lantern-lit evening in Hoi An.", "Đà Nẵng ven biển, Cầu Vàng và một buổi tối Hội An lung linh đèn lồng.", "다낭 해안, 골든브릿지와 등불이 빛나는 호이안의 저녁."),
@@ -71,6 +154,21 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "2-day", days: 2, nights: 1, featured: true, sortOrder: 40,
+    badge: text("Short Escape · 2D1N", "Ngắn ngày · 2N1Đ", "알찬 1박 2일"),
+    includesNote: text(
+      "Arrival-day and departure-day schedules are adjusted around your actual flight times. Hotels and attraction tickets are confirmed separately in your personal quote.",
+      "Lịch ngày đến và ngày về được điều chỉnh linh hoạt theo giờ bay thực tế của bạn. Khách sạn và vé tham quan được tư vấn, xác nhận riêng theo báo giá.",
+      "도착일과 출국일 일정은 실제 항공편 시간에 맞춰 조정됩니다. 호텔과 관광지 티켓은 개별 견적에서 별도로 확인합니다.",
+    ),
+    whyChoose: [SHARED_PRIVATE_CAR, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_ASSISTANCE, SHARED_NO_SHOPPING],
+    quote: {
+      heading: text("Travel with local friends — even in just two days.", "Đồng hành như người bạn bản địa — dù chỉ trong 2 ngày.", "단 이틀이라도 현지 친구와 함께하는 여행."),
+      body: text(
+        "We don't just provide transportation. With 15+ years of local experience, we help you see the best of Da Nang, Hoi An and Ba Na Hills effortlessly.",
+        "Chúng tôi không chỉ cung cấp dịch vụ xe đưa đón. Với hơn 15 năm kinh nghiệm bản địa, chúng tôi đồng hành như người bạn giúp bạn khám phá trọn vẹn Đà Nẵng, Hội An và Bà Nà.",
+        "단순한 차량 이동이 아닙니다. 15년 이상 현지 경험으로 다낭, 호이안, 바나힐의 매력을 가장 편안하게 안내해 드립니다.",
+      ),
+    },
     name: text("Da Nang & Hoi An Short Escape · 2 Days", "Khám phá miền Trung · 2 ngày 1 đêm", "다낭 & 호이안 짧은 여행 · 2일"),
     duration: text("2 days / 1 night", "2 ngày 1 đêm", "1박 2일"),
     description: text("Da Nang, Hoi An and Ba Na Hills in a flexible short private journey.", "Đà Nẵng, Hội An và Bà Nà trong hành trình riêng ngắn ngày, linh hoạt.", "다낭, 호이안과 바나힐을 둘러보는 유연한 프라이빗 여행."),
@@ -83,6 +181,21 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "danang", days: 1, nights: 0, featured: false, sortOrder: 60,
+    badge: text("Full-Day Private City", "City tour riêng · 1 ngày", "다낭 시티 투어 · 1일"),
+    includesNote: text(
+      "Hotel pick-up and drop-off in Da Nang are included — visit Lady Buddha, My Khe Beach, Love Bridge, Dragon Bridge, Han Market and Marble Mountains at your own pace.",
+      "Bao gồm đón và tiễn tận khách sạn tại Đà Nẵng — khám phá chùa Linh Ứng, biển Mỹ Khê, Cầu Tình Yêu, Cầu Rồng, Chợ Hàn và Ngũ Hành Sơn theo nhịp riêng của bạn.",
+      "다낭 호텔 왕복 픽업 포함 — 린응사, 미케 해변, 사랑의 다리, 용다리, 한시장, 오행산을 원하는 속도로 둘러봅니다.",
+    ),
+    whyChoose: [SHARED_PRIVATE_CAR, SHARED_HOTEL_PICKUP, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_NO_SHOPPING],
+    quote: {
+      heading: text("Explore More – Worry Less – Enjoy Every Moment!", "Khám phá nhiều hơn – Nhẹ nhàng hơn – Tận hưởng từng khoảnh khắc!", "더 많이 발견하고, 걱정 없이 모든 순간을 즐기세요!"),
+      body: text(
+        "Have just one day in Da Nang? Let our local driver-guide show you the city's coastal views, sacred pagodas and vibrant local markets through the eyes of a friend.",
+        "Chỉ có một ngày tại Đà Nẵng? Hãy để tài xế kiêm hướng dẫn viên bản địa đưa bạn cảm nhận trọn vẹn biển xanh, chùa cổ và nhịp sống phố thị đầy thân thiện.",
+        "다낭에 하루만 머무시나요? 현지 드라이버 가이드가 친구의 시선으로 아름다운 해안과 사원, 활기찬 시장을 안내해 드립니다.",
+      ),
+    },
     name: text("Da Nang Private City Tour", "City tour Đà Nẵng riêng tư", "다낭 프라이빗 시티 투어"),
     duration: text("1 day", "1 ngày", "1일"),
     description: text("Lady Buddha, My Khe Beach, Dragon Bridge, Love Bridge, Han Market and Marble Mountains.", "Phật Bà, Mỹ Khê, Cầu Rồng, Cầu Tình Yêu, Chợ Hàn và Ngũ Hành Sơn.", "해수관음상, 미케 해변, 용다리, 사랑의 다리, 한시장과 오행산."),
@@ -99,6 +212,21 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "heritage", days: null, nights: null, featured: true, sortOrder: 50,
+    badge: text("Afternoon · 13:00–20:00", "Tour chiều · 13:00–20:00", "오후 투어 · 13:00~20:00"),
+    includesNote: text(
+      "Private hotel pick-up at 13:00 and return 19:00–20:00 to Da Nang. Local food and coffee are at your own expense; times are indicative and can be adjusted during consultation.",
+      "Xe riêng đón tại khách sạn lúc 13:00 và đưa về Đà Nẵng khoảng 19:00–20:00. Ăn uống và cà phê tự túc; khung giờ là lịch tham khảo, có thể điều chỉnh linh hoạt khi tư vấn.",
+      "13:00 다낭 호텔 픽업, 19:00~20:00 복귀. 식사와 커피는 개별 부담이며, 시간표는 참고 일정으로 상담 시 조정 가능합니다.",
+    ),
+    whyChoose: [SHARED_PRIVATE_CAR, SHARED_HOTEL_PICKUP, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_NO_SHOPPING],
+    quote: {
+      heading: text("Travel with a local friend. Discover more. Enjoy every moment!", "Đi cùng người bạn bản địa. Khám phá nhiều hơn. Tận hưởng từng khoảnh khắc!", "현지 친구와 함께 더 깊이 발견하는 오후."),
+      body: text(
+        "Three Central Vietnam icons in one relaxed private afternoon — Marble Mountains, Cam Thanh basket boats and lantern-lit Hoi An Ancient Town.",
+        "Ba biểu tượng đẹp nhất Đà Nẵng – Hội An gói gọn trong một buổi chiều thư thái: Ngũ Hành Sơn, rừng dừa Cẩm Thanh và phố cổ Hội An rực rỡ đèn lồng.",
+        "오행산, 깜탄 코코넛 숲 바구니배, 그리고 등불이 켜진 호이안 올드타운까지 세 곳의 명소를 여유로운 오후 한 번에 만나보세요.",
+      ),
+    },
     name: text("Hoi An Afternoon & Lanterns Private Tour", "Hội An buổi chiều & đèn lồng", "호이안 오후 & 등불 프라이빗 투어"),
     duration: text("13:00–19:00/20:00", "13:00–19:00/20:00", "13:00~19:00/20:00"),
     description: text("Marble Mountains, Cam Thanh basket boats and Hoi An Ancient Town by evening.", "Ngũ Hành Sơn, thuyền thúng Cẩm Thanh và phố cổ Hội An lên đèn.", "오행산, 깜탄 바구니배와 저녁의 호이안 올드타운."),
@@ -114,7 +242,44 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "countryside", days: null, nights: null, featured: true, sortOrder: 0,
-    name: text("Peaceful Countryside & Nature Discovery", "Bình yên đồng quê & khám phá thiên nhiên", "평화로운 전원 & 자연 탐방"),
+    badge: text("Unique · Slow Travel", "Mới lạ · Độc đáo", "시그니처 · 슬로우 트래블"),
+    includesNote: text(
+      "Off-the-beaten-path slow travel by bicycle & traditional boat, seamlessly connected by private vehicle and your 15+ years local driver-guide.",
+      "Trải nghiệm chậm độc đáo kết hợp đạp xe đường làng và thuyền truyền thống, có xe riêng cùng tài xế kiêm HDV hơn 15 năm kinh nghiệm kết nối các chặng.",
+      "자전거와 전통 보트로 즐기는 특별한 슬로우 트래블. 필요한 이동 구간은 전용 차량과 15년+ 경력 드라이버 가이드가 편안하게 연결합니다.",
+    ),
+    whyChoose: [
+      hl(
+        text("Beyond Mass Tourism", "Trải nghiệm riêng độc đáo — rời xa đám đông", "대중 관광을 벗어난 프라이빗 체험"),
+        text("A handcrafted countryside route designed for travellers who want to slow down and feel real Vietnam.", "Hành trình thiết kế riêng cho du khách yêu thiên nhiên, muốn rời xa điểm đông đúc để cảm nhận nhịp sống thật.", "복잡한 관광지를 벗어나 진짜 베트남의 평화로운 일상을 느끼고 싶은 여행자를 위한 특별 코스."),
+      ),
+      hl(
+        text("Peaceful Countryside Cycling", "Đạp xe thư thái qua đường làng & vườn rau", "평화로운 시골길 자전거 투어"),
+        text("Cycle quiet village paths through Tra Que's green herb gardens and fresh countryside air.", "Đạp xe nhẹ nhàng qua những con đường làng rợp bóng xanh và vườn rau Trà Quế trong lành.", "짜꿰 채소 마을의 푸른 텃밭과 조용한 시골길을 자전거로 달리며 상쾌한 공기를 만끽하세요."),
+      ),
+      hl(
+        text("Rivers & Traditional Boats", "Thuyền thúng rừng dừa & thuyền đèn lồng sông Thu Bồn", "전통 바구니배 & 투본강 등불 보트"),
+        text("Drift through Bay Mau water coconut forest by basket boat and end with a glowing Thu Bon lantern boat.", "Trải nghiệm thuyền thúng rừng dừa Bảy Mẫu và khép lại ngày bằng thuyền hoa đăng lung linh trên sông Thu Bồn.", "바이머우 코코넛 숲 바구니배와 저녁 투본강 등불 보트로 잊지 못할 하루를 완성합니다."),
+      ),
+      hl(
+        text("Authentic Traditional Crafts", "Gặp gỡ nghệ nhân làng gốm & làng mộc cổ", "전통 도자기 · 목공예 장인과의 만남"),
+        text("Visit Thanh Ha Pottery Village and Kim Bong Carpentry Village to watch centuries-old craft skills.", "Khám phá làng gốm Thanh Hà và làng mộc Kim Bồng, chiêm ngưỡng đôi tay tài hoa của nghệ nhân Hội An.", "탄하 도자기 마을과 낌봉 목공 마을에서 수백 년 전통을 이어온 장인들의 솜씨를 만나보세요."),
+      ),
+      hl(
+        text("Warm Rural Life & Duck Farm", "Đời sống thôn quê & trải nghiệm trang trại vịt", "따뜻한 농촌 일상 & 오리 농장 체험"),
+        text("Meet welcoming local farmers and visit a countryside duck farm for genuine everyday moments.", "Gặp gỡ người dân địa phương thân thiện và ghé thăm trang trại vịt đồng quê đầy thú vị.", "친절한 현지 농부들과 어울리고 시골 오리 농장을 방문해 소박한 일상의 매력을 느껴보세요."),
+      ),
+      SHARED_DRIVER_GUIDE,
+    ],
+    quote: {
+      heading: text("More than a tour – A journey to find peace.", "Hơn cả một chuyến tour – Hành trình tìm về bình yên.", "단순한 투어를 넘어 평화를 찾는 여정."),
+      body: text(
+        "The most beautiful travel memories are often found in the simplest moments: cycling along a quiet village road, watching farmers tend their gardens, drifting gently along a peaceful river and breathing in the fresh countryside air.",
+        "Những ký ức du lịch đẹp nhất đôi khi đến từ điều giản dị nhất: đạp xe trên con đường làng yên ả, ngắm người nông dân chăm vườn rau xanh, thả thuyền nhẹ trôi trên dòng sông êm đềm và hít thở bầu không khí đồng quê trong lành.",
+        "가장 아름다운 여행의 기억은 소박한 순간에 있습니다. 조용한 마을길을 자전거로 달리고, 텃밭을 가꾸는 농부들을 바라보며, 평화로운 강물 위를 천천히 떠내려가는 시간을 선물해 드립니다.",
+      ),
+    },
+    name: text("Peaceful Countryside & Nature Discovery Tour", "Bình yên đồng quê & khám phá thiên nhiên", "평화로운 전원 & 자연 탐방"),
     duration: text("Tailor-made", "Theo lịch trình riêng", "맞춤 일정"),
     description: text("Cycle village roads, meet local artisans and finish with a lantern boat on the Thu Bon River.", "Đạp xe đường làng, gặp nghệ nhân và khép lại bằng thuyền đèn lồng trên sông Thu Bồn.", "마을길 자전거, 현지 장인과의 만남, 투본강 등불 보트로 마무리하는 여행."),
     overview: text("Slow down and discover the peaceful, authentic side of Da Nang and Hoi An. This private experience combines countryside cycling and traditional boat journeys with village life, craft traditions and time in nature. Follow the seven experiences below at a pace arranged with your local driver-guide; vehicle transfers connect the cycling and boat sections where needed. The duration, cycling arrangements and final itinerary are confirmed with your personal quote.", "Chậm lại để cảm nhận vẻ bình yên, chân thực của Đà Nẵng và Hội An. Hành trình riêng kết hợp đạp xe đồng quê, thuyền truyền thống, đời sống làng quê, nghề thủ công và thiên nhiên. Bảy trải nghiệm dưới đây được sắp xếp theo nhịp của bạn cùng tài xế kiêm hướng dẫn viên; xe kết nối các chặng đạp xe, đi thuyền khi cần. Thời lượng, phương án đạp xe và lịch trình cuối cùng được xác nhận trong báo giá riêng.", "다낭과 호이안의 평화롭고 진솔한 모습을 천천히 만나보세요. 전원 자전거, 전통 보트, 마을 생활과 수공예, 자연을 결합한 프라이빗 체험입니다. 아래 일곱 경험은 현지 드라이버 가이드와 속도에 맞춰 구성하며 필요한 구간은 차량으로 연결합니다. 소요 시간, 자전거 이용과 최종 일정은 개별 견적으로 확정합니다."),

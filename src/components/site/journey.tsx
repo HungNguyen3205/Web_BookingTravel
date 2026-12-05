@@ -10,7 +10,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const src = (d: DayView) => `/images/${d.image}`;
 
 /** Signature tour: clickable day stops plus a detail panel that auto-advances while visible. */
-export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
+export function Journey({ locale, days, unit = "day" }: { locale: Locale; days: DayView[]; unit?: "day" | "stop" }) {
   const t = translator(locale);
   const [day, setDay] = useState(0);
   const [auto, setAuto] = useState(true);
@@ -65,7 +65,7 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
           </div>
           <div className="day-copy">
             <p className="day-num">
-              {t("Day", "Ngày", "일차")} <em>{pad(current.dayNumber)}</em>
+              {unit === "day" ? t("Day", "Ngày", "일차") : t("Experience", "Điểm dừng", "코스")} <em>{pad(current.dayNumber)}</em>
               <span>/ {pad(days.length)}</span>
             </p>
             <h3>{current.title}</h3>

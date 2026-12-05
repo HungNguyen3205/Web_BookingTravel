@@ -9,8 +9,15 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
   const words = title.split(" ");
   return (
     <section className="hero light-tour-hero" id="hero">
-      <div className="light-hero-landscape" aria-hidden="true">
-        <Image src="/images/places/ba-na-hills-2.jpg" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" />
+      <div className="light-hero-landscape">
+        <Image
+          src="/images/places/ba-na-hills-2.jpg"
+          alt={t("Golden Bridge at Ba Na Hills above the clouds in Da Nang", "Cầu Vàng trên đỉnh Bà Nà Hills giữa biển mây Đà Nẵng", "구름 위의 다낭 바나힐 골든브릿지")}
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+        />
       </div>
       <span className="hero-watermark" aria-hidden="true">DA NANG</span>
       <div className="light-hero-layout">
@@ -26,8 +33,8 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
             <a className="ghost-dark" href="#best-selling">{t("Explore our tours", "Khám phá các tour", "투어 둘러보기")} <Icon name="arrow" /></a>
           </div>
           <div className="light-hero-trust">
-            <span><b>{YEARS_EXPERIENCE}+</b> {t("years of local experience", "năm kinh nghiệm địa phương", "년 이상 현지 경험")}</span>
-            <span><Icon name="shield" /> {t("Your own driver-guide", "Đội ngũ HDV kiêm lái xe", "전담 드라이버 가이드")}</span>
+            <span><b>{YEARS_EXPERIENCE}+</b> {t("years of local experience", "năm kinh nghiệm dẫn khách", "년 이상 현지 경력")}</span>
+            <span><Icon name="shield" /> {t("Your driver is your local guide", "Tài xế kiêm hướng dẫn viên riêng", "기사님이 곧 전담 가이드")}</span>
           </div>
         </div>
         <div className="light-hero-caption">

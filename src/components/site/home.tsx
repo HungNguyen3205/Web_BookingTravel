@@ -6,6 +6,7 @@ import { getCatalog, SIGNATURE_TOUR_ID } from "@/lib/catalog";
 import { pick, translator, type Locale } from "@/lib/i18n";
 import { getDestination } from "@/lib/destinations";
 import { contactLinks, FACEBOOK_URL, href, marketFor, section, YEARS_EXPERIENCE } from "@/lib/market";
+import { agencyJsonLd } from "@/lib/seo";
 import { l3, viewDays, viewHero, viewServices } from "@/lib/views";
 import { SectionHead } from "./blocks";
 import { cssVars } from "./hero-art";
@@ -81,9 +82,9 @@ export async function Home({ locale }: { locale: Locale }) {
               <p className="eyebrow reveal">PREMIUM &amp; TAILOR-MADE</p>
               <h2 id="best-selling-title" className="reveal">Best selling <em>Tour</em></h2>
               <p className="best-selling-lead reveal">{t(
-                "From lantern-lit evenings to a six-day escape. A private journey, shaped around your pace.",
-                "Từ một chiều bên phố đèn lồng đến kỳ nghỉ sáu ngày. Mỗi hành trình đều dành riêng cho bạn.",
-                "등불이 빛나는 저녁부터 6일간의 휴가까지. 나만의 속도에 맞춘 프라이빗 여행.",
+                "From unique countryside slow-travel to 2–6 day private journeys. Every route is led by your own English-speaking driver-guide with 15+ years of local experience.",
+                "Từ trải nghiệm đồng quê mới lạ đến các hành trình 2–6 ngày trọn vẹn. Mọi chuyến đi đều có xe riêng cùng tài xế kiêm hướng dẫn viên hơn 15 năm kinh nghiệm.",
+                "특별한 전원 슬로우 트래블부터 2~6일 프라이빗 여정까지. 15년 이상 경력의 영어 소통 드라이버 가이드가 함께합니다.",
               )}</p>
             </div>
             <Link className="link-btn reveal" href="#tours">{t("Explore all tours", "Xem tất cả hành trình", "전체 투어 보기")} <Icon name="arrow" /></Link>
@@ -92,9 +93,10 @@ export async function Home({ locale }: { locale: Locale }) {
             {bestSelling.map((service, i) => <TourCard key={service.id} locale={locale} service={service} delay={(i % 3) * 90} />)}
           </div>
           <div className="best-selling-assurance reveal">
-            <span><Icon name="shield" />{t("100% private", "100% đi riêng", "100% 단독 여행")}</span>
-            <span><Icon name="chat" />{t("English-speaking driver-guide", "Tài xế kiêm HDV giao tiếp tiếng Anh", "영어 소통 드라이버 가이드")}</span>
-            <span><Icon name="sun" />{t("Flexible itineraries", "Lịch trình linh hoạt", "유연한 일정")}</span>
+            <span><Icon name="shield" />{t("100% private · No joining groups", "100% đi riêng · Không ghép đoàn", "100% 단독 · 단체 합류 없음")}</span>
+            <span><Icon name="chat" />{t("Driver-guide · 15+ years experience", "Tài xế kiêm HDV · Kinh nghiệm 15+ năm", "드라이버 가이드 · 15년+ 경력")}</span>
+            <span><Icon name="wallet" />{t("No forced shopping · 4–16 seats", "Không ép mua sắm · Xe 4–16 chỗ", "쇼핑 강요 없음 · 4~16인승")}</span>
+            <span><Icon name="sun" />{t("Flexible pace · Hotel & ticket support", "Lịch trình linh hoạt · Hỗ trợ KS & vé", "유연한 일정 · 호텔·티켓 지원")}</span>
           </div>
         </section>
       )}
@@ -215,7 +217,7 @@ export async function Home({ locale }: { locale: Locale }) {
         ))}
       </section>
 
-      <TravelServices locale={locale} whatsapp={whatsapp} />
+      <TravelServices locale={locale} whatsapp={whatsapp} zalo={zalo} />
 
       {/* ---------- fleet ---------- */}
       <section className="section fleet-sec" id="fleet">
@@ -327,6 +329,7 @@ export async function Home({ locale }: { locale: Locale }) {
         </section>
       ))}
 
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(agencyJsonLd(locale, settings)) }} />
       <SiteEffects />
     </>
   );
@@ -410,21 +413,25 @@ function TeamBand({ locale }: { locale: Locale }) {
         <sup>+</sup>
       </div>
       <div className="reveal" style={cssVars({ "--d": "120ms" })}>
-        <p className="eyebrow">{t("YEARS OF EXPERIENCE · TEAM LEADER", "NĂM KINH NGHIỆM · TEAM LEADER", "년 이상 경력 · 팀 리더")}</p>
+        <p className="eyebrow">{t(`OVER ${YEARS_EXPERIENCE} YEARS EXPERIENCE · DRIVER & GUIDE IN ONE`, `KINH NGHIỆM TRÊN ${YEARS_EXPERIENCE} NĂM · TÀI XẾ KIÊM HƯỚNG DẪN VIÊN`, `${YEARS_EXPERIENCE}년+ 경력 · 기사 겸 현지 가이드`)}</p>
         <h2>
-          {t("Your local driver-guide team, led by Mr. Lam", "Đội ngũ hướng dẫn viên kiêm lái xe, dẫn dắt bởi anh Lâm", "람 팀장과 함께하는 현지 드라이버 가이드 팀")}
+          {t(
+            "Your driver is also your personal local guide — led by Mr. Lam",
+            "Tài xế trực tiếp làm hướng dẫn viên — đội ngũ hơn 15 năm kinh nghiệm",
+            "운전과 가이드를 한 번에 — 15년+ 경력 람 팀장의 드라이버 가이드",
+          )}
         </h2>
         <p>
           {t(
-            `Over ${YEARS_EXPERIENCE} years of local experience, with an English-speaking driver-guide who knows the roads, the stories and the quiet stops. Travel privately through Da Nang, Hoi An and Hue, with time to enjoy each place.`,
-            `Hơn ${YEARS_EXPERIENCE} năm kinh nghiệm địa phương, vừa cầm lái vừa dẫn chuyện bằng tiếng Anh. Cùng bạn khám phá Đà Nẵng, Hội An và Huế — am hiểu đường đi, thời điểm tham quan và những điểm dừng đáng giá.`,
-            `${YEARS_EXPERIENCE}년 이상 현지 경험을 갖춘 영어 소통 드라이버 가이드. 길과 이야기, 조용한 쉼터를 아는 팀과 다낭, 호이안, 후에를 여유롭게 여행하세요.`,
+            `No need to hire a driver and a tour guide separately. With over ${YEARS_EXPERIENCE} years of experience across Da Nang, Hoi An and Hue, our English-speaking driver-guides drive you safely, share local stories, suggest authentic food and help with hotels & tickets.`,
+            `Dịch vụ bên anh Lâm có tài xế kiêm luôn hướng dẫn viên giao tiếp tiếng Anh — quý khách không cần thuê riêng hai người. Hơn ${YEARS_EXPERIENCE} năm kinh nghiệm dẫn khách khắp Đà Nẵng, Hội An và Huế: am hiểu đường đi, khung giờ đẹp, quán ăn bản địa và hỗ trợ đặt khách sạn, vé tham quan.`,
+            `기사와 가이드를 따로 예약할 필요가 없습니다. 다낭, 호이안, 후에에서 ${YEARS_EXPERIENCE}년 이상 경력을 쌓은 영어 소통 드라이버 가이드가 안전 운전부터 현지 이야기, 맛집 추천, 호텔·티켓 지원까지 함께합니다.`,
           )}
         </p>
         <div className="team-tags">
-          <span>{t("4 · 7 · 16-seat vehicles", "Xe 4 · 7 · 16 chỗ", "4 · 7 · 16인승 차량")}</span>
-          <span>{t("Airport transfers", "Đưa đón sân bay", "공항 픽업")}</span>
-          <span>{t("2 · 4 · 5 · 6-day journeys", "Hành trình 2 · 4 · 5 · 6 ngày", "2 · 4 · 5 · 6일 여행")}</span>
+          <span>{t("Driver = Tour Guide", "Tài xế kiêm HDV luôn", "기사 겸 현지 가이드")}</span>
+          <span>{t(`${YEARS_EXPERIENCE}+ years experience`, `Kinh nghiệm trên ${YEARS_EXPERIENCE} năm`, `${YEARS_EXPERIENCE}년 이상 경력`)}</span>
+          <span>{t("4 · 7 · 16-seat private cars", "Xe riêng 4 · 7 · 16 chỗ", "4 · 7 · 16인승 전용 차량")}</span>
           <span>{t("No forced shopping", "Không ép mua sắm", "쇼핑 강요 없음")}</span>
         </div>
       </div>

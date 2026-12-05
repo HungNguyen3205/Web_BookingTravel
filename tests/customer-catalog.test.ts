@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { defaultItinerary, defaultServices } from "../src/db/seed-data";
 import { customerTourById, customerTours } from "../src/lib/customer-tours";
+import { agencyJsonLd, tourJsonLd } from "../src/lib/seo";
 import { viewDays, viewService } from "../src/lib/views";
 import type { CatalogService, ItineraryDay } from "../src/lib/catalog";
 
@@ -82,4 +83,23 @@ test("Korean pages translate the supplied routes but never hide later admin edit
   days[0].details = "New route agreed with the guest";
   assert.equal(viewDays("ko", days)[0].title, days[0].title);
   assert.equal(viewDays("ko", days)[0].details, days[0].details);
+});
+
+test("every customer tour has complete highlights, philosophy quote, and accurate structured data", () => {
+  assert.equal(customerTourById.get("countryside")!.name.en, "Peaceful Countryside & Nature Discovery Tour");
+  for (const tour of customerTours) {
+    assert.equal(tour.whyChoose.length, 6, tour.id);
+    for (const locale of ["en", "vi", "ko"] as const) {
+      assert.ok(tour.quote.heading[locale] && tour.quote.body[locale], `${tour.id}:${locale}`);
+      assert.ok(tour.includesNote?.[locale], `${tour.id}:${locale}:note`);
+      for (const item of tour.whyChoose) assert.ok(item.title[locale] && item.body[locale], `${tour.id}:${locale}:why`);
+    }
+  }
+  const agency = agencyJsonLd("vi", { phone: "+84 788 989 234", description: "EN", descriptionVi: "VI" });
+  assert.equal(agency["@type"], "TravelAgency");
+  assert.equal(agency.telephone, "+84 788 989 234");
+  const noPriceTrip = tourJsonLd("vi", { id: "6-day", name: "6N5D", description: "Desc", image: "places/ba-na-hills-2.jpg", price: null }, [{ name: "Day 1", text: "Airport" }], { phone: "+84 788 989 234" });
+  assert.equal("offers" in noPriceTrip, false);
+  const pricedTrip = tourJsonLd("vi", { id: "6-day", name: "6N5D", description: "Desc", image: "places/ba-na-hills-2.jpg", price: 5000000 }, [], { phone: "+84 788 989 234" });
+  assert.equal(pricedTrip.offers?.price, 5000000);
 });
