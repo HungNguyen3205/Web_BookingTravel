@@ -1,13 +1,16 @@
 import type { MetadataRoute } from "next";
-import { defaultServices } from "@/db/seed-data";
+import { connection } from "next/server";
+import { getCatalog } from "@/lib/catalog";
 import { locales } from "@/lib/i18n";
 import { pages, siteUrl } from "@/lib/market";
 
-/** Every public page in every language, with hreflang alternates. Tour ids come from the default catalog. */
-export default function sitemap(): MetadataRoute.Sitemap {
+/** Active tours include new admin-created trips; hidden services are omitted. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
+  const { services } = await getCatalog();
   const paths = [
     ...pages.filter((p) => p.id !== "tours").map((p) => p.path), // "/tours" itself has no page, only /tours/{id}
-    ...defaultServices.map((s) => `/tours/${s.id}`),
+    ...services.map((s) => `/tours/${s.id}`),
   ];
   return paths.flatMap((path) =>
     locales.map((lang) => ({

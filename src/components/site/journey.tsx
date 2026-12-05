@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { translator, type Locale } from "@/lib/i18n";
 import type { DayView } from "@/lib/views";
 import { cssVars } from "./hero-art";
@@ -15,6 +15,7 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
   const [day, setDay] = useState(0);
   const [auto, setAuto] = useState(true);
   const panel = useRef<HTMLDivElement>(null);
+  const panelId = useId();
 
   useEffect(() => {
     if (!auto || days.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -26,7 +27,8 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
   }, [auto, days.length]);
 
   if (!days.length) return null;
-  const current = days[day];
+  const activeDay = Math.min(day, days.length - 1);
+  const current = days[activeDay];
   const choose = (i: number) => {
     setAuto(false);
     setDay(i);
@@ -34,7 +36,7 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
 
   return (
     <>
-      <div className="path reveal">
+      <div className="path reveal" style={cssVars({ "--day-count": days.length })}>
         <svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 30 C120 0 200 60 300 30 S500 0 600 30 S800 60 1000 30" />
         </svg>
@@ -42,9 +44,9 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
           <button
             key={d.dayNumber}
             type="button"
-            className={`stop${i === day ? " active" : ""}`}
-            aria-pressed={i === day}
-            aria-controls="day-panel"
+            className={`stop${i === activeDay ? " active" : ""}`}
+            aria-pressed={i === activeDay}
+            aria-controls={panelId}
             onClick={() => choose(i)}
           >
             <span className="medal">
@@ -55,7 +57,7 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
           </button>
         ))}
       </div>
-      <div className="day-panel reveal" id="day-panel" ref={panel} aria-live="polite">
+      <div className="day-panel reveal" id={panelId} ref={panel} aria-live="polite">
         {/* keyed so the entrance animation replays on every change */}
         <div className="day-swap" key={day}>
           <div className="day-img">
@@ -63,13 +65,13 @@ export function Journey({ locale, days }: { locale: Locale; days: DayView[] }) {
           </div>
           <div className="day-copy">
             <p className="day-num">
-              {t("Day", "Ngày", "Day")} <em>{pad(current.dayNumber)}</em>
+              {t("Day", "Ngày", "일차")} <em>{pad(current.dayNumber)}</em>
               <span>/ {pad(days.length)}</span>
             </p>
             <h3>{current.title}</h3>
             <p>{current.details}</p>
             <div className="day-bar">
-              <i style={cssVars({ "--p": (day + 1) / days.length })} />
+              <i style={cssVars({ "--p": (activeDay + 1) / days.length })} />
             </div>
           </div>
         </div>

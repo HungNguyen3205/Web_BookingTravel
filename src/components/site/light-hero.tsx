@@ -23,7 +23,7 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
             <a className="button" href="#booking">
               {t("Design my private tour", "Thiết kế tour riêng", "맞춤 투어 만들기")} <Icon name="arrow" />
             </a>
-            <a className="ghost-dark" href="#tours">{t("Explore our tours", "Khám phá các tour", "투어 둘러보기")} <Icon name="arrow" /></a>
+            <a className="ghost-dark" href="#best-selling">{t("Explore our tours", "Khám phá các tour", "투어 둘러보기")} <Icon name="arrow" /></a>
           </div>
           <div className="light-hero-trust">
             <span><b>{YEARS_EXPERIENCE}+</b> {t("years of local experience", "năm kinh nghiệm địa phương", "년 이상 현지 경험")}</span>

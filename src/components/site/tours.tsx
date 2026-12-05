@@ -50,7 +50,7 @@ export function TourCard({ locale, service: s, delay = 0 }: { locale: Locale; se
       <div className="card-media">
         <Image src={`/images/${s.image}`} alt="" fill sizes="(max-width: 650px) 92vw, (max-width: 1100px) 46vw, 340px" />
         <span className="chip">{s.duration}</span>
-        {s.id === "5-day" && <span className="chip chip-best">{t("Signature", "Nổi bật", "BEST")}</span>}
+        {s.featured && <span className="chip chip-best">{t("Best selling", "Nổi bật", "추천")}</span>}
       </div>
       <div className="card-body">
         <h3>{s.name}</h3>

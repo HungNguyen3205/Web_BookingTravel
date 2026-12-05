@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { todayInVietnam } from "@/lib/booking";
-import { getCatalog } from "@/lib/catalog";
+import { getCatalog, SIGNATURE_TOUR_ID } from "@/lib/catalog";
 import { pick, translator, type Locale } from "@/lib/i18n";
 import { getDestination } from "@/lib/destinations";
 import { contactLinks, FACEBOOK_URL, href, marketFor, section, YEARS_EXPERIENCE } from "@/lib/market";
@@ -13,7 +13,7 @@ import { CarIcon, Icon, type IconName } from "./icons";
 import { Journey } from "./journey";
 import { SiteEffects } from "./site-effects";
 import { Stories } from "./stories";
-import { Tours } from "./tours";
+import { TourCard, Tours } from "./tours";
 import { HomeHero } from "./themes/heroes";
 import { VideoReel } from "./video-reel";
 import { TravelServices } from "./travel-services";
@@ -29,11 +29,13 @@ const PLACES: Record<Locale, string[]> = {
 export async function Home({ locale }: { locale: Locale }) {
   await connection(); // request-time: fresh "today" for the date picker, catalog from the memory cache
   const catalog = await getCatalog();
-  const { settings, itinerary, content } = catalog;
+  const { settings, content } = catalog;
+  const itinerary = catalog.services.some((service) => service.id === SIGNATURE_TOUR_ID) ? catalog.itinerary : [];
   const t = translator(locale);
   const vi = locale === "vi";
   const ko = locale === "ko";
   const services = viewServices(locale, catalog.services);
+  const bestSelling = services.filter((s) => s.type === "tour" && s.featured);
   const days = viewDays(locale, itinerary);
   const { hero, description } = viewHero(locale, settings);
   const { whatsapp, zalo, phone } = contactLinks(settings);
@@ -53,8 +55,8 @@ export async function Home({ locale }: { locale: Locale }) {
   const promises: [IconName, string, string][] = [
     ["shield", t("Private journeys", "Hành trình riêng", "프라이빗 여행"), t("No joining other tourists — just you and yours.", "Không ghép đoàn — chỉ quý khách và người thân.", "다른 여행객과 합류 없이, 오직 당신과 일행만.")],
     ["chat", t("Your driver is your guide", "Hướng dẫn viên kiêm lái xe", "기사님이 곧 가이드"), t("A local who knows every road — and the story behind it.", "Gợi ý điểm chụp ảnh, quán ăn địa phương và khung giờ tham quan hợp lý.", "모든 길과 그 뒤의 이야기를 아는 현지인.")],
-    ["wallet", t("No deposit", "Không đặt cọc", "선금 없음"), t("Transparent pricing with no hidden charges.", "Báo giá theo lịch trình và loại xe, không phí ẩn.", "숨은 비용 없는 투명한 가격.")],
-    ["sun", t("Pay on the last day", "Thanh toán ngày cuối", "마지막 날 결제"), t("Relax first, settle up when the journey ends.", "Tận hưởng trọn vẹn, thanh toán vào ngày cuối hành trình.", "먼저 즐기시고, 여행이 끝나면 결제하세요.")],
+    ["wallet", t("No forced shopping", "Không ép mua sắm", "쇼핑 강요 없음"), t("Your time is for places and experiences you choose.", "Dành thời gian cho những điểm đến và trải nghiệm bạn chọn.", "원하는 장소와 체험에 여행 시간을 쓰세요.")],
+    ["sun", t("Made around you", "Linh hoạt theo bạn", "나에게 맞춘 일정"), t("Adjust pickup times, stops and pace with your driver-guide.", "Thống nhất giờ đón, điểm dừng và nhịp tham quan cùng hướng dẫn viên kiêm lái xe.", "드라이버 가이드와 픽업 시간, 코스, 여행 속도를 조정하세요.")],
   ];
   const fleet: [4 | 7 | 16, string, string][] = [
     [4, "Sedan", t("Couples & business travel", "Cặp đôi & công tác", "커플 & 출장")],
@@ -63,7 +65,7 @@ export async function Home({ locale }: { locale: Locale }) {
   ];
   const stats: [number, string, string][] = [
     [YEARS_EXPERIENCE, "+", t("Years of experience", "Năm kinh nghiệm", "년 이상 경력")],
-    [3, "", t("Heritage cities", "Thành phố di sản", "유산 도시")],
+    [3, "", t("Core destinations", "Điểm đến chính", "주요 여행지")],
     [16, "", t("Seats — up to, private", "Chỗ — xe riêng tối đa", "인승까지 전용 차량")],
     [0, theme === "hanji" ? "원" : " ₫", t("Deposit required", "Tiền đặt cọc", "선금")],
   ];
@@ -72,10 +74,37 @@ export async function Home({ locale }: { locale: Locale }) {
     <>
       <HomeHero locale={locale} title={hero} lead={description} contact={contact} settings={settings} images={heroImages} orbit={orbitImages} />
 
+      {bestSelling.length > 0 && (
+        <section className="section best-selling" id="best-selling" aria-labelledby="best-selling-title">
+          <div className="best-selling-intro">
+            <div>
+              <p className="eyebrow reveal">PREMIUM &amp; TAILOR-MADE</p>
+              <h2 id="best-selling-title" className="reveal">Best selling <em>Tour</em></h2>
+              <p className="best-selling-lead reveal">{t(
+                "From lantern-lit evenings to a six-day escape. A private journey, shaped around your pace.",
+                "Từ một chiều bên phố đèn lồng đến kỳ nghỉ sáu ngày. Mỗi hành trình đều dành riêng cho bạn.",
+                "등불이 빛나는 저녁부터 6일간의 휴가까지. 나만의 속도에 맞춘 프라이빗 여행.",
+              )}</p>
+            </div>
+            <Link className="link-btn reveal" href="#tours">{t("Explore all tours", "Xem tất cả hành trình", "전체 투어 보기")} <Icon name="arrow" /></Link>
+          </div>
+          <div className="cards best-selling-grid">
+            {bestSelling.map((service, i) => <TourCard key={service.id} locale={locale} service={service} delay={(i % 3) * 90} />)}
+          </div>
+          <div className="best-selling-assurance reveal">
+            <span><Icon name="shield" />{t("100% private", "100% đi riêng", "100% 단독 여행")}</span>
+            <span><Icon name="chat" />{t("English-speaking driver-guide", "Tài xế kiêm HDV giao tiếp tiếng Anh", "영어 소통 드라이버 가이드")}</span>
+            <span><Icon name="sun" />{t("Flexible itineraries", "Lịch trình linh hoạt", "유연한 일정")}</span>
+          </div>
+        </section>
+      )}
+
+      <TeamBand locale={locale} />
+
       {/* ---------- tours ---------- */}
       <section className="section tours" id="tours">
         <SectionHead
-          eyebrow={t("CURATED EXPERIENCES", "TOUR ĐƯỢC CHỌN NHIỀU", "추천 투어")}
+          eyebrow={t("ALL PRIVATE EXPERIENCES", "TẤT CẢ HÀNH TRÌNH RIÊNG", "모든 프라이빗 여행")}
           title={
             vi ? (
               <>
@@ -126,8 +155,6 @@ export async function Home({ locale }: { locale: Locale }) {
           ))}
         </div>
       </section>
-
-      {vi && <TeamBand />}
 
       {/* ---------- stories reel ---------- */}
       <section className="section stories" id="stories">
@@ -373,32 +400,36 @@ function KoreanPicks({ locale }: { locale: Locale }) {
   );
 }
 
-/* ---------- VI only: the team leader band — the headline selling point ---------- */
-function TeamBand() {
+/* ---------- the driver-guide team — the headline selling point ---------- */
+function TeamBand({ locale }: { locale: Locale }) {
+  const t = translator(locale);
   return (
-    <section className="team" aria-label="Đội ngũ">
+    <section className="team" aria-label={t("Your driver-guide team", "Đội ngũ hướng dẫn viên kiêm lái xe", "드라이버 가이드 팀")}>
       <div className="team-num reveal">
         {YEARS_EXPERIENCE}
         <sup>+</sup>
       </div>
       <div className="reveal" style={cssVars({ "--d": "120ms" })}>
-        <p className="eyebrow">TEAM LEADER · NĂM KINH NGHIỆM</p>
+        <p className="eyebrow">{t("YEARS OF EXPERIENCE · TEAM LEADER", "NĂM KINH NGHIỆM · TEAM LEADER", "년 이상 경력 · 팀 리더")}</p>
         <h2>
-          Đội ngũ <b>hướng dẫn viên kiêm lái xe</b>, dẫn dắt bởi anh Lâm
+          {t("Your local driver-guide team, led by Mr. Lam", "Đội ngũ hướng dẫn viên kiêm lái xe, dẫn dắt bởi anh Lâm", "람 팀장과 함께하는 현지 드라이버 가이드 팀")}
         </h2>
         <p>
-          Một người vừa cầm lái vừa kể chuyện: quý khách không cần thuê riêng tài xế và hướng dẫn viên. Hơn {YEARS_EXPERIENCE} năm đưa khách
-          khắp Đà Nẵng, Hội An, Bà Nà Hills và Huế — biết đường, biết giờ, biết những điểm dừng đáng giá.
+          {t(
+            `Over ${YEARS_EXPERIENCE} years of local experience, with an English-speaking driver-guide who knows the roads, the stories and the quiet stops. Travel privately through Da Nang, Hoi An and Hue, with time to enjoy each place.`,
+            `Hơn ${YEARS_EXPERIENCE} năm kinh nghiệm địa phương, vừa cầm lái vừa dẫn chuyện bằng tiếng Anh. Cùng bạn khám phá Đà Nẵng, Hội An và Huế — am hiểu đường đi, thời điểm tham quan và những điểm dừng đáng giá.`,
+            `${YEARS_EXPERIENCE}년 이상 현지 경험을 갖춘 영어 소통 드라이버 가이드. 길과 이야기, 조용한 쉼터를 아는 팀과 다낭, 호이안, 후에를 여유롭게 여행하세요.`,
+          )}
         </p>
         <div className="team-tags">
-          <span>Xe 4 · 7 · 16 chỗ</span>
-          <span>Đưa đón sân bay</span>
-          <span>Tour trong ngày &amp; 5 ngày</span>
-          <span>Lịch trình theo yêu cầu</span>
+          <span>{t("4 · 7 · 16-seat vehicles", "Xe 4 · 7 · 16 chỗ", "4 · 7 · 16인승 차량")}</span>
+          <span>{t("Airport transfers", "Đưa đón sân bay", "공항 픽업")}</span>
+          <span>{t("2 · 4 · 5 · 6-day journeys", "Hành trình 2 · 4 · 5 · 6 ngày", "2 · 4 · 5 · 6일 여행")}</span>
+          <span>{t("No forced shopping", "Không ép mua sắm", "쇼핑 강요 없음")}</span>
         </div>
       </div>
       <a className="button reveal" href="#booking" style={cssVars({ "--d": "240ms" })}>
-        Nhận tư vấn <Icon name="arrow" />
+        {t("Plan with us", "Nhận tư vấn", "맞춤 여행 상담")} <Icon name="arrow" />
       </a>
     </section>
   );

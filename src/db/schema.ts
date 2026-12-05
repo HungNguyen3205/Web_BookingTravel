@@ -109,6 +109,7 @@ export const services = pgTable(
     /** null = "personalized quote" */
     price: money("price"),
     active: boolean("active").notNull().default(true),
+    featured: boolean("featured").notNull().default(false),
     sortOrder: integer("sort_order").notNull().default(0),
     ...timestamps,
   },

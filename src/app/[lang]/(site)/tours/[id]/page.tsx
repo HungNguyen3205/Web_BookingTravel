@@ -9,7 +9,8 @@ import { Journey } from "@/components/site/journey";
 import { Faq } from "@/components/site/faq";
 import { VideoReel } from "@/components/site/video-reel";
 import { TourCard } from "@/components/site/tours";
-import { getCatalog, SIGNATURE_TOUR_ID } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
+import { customerTourById } from "@/lib/customer-tours";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, marketFor, section } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
@@ -23,8 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[id]
   const row = (await getCatalog()).services.find((s) => s.id === id);
   if (!row) return {};
   const s = viewService(locale, row);
-  const detail = tourDetails[id];
-  return pageMeta(lang, `/tours/${id}`, s.name, detail ? l3(locale, detail.overview).slice(0, 160) : s.description, s.image);
+  return pageMeta(lang, `/tours/${id}`, s.name, s.description, s.image);
 }
 
 export default function Page({ params }: PageProps<"/[lang]/tours/[id]">) {
@@ -47,6 +47,14 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const t = translator(locale);
   const s = viewService(locale, row);
   const detail = tourDetails[id];
+  const customer = customerTourById.get(id);
+  const days = viewDays(locale, catalog.allItinerary.filter((day) => day.serviceId === id));
+  const multiDay = customer != null && customer.days != null && customer.days > 1;
+  const stops = days.length
+    ? days.map((day) => ({ name: day.title, text: day.details }))
+    : customer ? [] : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text) }));
+  const overview = detail && (!customer || s.description === l3(locale, customer.description))
+    ? l3(locale, detail.overview) : s.description;
   const related = viewServices(locale, catalog.services)
     .filter((o) => o.id !== id && o.type === s.type)
     .slice(0, 4);
@@ -57,6 +65,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
     [t("Duration", "Thời lượng", "소요 시간"), s.duration],
     [t("Format", "Hình thức", "형태"), t("Private — your group only", "Đi riêng — chỉ nhóm bạn", "단독 — 우리 일행만")],
     [t("Vehicle", "Xe", "차량"), t("4, 7 or 16 seats", "4, 7 hoặc 16 chỗ", "4 · 7 · 16인승")],
+    ...(s.type === "tour" ? [[t("Guide", "Hướng dẫn", "가이드"), t("English-speaking driver-guide", "Tài xế kiêm HDV giao tiếp tiếng Anh", "영어 소통 드라이버 가이드")] as [string, string]] : []),
     [t("Price", "Giá", "가격"), s.price != null ? `${s.price.toLocaleString("vi-VN")} VND` : t("Personal quote", "Báo giá riêng", "맞춤 견적")],
     [t("Payment", "Thanh toán", "결제"), t("No deposit · pay on the last day", "Không cọc · trả ngày cuối", "선금 없음 · 마지막 날 결제")],
   ];
@@ -83,32 +92,38 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
 
       <section className="section detail">
         <div className="detail-main">
-          {detail && (
+          {(detail || overview || stops.length > 0) && (
             <>
               <p className="eyebrow reveal">{t("OVERVIEW", "TỔNG QUAN", "투어 소개")}</p>
-              <p className="detail-lead reveal">{l3(locale, detail.overview)}</p>
-              <div className="chips reveal">
-                {detail.bestFor.map((b, i) => (
-                  <span key={i} className="tag">
-                    {locale === "ko" ? "#" : ""}
-                    {l3(locale, b)}
-                  </span>
-                ))}
-              </div>
-              <h2 className="detail-h reveal">
-                {id === SIGNATURE_TOUR_ID ? t("Day by day", "Lịch trình từng ngày", "일자별 일정") : s.type === "tour" ? t("The route", "Lộ trình", "코스") : t("How it works", "Cách thức", "이용 방법")}
-              </h2>
-              <ol className="timeline">
-                {detail.stops.map((stop, i) => (
-                  <li key={i} className="reveal" style={cssVars({ "--d": `${i * 70}ms` })}>
-                    <span className="tl-dot">{String(i + 1).padStart(2, "0")}</span>
-                    <div>
-                      <b>{l3(locale, stop.name)}</b>
-                      <p>{l3(locale, stop.text)}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+              <p className="detail-lead reveal">{overview}</p>
+              {detail && (
+                <div className="chips reveal">
+                  {detail.bestFor.map((b, i) => (
+                    <span key={i} className="tag">
+                      {locale === "ko" ? "#" : ""}
+                      {l3(locale, b)}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {stops.length > 0 && (
+                <>
+                  <h2 className="detail-h reveal">
+                    {multiDay ? t("Day by day", "Lịch trình từng ngày", "일자별 일정") : s.type === "tour" ? t("The route", "Lộ trình", "코스") : t("How it works", "Cách thức", "이용 방법")}
+                  </h2>
+                  <ol className="timeline">
+                    {stops.map((stop, i) => (
+                      <li key={i} className="reveal" style={cssVars({ "--d": `${i * 70}ms` })}>
+                        <span className="tl-dot">{String(i + 1).padStart(2, "0")}</span>
+                        <div>
+                          <b>{stop.name}</b>
+                          <p>{stop.text}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
             </>
           )}
           <div className="note reveal">
@@ -143,11 +158,12 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
         </aside>
       </section>
 
-      {id === SIGNATURE_TOUR_ID && catalog.itinerary.length > 0 && (
+      {multiDay && days.length > 0 && (
         <section className="journey">
           <div className="journey-glow" />
           <div className="section">
-            <Journey locale={locale} days={viewDays(locale, catalog.itinerary)} />
+            <SectionHead eyebrow={t("YOUR PRIVATE JOURNEY", "HÀNH TRÌNH CỦA BẠN", "나만의 여행")} title={s.duration} />
+            <Journey locale={locale} days={days} />
           </div>
         </section>
       )}

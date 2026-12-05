@@ -796,6 +796,31 @@ html[data-theme=royal] {
 
 [data-theme=royal] .marquee { display:none; }
 
+/* Customer tour collection: bright ivory, fine champagne borders, generous photos. */
+[data-theme=royal] .best-selling { background:linear-gradient(180deg,#fff 0%,#fbfaf6 100%); scroll-margin-top:75px; }
+.best-selling-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:28px; margin-bottom:34px; }
+.best-selling-intro h2 { margin:0 0 16px; }
+.best-selling-lead { max-width:620px; margin:0; color:var(--muted); line-height:1.8; font-size:15px; }
+.best-selling-intro > .link-btn { flex-shrink:0; padding-bottom:5px; }
+[data-theme=royal] .best-selling-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
+[data-theme=royal] .best-selling-grid .card { border-radius:18px; background:#fff; box-shadow:0 8px 30px #102b4e06; }
+[data-theme=royal] .best-selling-grid .card-media { aspect-ratio:1.6; }
+[data-theme=royal] .best-selling-grid .card-body { padding:25px; }
+[data-theme=royal] .best-selling-grid .card h3 { font-size:22px; letter-spacing:-.35px; }
+.best-selling-assurance { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:18px 36px; border-top:1px solid #e6dfd0; margin-top:36px; padding-top:24px; }
+.best-selling-assurance span { display:inline-flex; align-items:center; gap:9px; color:#526577; font-size:12px; }
+.best-selling-assurance .ico { width:18px; height:18px; color:#896625; }
+@media (max-width:1050px) {
+  [data-theme=royal] .best-selling-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+}
+@media (max-width:650px) {
+  .best-selling-intro { align-items:flex-start; flex-direction:column; gap:18px; margin-bottom:26px; }
+  .best-selling-lead { font-size:14px; }
+  [data-theme=royal] .best-selling-grid { grid-template-columns:minmax(0,1fr); }
+  [data-theme=royal] .best-selling-grid .card-body { padding:22px; }
+  .best-selling-assurance { align-items:flex-start; flex-direction:column; gap:14px; margin-top:26px; }
+}
+
 /* Curated tours and uncluttered editorial surfaces. */
 [data-theme=royal] .tours { padding-top:74px; }
 [data-theme=royal] .filters { display:inline-flex; gap:4px; border:1px solid var(--line); border-radius:10px; margin-bottom:26px; padding:5px; background:#f8fafb; }
