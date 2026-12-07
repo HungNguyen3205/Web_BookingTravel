@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SiteFooter } from "@/components/site/chrome";
+import { GdFooter } from "@/components/site/gd/chrome";
 import { Header } from "@/components/site/header";
 import { isLocale } from "@/lib/i18n";
 
-/** Landing + tour pages: header, footer and floating contact buttons. (Videos and link-in-bio stay bare.) */
+/** Landing, tours and consult pages: header, footer and the floating concierge. (Videos and link-in-bio stay bare.) */
 export default async function SiteChrome({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -15,7 +15,7 @@ export default async function SiteChrome({ children, params }: LayoutProps<"/[la
       </Suspense>
       <main id="main">{children}</main>
       <Suspense fallback={null}>
-        <SiteFooter locale={lang} />
+        <GdFooter locale={lang} />
       </Suspense>
     </>
   );

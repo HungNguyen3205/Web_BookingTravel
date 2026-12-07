@@ -9,6 +9,7 @@ import "./themes/royal.css";
 import "./themes/hanji.css";
 import "./themes/light-tours.css";
 import "./themes/concierge.css";
+import "./gd.css";
 
 // Quiet-luxury coastal editorial trio (full Vietnamese diacritics):
 // Noto Serif (Roman + Italic) for editorial display headings, Be Vietnam Pro for crisp UI & body, Great Vibes for calligraphic flourish.
@@ -53,7 +54,8 @@ export function generateStaticParams() {
 
 export async function generateViewport({ params }: LayoutProps<"/[lang]">): Promise<Viewport> {
   const { lang } = await params;
-  return { themeColor: marketFor(isLocale(lang) ? lang : "en").themeColor };
+  // No maximum-scale / user-scalable: guests must be able to pinch-zoom. viewport-fit=cover enables env(safe-area-inset-*).
+  return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: marketFor(isLocale(lang) ? lang : "en").themeColor };
 }
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {

@@ -3,18 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { BookingPanel, PageHero, SectionHead } from "@/components/site/blocks";
-import { cssVars } from "@/components/site/hero-art";
+import { GdCta, GdFaq, GdPageHero } from "@/components/site/gd/blocks";
 import { Icon } from "@/components/site/icons";
-import { Journey } from "@/components/site/journey";
-import { Faq } from "@/components/site/faq";
-import { VideoReel } from "@/components/site/video-reel";
-import { TourCard } from "@/components/site/tours";
+import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
 import { customerTourById } from "@/lib/customer-tours";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
-import { contactLinks, href, marketFor, section, YEARS_EXPERIENCE } from "@/lib/market";
+import { contactLinks, href, marketFor, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta, tourJsonLd } from "@/lib/seo";
+import { categoryLabels, formatPrice, toCardData } from "@/lib/tour-catalog";
 import { tourDetails } from "@/lib/tour-details";
 import { l3, viewDays, viewService, viewServices } from "@/lib/views";
 
@@ -47,213 +44,272 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const locale: Locale = lang;
   const t = translator(locale);
   const s = viewService(locale, row);
+  const card = toCardData(locale, s);
   const detail = tourDetails[id];
   const customer = customerTourById.get(id);
   const days = viewDays(locale, catalog.allItinerary.filter((day) => day.serviceId === id));
   const multiDay = customer != null && customer.days != null && customer.days > 1;
   const stops = days.length
-    ? days.map((day) => ({ name: day.title, text: day.details, image: day.image }))
-    : customer ? [] : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined }));
+    ? days.map((day) => ({ name: day.title, text: day.details, image: day.image as string | undefined }))
+    : customer
+      ? []
+      : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined }));
   const matchesCustomerCopy = customer != null && s.name === l3(locale, customer.name) && s.description === l3(locale, customer.description);
-  const overview = detail && (!customer || matchesCustomerCopy)
-    ? l3(locale, detail.overview) : s.description;
+  const overview = detail && (!customer || matchesCustomerCopy) ? l3(locale, detail.overview) : s.description;
   const includesNote = matchesCustomerCopy && customer.includesNote ? l3(locale, customer.includesNote) : null;
   const whyChoose = matchesCustomerCopy ? customer.whyChoose : [];
   const storyQuote = matchesCustomerCopy ? customer.quote : null;
   const related = viewServices(locale, catalog.services)
     .filter((o) => o.id !== id && o.type === s.type)
-    .slice(0, 4);
+    .slice(0, 4)
+    .map((o) => toCardData(locale, o));
   const links = contactLinks(catalog.settings);
-  const primary = marketFor(locale).channels[0];
-  const primaryHref =
-    primary === "whatsapp"
-      ? `${links.whatsapp}?text=${encodeURIComponent(`${s.name} (${s.duration})\n${t("Hello Mr. Lam, I would like a free personalized itinerary and quotation for this private tour.", "Xin chào anh Lâm, tôi muốn nhận lịch trình chi tiết và báo giá riêng cho hành trình này.", "안녕하세요 람 기사님, 이 프라이빗 투어 일정과 견적을 문의드립니다.")}`)}`
-      : links[primary];
+  const price = formatPrice(s.price);
+  const consult = `${href(locale, "consult")}?tour=${encodeURIComponent(id)}`;
+  const chat = marketFor(locale).channels.find((c) => c !== "phone") ?? "whatsapp";
+  const message = `${s.name} (${s.duration})${price ? ` · ${price}` : ""}\n${t(
+    "Hello Mr. Lam, I would like an itinerary and quotation for this private tour.",
+    "Chào anh Lâm, tôi muốn nhận lịch trình và báo giá cho hành trình này.",
+    "안녕하세요 람 기사님, 이 프라이빗 투어 일정과 견적을 문의드립니다.",
+  )}`;
+  const chatHref = chat === "whatsapp" ? `${links.whatsapp}?text=${encodeURIComponent(message)}` : links.zalo;
 
   const facts: [string, string][] = [
     [t("Duration", "Thời lượng", "소요 시간"), s.duration],
-    [t("Format", "Hình thức", "형태"), t("100% Private — your group only", "100% đi riêng — không ghép đoàn", "100% 단독 — 우리 일행만")],
-    [t("Vehicle", "Xe riêng", "차량"), t("4, 7 or 16 modern seats", "4, 7 hoặc 16 chỗ đời mới", "4 · 7 · 16인승 전용 차량")],
-    ...(s.type === "tour"
-      ? [
-          [t("Driver-Guide", "Tài xế kiêm HDV", "드라이버 가이드"), t(`English-speaking · ${YEARS_EXPERIENCE}+ yrs exp.`, `Kiêm HDV tiếng Anh · ${YEARS_EXPERIENCE}+ năm`, `영어 소통 · 경력 ${YEARS_EXPERIENCE}년+`)] as [string, string],
-          [t("Support", "Hỗ trợ thêm", "추가 지원"), t("Hotels, tickets & land services", "Đặt khách sạn, vé & trải nghiệm", "호텔 · 티켓 · 현지 수배 지원")] as [string, string],
-        ]
-      : []),
-    [t("Shopping", "Mua sắm", "쇼핑 정책"), t("No forced shopping stops", "Không ép mua sắm", "쇼핑 강요 없음")],
-    [t("Price", "Giá", "가격"), s.price != null ? `${s.price.toLocaleString("vi-VN")} VND` : t("Personal quote", "Nhận báo giá riêng", "맞춤 견적")],
-    [t("Payment", "Thanh toán", "결제"), t("No deposit · pay on the last day", "Không cọc · trả ngày cuối", "선금 없음 · 마지막 날 결제")],
+    [t("Format", "Hình thức", "형태"), t("100% private", "100% đi riêng", "100% 단독")],
+    [t("Vehicle", "Phương tiện", "차량"), t("4 · 7 · 16 seats", "Xe 4 · 7 · 16 chỗ", "4 · 7 · 16인승")],
+    [t("Departure", "Khởi hành", "출발"), t("Any day, hotel pickup", "Hằng ngày, đón tại khách sạn", "매일, 호텔 픽업")],
+  ];
+  const rail: [string, string][] = [
+    [t("Category", "Loại hình", "유형"), categoryLabels[card.category][locale]],
+    [t("Duration", "Thời lượng", "소요 시간"), s.duration],
+    ...(s.type === "tour" ? [[t("Driver-guide", "Tài xế kiêm HDV", "드라이버 가이드"), t(`English · ${YEARS_EXPERIENCE}+ yrs`, `Tiếng Anh · ${YEARS_EXPERIENCE}+ năm`, `영어 · ${YEARS_EXPERIENCE}년+`)] as [string, string]] : []),
+    [t("Shopping", "Mua sắm", "쇼핑"), t("No forced stops", "Không ép mua sắm", "강요 없음")],
+    [t("Payment", "Thanh toán", "결제"), t("No deposit · last day", "Không cọc · ngày cuối", "선금 없음 · 마지막 날")],
+  ];
+  const anchors: [string, string][] = [
+    ["#tong-quan", t("Overview", "Tổng quan", "소개")],
+    ...(stops.length > 0 ? [["#lich-trinh", t("Itinerary", "Xem lịch trình", "일정")] as [string, string]] : []),
+    ...(whyChoose.length > 0 ? [["#dich-vu", t("What's included", "Dịch vụ chi tiết", "포함 사항")] as [string, string]] : []),
+    ...(related.length > 0 ? [["#goi-y", t("Similar tours", "Tour cùng mục", "비슷한 투어")] as [string, string]] : []),
   ];
 
   return (
-    <>
-      <PageHero
+    <div className="gd-page">
+      <GdPageHero
         image={s.image}
-        eyebrow={s.type === "tour" ? t("PRIVATE TOUR", "TOUR RIÊNG", "프라이빗 투어") : t("PRIVATE CAR", "XE RIÊNG", "전용 차량")}
-        title={s.name}
-        lead={s.description}
         crumbs={[
           { label: t("Home", "Trang chủ", "홈"), href: href(locale, "home") },
-          { label: t("Tours", "Tour", "투어"), href: section(locale, "tours") },
+          { label: t("Tours", "Tour", "투어"), href: href(locale, "tours") },
+          { label: categoryLabels[card.category][locale], href: `${href(locale, "tours")}?cat=${card.category}` },
           { label: s.name },
         ]}
+        tags={
+          <>
+            {s.featured && <span className="gd-tag is-gold">{s.badge ?? t("Best seller", "Nổi bật", "추천")}</span>}
+            <span className="gd-tag">{t("Private tour", "Tour riêng", "프라이빗 투어")}</span>
+            <span className="gd-tag is-light">{s.duration}</span>
+          </>
+        }
+        title={s.name}
+        lead={s.description}
       >
-        <div className="hero-cta">
-          <a className="button glow" href="#booking">
-            {t("Request this tour", "Đặt tour này", "이 투어 문의하기")} <Icon name="arrow" />
-          </a>
+        <div className="gd-pills">
+          {anchors.map(([to, label]) => (
+            <a key={to} href={to}>
+              {label}
+            </a>
+          ))}
         </div>
-      </PageHero>
+      </GdPageHero>
 
-      <section className="section detail">
-        <div className="detail-main">
-          {(detail || overview || stops.length > 0) && (
-            <>
-              <p className="eyebrow reveal">{t("OVERVIEW", "TỔNG QUAN", "투어 소개")}</p>
-              <p className="detail-lead reveal">{overview}</p>
+      <section className="gd-sec is-tight">
+        <div className="gd-wrap gd-detail">
+          <div>
+            <div className="gd-facts">
+              {facts.map(([k, v]) => (
+                <div key={k} className="gd-fact">
+                  <small>{k}</small>
+                  <b>{v}</b>
+                </div>
+              ))}
+            </div>
+
+            <div className="gd-block" id="tong-quan">
+              <h2>{t("Overview", "Tổng quan hành trình", "투어 소개")}</h2>
+              <p>{overview}</p>
               {includesNote && (
-                <div className="tour-callout reveal">
+                <div className="gd-callout">
                   <Icon name="shield" />
                   <p>{includesNote}</p>
                 </div>
               )}
-              {detail && (
-                <div className="chips reveal">
+              {card.placeNames.length > 0 && (
+                <div className="gd-tagrow">
+                  {card.placeNames.map((name) => (
+                    <span key={name}>{name}</span>
+                  ))}
+                </div>
+              )}
+              {detail && detail.bestFor.length > 0 && (
+                <div className="gd-tagrow">
                   {detail.bestFor.map((b, i) => (
-                    <span key={i} className="tag">
-                      {locale === "ko" ? "#" : ""}
-                      {l3(locale, b)}
+                    <span key={i}>
+                      {t("Ideal for", "Phù hợp", "추천")}: {l3(locale, b)}
                     </span>
                   ))}
                 </div>
               )}
-              {stops.length > 0 && (
-                <>
-                  <h2 className="detail-h reveal">
-                    {multiDay ? t("Day by day", "Lịch trình từng ngày", "일자별 일정") : s.type === "tour" ? t("Your special journey", "Lộ trình trải nghiệm", "상세 코스") : t("How it works", "Cách thức", "이용 방법")}
-                  </h2>
-                  <ol className="timeline">
-                    {stops.map((stop, i) => (
-                      <li key={i} className="reveal" style={cssVars({ "--d": `${i * 70}ms` })}>
-                        <span className="tl-dot">{String(i + 1).padStart(2, "0")}</span>
-                        <div className="tl-body">
-                          <b>{stop.name}</b>
-                          <p>{stop.text}</p>
-                        </div>
-                        {stop.image ? (
-                          <span className="tl-thumb">
-                            <Image src={`/images/${stop.image}`} alt={stop.name} fill sizes="120px" />
-                          </span>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              )}
-              {whyChoose.length > 0 && (
-                <>
-                  <h2 className="detail-h reveal">
-                    {t("Why travel with us", "Vì sao nên chọn hành trình này", "이 투어를 선택하는 이유")}
-                  </h2>
-                  <div className="highlights tour-why-grid">
-                    {whyChoose.map((item, i) => (
-                      <article key={i} className="reveal" style={cssVars({ "--d": `${(i % 2) * 70}ms` })}>
-                        <span>{String(i + 1).padStart(2, "0")}</span>
-                        <h3>{l3(locale, item.title)}</h3>
+            </div>
+
+            {stops.length > 0 && (
+              <div className="gd-block" id="lich-trinh">
+                <h2>{multiDay ? t("Day by day", "Lịch trình từng ngày", "일자별 일정") : s.type === "tour" ? t("Your route", "Lộ trình trải nghiệm", "상세 코스") : t("How it works", "Cách thức", "이용 방법")}</h2>
+                <ol className="gd-timeline">
+                  {stops.map((stop, i) => (
+                    <li key={i}>
+                      <span className="gd-tl-no">{String(i + 1).padStart(2, "0")}</span>
+                      <div>
+                        <b>{stop.name}</b>
+                        <p>{stop.text}</p>
+                      </div>
+                      {stop.image ? (
+                        <span className="gd-tl-img">
+                          <Image src={`/images/${stop.image}`} alt={stop.name} fill sizes="(max-width: 720px) 80vw, 130px" />
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {whyChoose.length > 0 && (
+              <div className="gd-block" id="dich-vu">
+                <h2>{t("What's included", "Dịch vụ bao gồm", "포함 사항")}</h2>
+                <div className="gd-includes">
+                  {whyChoose.map((item, i) => (
+                    <div key={i} className="gd-include">
+                      <i aria-hidden="true">✓</i>
+                      <div>
+                        <b>{l3(locale, item.title)}</b>
                         <p>{l3(locale, item.body)}</p>
-                      </article>
-                    ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {storyQuote && (
+              <div className="gd-block">
+                <p className="gd-quote">{l3(locale, storyQuote.heading)}</p>
+                <p>{l3(locale, storyQuote.body)}</p>
+              </div>
+            )}
+
+            <div className="gd-callout">
+              <Icon name="chat" />
+              <p>
+                {t(
+                  "Times and stops are flexible — tell us what you love and we adjust. Your quote states clearly what is included before you confirm.",
+                  "Giờ giấc và điểm dừng đều linh hoạt — cho chúng tôi biết quý khách thích gì để điều chỉnh. Báo giá ghi rõ những gì đã bao gồm trước khi xác nhận.",
+                  "시간과 코스는 자유롭게 바꿀 수 있어요. 확정 전에 포함 사항을 견적서에 분명히 적어 드립니다.",
+                )}
+              </p>
+            </div>
+          </div>
+
+          <aside className="gd-rail" aria-label={t("Quick consult", "Tư vấn nhanh", "빠른 상담")}>
+            <div className="gd-rail-card">
+              <div className="gd-rail-head">
+                <small>{t("Quick consult", "Tư vấn nhanh", "빠른 상담")}</small>
+                <b>{price ?? t("Personal quote", "Báo giá riêng", "맞춤 견적")}</b>
+                <span>{price ? t("Indicative price · final quote by group & car", "Giá tham khảo · báo giá theo số khách & loại xe", "참고 가격 · 인원과 차량에 따라 확정") : t("Priced for your group and car", "Tính theo số khách & loại xe", "인원과 차량에 맞춰 견적")}</span>
+              </div>
+              <dl>
+                {rail.map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
                   </div>
-                </>
-              )}
-              {storyQuote && (
-                <div className="tour-story-quote reveal">
-                  <p className="eyebrow">{t("OUR PHILOSOPHY", "CẢM HỨNG HÀNH TRÌNH", "여행의 철학")}</p>
-                  <h3>{l3(locale, storyQuote.heading)}</h3>
-                  <p>{l3(locale, storyQuote.body)}</p>
-                </div>
-              )}
-            </>
-          )}
-          <div className="note reveal">
-            <Icon name="chat" />
-            <p>
-              {t(
-                "Times and stops are flexible — tell us what you love and we adjust. Your quote states clearly what is included before you confirm.",
-                "Giờ giấc và điểm dừng đều linh hoạt — cho chúng tôi biết bạn thích gì để điều chỉnh. Báo giá ghi rõ những gì đã bao gồm trước khi bạn xác nhận.",
-                "시간과 코스는 자유롭게 바꿀 수 있어요. 원하시는 걸 말씀해 주세요. 확정 전에 포함 사항을 견적서에 분명히 적어 드립니다.",
-              )}
-            </p>
-          </div>
+                ))}
+              </dl>
+              <div className="gd-rail-actions">
+                <Link className="gd-btn is-wide" href={consult}>
+                  {t("Get itinerary & quote", "Nhận lịch trình & báo giá", "일정 · 견적 받기")} <Icon name="arrow" />
+                </Link>
+                <a className="gd-btn is-wide is-navy" href={chatHref} target="_blank" rel="noopener">
+                  {chat === "zalo" ? t("Message on Zalo", "Nhắn Zalo", "Zalo 문의") : t("Message on WhatsApp", "Nhắn WhatsApp", "WhatsApp 문의")}
+                </a>
+                <a className="gd-btn is-wide is-outline" href={links.phone}>
+                  <Icon name="phone" /> {catalog.settings.phone}
+                </a>
+              </div>
+            </div>
+            <div className="gd-rail-note">
+              <b>{t("No deposit.", "Không cần đặt cọc.", "선금 없음.")}</b>{" "}
+              {t("You pay on the last day of your trip.", "Quý khách thanh toán vào ngày cuối hành trình.", "여행 마지막 날 결제하세요.")}
+            </div>
+          </aside>
         </div>
-        <aside className="detail-side">
-          <div className="facts reveal">
-            <h3>{t("At a glance", "Thông tin nhanh", "한눈에 보기")}</h3>
-            <dl>
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <a className="button wide" href="#booking">
-              {t("Get my quote", "Nhận báo giá", "견적 받기")}
-            </a>
-            <a className="ghost-dark wide" href={primaryHref} target={primary === "phone" ? undefined : "_blank"} rel="noopener">
-              {primary === "zalo" ? "Zalo" : "WhatsApp"} · {catalog.settings.phone}
-            </a>
-          </div>
-        </aside>
-      </section>
-
-      {days.length > 1 && (
-        <section className="journey">
-          <div className="journey-glow" />
-          <div className="section">
-            <SectionHead
-              eyebrow={t("VISUAL ITINERARY", "KHÁM PHÁ TỪNG CHẶNG", "여정 미리보기")}
-              title={multiDay ? s.duration : s.name}
-            />
-            <Journey locale={locale} days={days} unit={multiDay ? "day" : "stop"} />
-          </div>
-        </section>
-      )}
-
-      <section className="video-sec">
-        <div className="section">
-          <VideoReel locale={locale} />
-        </div>
-      </section>
-
-      <BookingPanel locale={locale} catalog={catalog} service={id} />
-
-      <section className="section">
-        <Faq locale={locale} />
       </section>
 
       {related.length > 0 && (
-        <section className="section">
-          <SectionHead
-            eyebrow={t("YOU MAY ALSO LIKE", "CÓ THỂ BẠN THÍCH", "함께 보면 좋은 투어")}
-            title={t("More private trips", "Thêm chuyến đi riêng", "다른 프라이빗 투어")}
-            aside={
-              <Link className="link-btn" href={section(locale, "tours")}>
+        <section className="gd-sec is-tight is-paper" id="goi-y">
+          <div className="gd-wrap">
+            <div className="gd-head">
+              <div>
+                <p className="gd-kicker">{t("You may also like", "Tour cùng mục", "함께 보면 좋은 투어")}</p>
+                <h2 className="gd-title">{t("More private trips", "Thêm hành trình riêng", "다른 프라이빗 투어")}</h2>
+              </div>
+              <Link className="gd-link" href={href(locale, "tours")}>
                 {t("All tours", "Tất cả tour", "전체 투어")} <Icon name="arrow" />
               </Link>
-            }
-          />
-          <div className="cards">
-            {related.map((o, i) => (
-              <TourCard key={o.id} locale={locale} service={o} delay={i * 90} />
-            ))}
+            </div>
+            <div className="gd-related">
+              {related.map((o) => (
+                <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}`)}>
+                  <div className="gd-mini-img">
+                    <Image src={`/images/${o.image}`} alt="" fill sizes="(max-width: 720px) 92vw, 300px" />
+                  </div>
+                  <div>
+                    <small>{o.duration}</small>
+                    <b>{o.name}</b>
+                    <span>{formatPrice(o.price) ?? t("Personal quote", "Báo giá riêng", "맞춤 견적")}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(tourJsonLd(locale, s, stops, catalog.settings)) }}
-      />
-    </>
+
+      <section className="gd-sec">
+        <div className="gd-wrap" style={{ maxWidth: 900 }}>
+          <div className="gd-head">
+            <div>
+              <p className="gd-kicker">{t("Good to know", "Câu hỏi thường gặp", "자주 묻는 질문")}</p>
+              <h2 className="gd-title">{t("Before you book", "Trước khi đặt tour", "예약 전 확인하세요")}</h2>
+            </div>
+          </div>
+          <GdFaq locale={locale} />
+        </div>
+      </section>
+
+      <GdCta locale={locale} settings={catalog.settings} image={s.image} />
+
+      <div className="gd-mobile-bar">
+        <Link className="gd-btn" href={consult}>
+          {t("Get a quote", "Nhận báo giá", "견적 받기")}
+        </Link>
+        <a className="gd-btn is-navy" href={chatHref} target="_blank" rel="noopener">
+          {chat === "zalo" ? "Zalo" : "WhatsApp"}
+        </a>
+      </div>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tourJsonLd(locale, s, stops, catalog.settings)) }} />
+      <SiteEffects />
+    </div>
   );
 }

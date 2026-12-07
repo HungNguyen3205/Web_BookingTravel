@@ -59,8 +59,6 @@ export function SiteEffects() {
 
     /* scroll-linked effects */
     const layers = $$(".hero [data-depth]");
-    const heroBg = $('[data-hero-depth="bg"]');
-    const heroTitle = $('[data-hero-depth="title"]');
     const parallax = $$("[data-parallax]");
     const words = $$(".mw");
     const manifesto = $(".manifesto-text");
@@ -75,14 +73,7 @@ export function SiteEffects() {
         h = window.innerHeight;
       if (progress)
         progress.style.transform = `scaleX(${y / Math.max(1, document.documentElement.scrollHeight - h)})`;
-      if (!reduced && y < h * 1.25) {
-        if (heroBg) {
-          heroBg.style.transform = `translate3d(${(mouseX * -14).toFixed(1)}px, ${(y * 0.22 + mouseY * -8).toFixed(1)}px, 0) scale(1.07)`;
-        }
-        if (heroTitle) {
-          heroTitle.style.transform = `translate3d(${(mouseX * 12).toFixed(1)}px, ${(y * -0.06 + mouseY * 6).toFixed(1)}px, 0)`;
-        }
-      }
+      // The hero artwork is a still image: no pointer or scroll parallax on it.
       if (calm) return;
       if (y < h * 1.2) {
         layers.forEach((l) => {

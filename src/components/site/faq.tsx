@@ -1,9 +1,9 @@
 import { translator, type Locale } from "@/lib/i18n";
 
 /** Common questions — answers state only what the business actually offers. */
-export function Faq({ locale }: { locale: Locale }) {
+export function faqItems(locale: Locale): [string, string][] {
   const t = translator(locale);
-  const items: [string, string][] = [
+  return [
     [
       t("Do I need to pay a deposit?", "Có cần đặt cọc không?", "예약금(선금)이 있나요?"),
       t("No. There is no deposit — you pay on the last day of your trip.", "Không. Bạn không cần đặt cọc — thanh toán vào ngày cuối của chuyến đi.", "없어요. 선금 없이 여행 마지막 날에 결제하시면 됩니다."),
@@ -45,6 +45,10 @@ export function Faq({ locale }: { locale: Locale }) {
       t("4-seat sedans, 7-seat SUVs/MPVs and 16-seat minivans.", "Xe 4 chỗ, 7 chỗ và 16 chỗ.", "4인승 세단, 7인승 SUV/MPV, 16인승 미니밴이 있어요."),
     ],
   ];
+}
+
+export function Faq({ locale }: { locale: Locale }) {
+  const items = faqItems(locale);
   return (
     <div className="faq">
       {items.map(([q, a], i) => (

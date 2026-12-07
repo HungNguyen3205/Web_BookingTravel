@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const { services } = await getCatalog();
   const paths = [
-    ...pages.filter((p) => p.id !== "tours").map((p) => p.path), // "/tours" itself has no page, only /tours/{id}
+    ...pages.map((p) => p.path),
     ...services.map((s) => `/tours/${s.id}`),
   ];
   return paths.flatMap((path) =>

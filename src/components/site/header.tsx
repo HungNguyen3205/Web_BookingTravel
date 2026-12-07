@@ -5,8 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BRAND, LOCALE_COOKIE, localeNames, locales, translator, type Locale } from "@/lib/i18n";
-import { href, section, type SectionId } from "@/lib/market";
-import { FOCUS_STUDIO_EVENT, OPEN_PLANNER_EVENT } from "@/lib/trip-planner";
+import { href } from "@/lib/market";
 
 export function Header({ locale }: { locale: Locale }) {
   const t = translator(locale);
@@ -27,34 +26,43 @@ export function Header({ locale }: { locale: Locale }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const links: [SectionId, string][] = [
-    ["tours", t("Private tours", "Tour riêng", "프라이빗 투어")],
-    ["services", t("Services", "Dịch vụ", "서비스")],
-    ["fleet", t("Private car", "Thuê xe", "전용 차량")],
-    ["about", t("About", "Về chúng tôi", "소개")],
+  const home = href(locale, "home");
+  const tours = href(locale, "tours");
+  const links: [string, string, boolean][] = [
+    [tours, t("Private tours", "Tour riêng", "프라이빗 투어"), pathname.startsWith(tours)],
+    [`${home}#services`, t("Services", "Dịch vụ", "서비스"), false],
+    [`${tours}?cat=transfer`, t("Private car", "Thuê xe", "전용 차량"), false],
+    [`${home}#about`, t("About", "Về chúng tôi", "소개"), false],
   ];
   const videos = href(locale, "videos");
+  const consult = href(locale, "consult");
   // Same page in another language: swap the first path segment.
   const rest = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "");
 
-  function openTripPlanner(event: React.MouseEvent) {
-    event.preventDefault();
-    setOpen(false);
-    const studio = document.querySelector("[data-trip-studio]");
-    if (studio) {
-      window.dispatchEvent(new CustomEvent(FOCUS_STUDIO_EVENT));
-      studio.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        block: "start",
-      });
-      return;
-    }
-    window.dispatchEvent(new CustomEvent(OPEN_PLANNER_EVENT));
-  }
+  const langs = (extra: string) => (
+    <div className={`langs ${extra}`} role="group" aria-label={t("Language", "Ngôn ngữ", "언어")}>
+      {locales.map((l) => (
+        <Link
+          key={l}
+          href={`/${l}${rest}`}
+          className={`lang${l === locale ? " active" : ""}`}
+          aria-current={l === locale ? "true" : undefined}
+          aria-label={localeNames[l]}
+          title={localeNames[l]}
+          hrefLang={l}
+          onClick={() => {
+            document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+          }}
+        >
+          {l.toUpperCase()}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
-    <header id="top" className={scrolled || open ? "scrolled" : undefined}>
-      <Link className="brand" href={href(locale, "home")} aria-label={BRAND}>
+    <header id="top" className={scrolled || open ? "scrolled" : undefined} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <Link className="brand" href={home} aria-label={BRAND}>
         <span className="brand-mark-wrap">
           <Image className="brand-mark" src="/images/logo.webp" alt="" width={76} height={56} sizes="64px" />
         </span>
@@ -63,38 +71,23 @@ export function Header({ locale }: { locale: Locale }) {
         </div>
       </Link>
       <nav id="nav" className={open ? "open" : undefined}>
-        {links.map(([id, label]) => (
-          <Link key={id} href={section(locale, id)} onClick={() => setOpen(false)}>
+        {links.map(([to, label, current]) => (
+          <Link key={to} href={to} aria-current={current ? "page" : undefined} onClick={() => setOpen(false)}>
             {label}
           </Link>
         ))}
-        <Link href={videos} aria-current={pathname === videos ? "page" : undefined}>
+        <Link href={videos} aria-current={pathname === videos ? "page" : undefined} onClick={() => setOpen(false)}>
           {t("Videos", "Video", "영상")}
         </Link>
-        <Link href={section(locale, "booking")} className="nav-book" onClick={openTripPlanner}>
+        <Link href={consult} className="nav-book" onClick={() => setOpen(false)}>
           {t("Plan my tour", "Thiết kế tour", "맞춤 투어")}
         </Link>
+        {/* narrow phones: languages move into the menu so the bar keeps 44px targets */}
+        {langs("nav-langs")}
       </nav>
       <div className="header-actions">
-        <div className="langs" role="group" aria-label={t("Language", "Ngôn ngữ", "언어")}>
-          {locales.map((l) => (
-            <Link
-              key={l}
-              href={`/${l}${rest}`}
-              className={`lang${l === locale ? " active" : ""}`}
-              aria-current={l === locale ? "true" : undefined}
-              aria-label={localeNames[l]}
-              title={localeNames[l]}
-              hrefLang={l}
-              onClick={() => {
-                document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-              }}
-            >
-              {l.toUpperCase()}
-            </Link>
-          ))}
-        </div>
-        <Link className="button" href={section(locale, "booking")} onClick={openTripPlanner}>
+        {langs("bar-langs")}
+        <Link className="button" href={consult}>
           {t("Plan my tour", "Thiết kế tour", "맞춤 투어")}
         </Link>
         <button
