@@ -112,7 +112,7 @@ export async function createBooking(input: BookingInput, source = "website") {
         source,
         amount: service.price ?? 0,
       })
-      .returning({ id: schema.bookings.id, status: schema.bookings.status });
+      .returning({ id: schema.bookings.id, status: schema.bookings.status, serviceName: schema.bookings.serviceName });
     return { ok: true as const, booking };
   });
 }

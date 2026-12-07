@@ -2,16 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
-import { todayInVietnam } from "@/lib/booking";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, section, type Channel } from "@/lib/market";
-import { viewServices } from "@/lib/views";
 import { TravelConcierge } from "./travel-concierge";
+import { BrandQr } from "./brand-qr";
 
 /** Site footer + floating contact buttons, shared by every page. Reads the cached site settings. */
 export async function SiteFooter({ locale }: { locale: Locale }) {
   await connection();
-  const { settings, services } = await getCatalog();
+  const { settings } = await getCatalog();
   const t = translator(locale);
   const links = contactLinks(settings);
   const market = marketFor(locale);
@@ -31,7 +30,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         </div>
         <div className="foot-grid">
           <div>
-            <Image className="foot-logo" src="/images/logo.webp" alt={BRAND} width={900} height={600} sizes="220px" />
+            <Image className="foot-logo" src="/images/logo.webp" alt={BRAND} width={1024} height={1024} sizes="220px" />
             <p>
               {t(
                 "Private driver & local guide in Da Nang, Hoi An and Hue. Private trips only — no deposit, pay on the last day.",
@@ -74,12 +73,14 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
       <TravelConcierge
         locale={locale}
-        minDate={todayInVietnam()}
-        services={viewServices(locale, services)}
         whatsapp={links.whatsapp}
         zalo={links.zalo}
         phone={links.phone}
         phoneDisplay={settings.phone}
+        qr={{
+          zalo: <BrandQr url={links.zalo} brand="zalo" label="Zalo QR" />,
+          whatsapp: <BrandQr url={links.whatsapp} brand="whatsapp" label="WhatsApp QR" />,
+        }}
       />
     </>
   );

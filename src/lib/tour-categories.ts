@@ -3,6 +3,8 @@ import type { Locale } from "./i18n";
 /** Listing categories on /tours — derived from the catalog, never stored. Client-safe (no data imports). */
 export const TOUR_CATEGORIES = ["multi", "day", "transfer"] as const;
 export type TourCategory = (typeof TOUR_CATEGORIES)[number];
+/** Categories offered in menus and filters. "transfer" is hidden with the private-car / airport services (owner, 2026-12-07). */
+export const VISIBLE_TOUR_CATEGORIES: readonly TourCategory[] = ["multi", "day"];
 
 export const isTourCategory = (v: unknown): v is TourCategory =>
   typeof v === "string" && (TOUR_CATEGORIES as readonly string[]).includes(v);
@@ -13,4 +15,10 @@ export const categoryLabels: Record<TourCategory, Record<Locale, string>> = {
   transfer: { en: "Private car & transfers", vi: "Xe riêng & đưa đón", ko: "전용 차량 & 픽업" },
 };
 
-export const formatPrice = (price: number | null) => (price != null ? `${price.toLocaleString("vi-VN")}₫` : null);
+/**
+ * Public pages never show a figure: every price reads "Contact us" (owner's decision, 2026-12-07 — quotes depend on
+ * group size, car and season). Stored prices stay for the admin and bookings.
+ */
+export const contactPrice: Record<Locale, string> = { en: "Contact us", vi: "Liên hệ", ko: "문의" };
+
+export const formatPrice =(price: number | null) => (price != null ? `${price.toLocaleString("vi-VN")}₫` : null);

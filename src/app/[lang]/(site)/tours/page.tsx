@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { GdCta, GdPageHero } from "@/components/site/gd/blocks";
+import Link from "next/link";
+import { GdCta } from "@/components/site/gd/blocks";
 import { TourExplorer } from "@/components/site/gd/tour-explorer";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
@@ -56,36 +57,45 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
 
   return (
     <div className="gd-page">
-      <GdPageHero
-        image="places/hoi-an.jpg"
-        crumbs={[{ label: t("Home", "Trang chủ", "홈"), href: href(locale, "home") }, { label: t("Tours", "Tour", "투어") }]}
-        kicker={t("Tours · Transfers · Tailor-made", "Tour • Xe riêng • Theo yêu cầu", "투어 · 차량 · 맞춤 여행")}
-        title={
+      <TourExplorer
+        locale={locale}
+        tours={tours}
+        destinations={destinationOptions(locale)}
+        initialCat={cat}
+        initialDest={dest}
+        initialQuery={typeof query.q === "string" ? query.q.trim().slice(0, 120) : ""}
+        intro={
           <>
-            {t("Discover Central Vietnam", "Khám phá miền Trung", "베트남 중부를")} <em>{t("your way", "theo cách của bạn", "나만의 방식으로")}</em>
+            <nav className="gd-crumbs" aria-label="Breadcrumb">
+              <span>
+                <Link href={href(locale, "home")}>{t("Home", "Trang chủ", "홈")}</Link>
+              </span>
+              <span>
+                <span aria-current="page">{t("Tours", "Tour", "투어")}</span>
+              </span>
+            </nav>
+            <p className="gd-thero-script">{t("Where shall we go?", "Mình đi đâu nhỉ?", "어디로 떠나볼까요?")}</p>
+            <h1>
+              {t("Private journeys", "Những hành trình", "중부 베트남의")} <em>{t("across Central Vietnam", "riêng giữa miền Trung", "프라이빗 여정")}</em>
+            </h1>
+            <p className="gd-thero-lead">
+              {t(
+                "From the misty Hai Van Pass to Hoi An's lantern river — your own car, your own driver-guide, at your own pace. Pick a route on the map, or let us draw a new one just for you.",
+                "Từ đèo Hải Vân mờ sương đến dòng sông đèn lồng Hội An — xe riêng, tài xế kiêm HDV riêng, nhịp đi của riêng quý khách. Chọn một điểm trên bản đồ, hoặc để chúng tôi vẽ cho quý khách một hành trình mới.",
+                "안개 낀 하이반 고개부터 등불이 흐르는 호이안까지 — 전용 차량과 전담 드라이버 가이드, 나만의 속도로. 지도에서 장소를 고르거나 새로운 여정을 요청하세요.",
+              )}
+            </p>
+            <dl className="gd-thero-stats">
+              {stats.map(([n, label]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{n}</dd>
+                </div>
+              ))}
+            </dl>
           </>
         }
-        lead={t(
-          "Every journey is private — your car, your driver-guide, your pace. Pick a ready-made route or let us design one for you.",
-          "Mọi hành trình đều đi riêng — xe riêng, tài xế kiêm HDV riêng, nhịp độ của riêng quý khách. Chọn lộ trình có sẵn hoặc để chúng tôi thiết kế riêng.",
-          "모든 여행은 프라이빗 — 전용 차량, 전담 드라이버 가이드, 나만의 속도. 준비된 코스를 고르거나 맞춤 일정을 요청하세요.",
-        )}
       />
-
-      <TourExplorer locale={locale} tours={tours} destinations={destinationOptions(locale)} initialCat={cat} initialDest={dest} />
-
-      <section className="gd-sec is-tight is-paper">
-        <div className="gd-wrap">
-          <div className="gd-stats" style={{ marginTop: 0 }}>
-            {stats.map(([n, label]) => (
-              <div key={label} className="gd-stat">
-                <strong>{n}</strong>
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <GdCta locale={locale} settings={catalog.settings} image="places/hai-van-pass.jpg" />
       <SiteEffects />

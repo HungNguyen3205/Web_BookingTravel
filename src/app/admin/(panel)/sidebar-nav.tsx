@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { logout } from "../login/actions";
+import { RequestPulse } from "./request-pulse";
 
 export type NavItem = { href: string; label: string; icon: keyof typeof icons; group?: "more" };
 
@@ -20,9 +21,18 @@ const icons = {
 } as const;
 
 /** Night-sky sidebar: the main sections are stops along a dashed route; extras sit below. */
-export function SidebarNav({ items, user }: { items: NavItem[]; user: { name: string; role: string } }) {
+export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; user: { name: string; role: string }; newRequests?: number }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // unhandled guest requests (status "new"); kept live by <RequestPulse>. undefined = role can't see bookings
+  const [fresh, setFresh] = useState(newRequests ?? 0);
+  const watch = newRequests !== undefined;
+  // a server refresh (e.g. after a status change) brings a new count — adopt it
+  const [prevProp, setPrevProp] = useState(newRequests);
+  if (prevProp !== newRequests) {
+    setPrevProp(newRequests);
+    setFresh(newRequests ?? 0);
+  }
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   const main = items.filter((i) => !i.group);
   const more = items.filter((i) => i.group === "more");
@@ -43,6 +53,11 @@ export function SidebarNav({ items, user }: { items: NavItem[]; user: { name: st
         </svg>
       </span>
       {item.label}
+      {watch && item.href === "/admin/bookings" && fresh > 0 && (
+        <span className="adm-badge ml-auto" aria-label={`${fresh} yêu cầu mới`}>
+          {fresh > 99 ? "99+" : fresh}
+        </span>
+      )}
     </Link>
   );
 
@@ -52,7 +67,7 @@ export function SidebarNav({ items, user }: { items: NavItem[]; user: { name: st
       <span className="adm-lantern" style={{ right: 70, top: 58, transform: "scale(.7)", animationDelay: "-3s" }} aria-hidden="true" />
       <div className="flex items-center justify-between px-6 py-5 lg:py-7">
         <Link href="/admin" className="text-xl font-semibold leading-none tracking-wide" onClick={() => setOpen(false)}>
-          Da Nang <span className="text-gold-light">Driver-Guide</span>
+          Da Nang <span className="text-gold-light">Private Driver-Guide</span>
           <small className="mt-2 block text-[10px] font-normal uppercase tracking-[0.32em] text-white/50">Quản lý tour</small>
         </Link>
         <button
@@ -66,6 +81,7 @@ export function SidebarNav({ items, user }: { items: NavItem[]; user: { name: st
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
             <path d={open ? "M6 6l12 12M18 6 6 18" : "M4 7h16M4 12h16M4 17h16"} />
           </svg>
+          {watch && fresh > 0 && !open && <span className="adm-badge absolute -right-1 -top-1">{fresh > 99 ? "99+" : fresh}</span>}
         </button>
       </div>
 
@@ -100,6 +116,7 @@ export function SidebarNav({ items, user }: { items: NavItem[]; user: { name: st
           </div>
         </div>
       </div>
+      {watch && <RequestPulse onCount={setFresh} />}
     </aside>
   );
 }

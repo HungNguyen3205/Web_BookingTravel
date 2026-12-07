@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { can, roleLabels, type Module } from "@/lib/auth/permissions";
+import { newRequestCount } from "@/lib/admin/pulse";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
 const NAV: (NavItem & { module: Module })[] = [
@@ -19,10 +20,12 @@ const NAV: (NavItem & { module: Module })[] = [
 async function Sidebar() {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
+  const newRequests = can(user.role, "bookings") ? await newRequestCount() : undefined;
   return (
     <SidebarNav
       items={NAV.filter((i) => can(user.role, i.module)).map(({ href, label, icon, group }) => ({ href, label, icon, group }))}
       user={{ name: user.fullName || user.username, role: roleLabels[user.role] }}
+      newRequests={newRequests}
     />
   );
 }

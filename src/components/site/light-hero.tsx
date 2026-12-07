@@ -1,10 +1,11 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { translator, type Locale } from "@/lib/i18n";
 import { href, YEARS_EXPERIENCE } from "@/lib/market";
 import { Icon } from "./icons";
-import { PlannerPrompt } from "./planner-prompt";
+import type { SearchItem } from "@/lib/search";
+import { HeroSearch } from "./hero-search";
 
-export function LightHero({ locale, title, lead }: { locale: Locale; title: string; lead: string }) {
+export function LightHero({ locale, title, lead, search = [] }: { locale: Locale; title: string; lead: string; search?: SearchItem[] }) {
   const t = translator(locale);
   const words = title.trim().split(/\s+/);
   const splitAt = words.length > 3 ? -2 : -1;
@@ -18,47 +19,28 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
     "당신만의 프라이빗 여정",
   );
 
+  const heroAlt = t(
+    `${monumentTitle}: the Golden Bridge held by stone hands at Ba Na Hills`,
+    `${monumentTitle}: Cầu Vàng trên đôi bàn tay đá ở Bà Nà Hills`,
+    "다낭: 바나힐 돌 손 위의 골든브릿지",
+  );
+  const common = { alt: "", fill: true, sizes: "100vw", loading: "eager", fetchPriority: "high" } as const;
+  const { srcSet: mobileArt } = getImageProps({ ...common, src: "/images/places/da-nang-hero-mobile.webp" }).props;
+  const desktopArt = getImageProps({ ...common, src: "/images/places/da-nang-hero-v2.webp" }).props;
+
   // The artwork carries the "Đà Nẵng" lettering and the stone hand. It is drawn at its own 2880×1726 ratio (never cropped
   // sideways), so the lettering stays whole; the lockup below is an empty spacer that starts the content under the lettering.
   return (
     <section className="hero light-tour-hero" id="hero">
+      {/* Art direction: phones get the portrait artwork (9:16, lettering on top, navy at the bottom), wider screens the
+          landscape one. The browser downloads only the source that matches. */}
       <div className="light-hero-landscape">
-        <Image
-          src="/images/places/da-nang-hero-v2.webp"
-          alt={t(
-            `${monumentTitle}: the Golden Bridge held by stone hands at Ba Na Hills`,
-            `${monumentTitle}: Cầu Vàng trên đôi bàn tay đá ở Bà Nà Hills`,
-            "다낭: 바나힐 돌 손 위의 골든브릿지",
-          )}
-          fill
-          sizes="100vw"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <picture>
+          <source media="(max-width: 720px)" srcSet={mobileArt} sizes="100vw" />
+          <img {...desktopArt} alt={heroAlt} />
+        </picture>
       </div>
       <div className="hero-atmosphere" aria-hidden="true" />
-
-      {/* Side notes in the open sky either side of the lettering (wide screens only). */}
-      <div className="hero-aside hero-aside-left">
-        <span className="hero-aside-kicker">
-          <Icon name="pin" /> {t("BA NA HILLS", "BÀ NÀ HILLS", "바나힐")}
-        </span>
-        <span className="hero-aside-line">
-          {t("A walk", "Dạo bước giữa", "구름 사이를")}
-          <br />
-          {t("above the clouds", "tầng mây", "거닐다")}
-        </span>
-      </div>
-      <div className="hero-aside hero-aside-right">
-        <span className="hero-aside-kicker">
-          {t("PRIVATE JOURNEY", "HÀNH TRÌNH RIÊNG", "프라이빗 여정")} <Icon name="compass" />
-        </span>
-        <span className="hero-aside-line">
-          {t("Travel at", "Đi theo nhịp", "당신의 속도로")}
-          <br />
-          {t("your own pace", "của bạn", "떠나는 여행")}
-        </span>
-      </div>
 
       <div className="light-hero-stage">
         <div className="light-hero-center">
@@ -74,7 +56,7 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
           </h1>
           <p className="light-hero-lead">{lead}</p>
 
-          <PlannerPrompt locale={locale} />
+          <HeroSearch locale={locale} items={search} />
 
           <div className="light-hero-actions">
             <a className="button hero-btn-gold" href="#booking">
@@ -101,6 +83,30 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
               {t("No deposit · Pay on last day", "Không đặt cọc · Thanh toán ngày cuối", "선금 없음 · 마지막 날 결제")}
             </span>
           </div>
+
+          {/* Side notes: in the open sky either side of the lettering on wide screens, a two-column row here on smaller ones. */}
+          <div className="hero-asides">
+            <div className="hero-aside hero-aside-left">
+              <span className="hero-aside-kicker">
+                <Icon name="pin" /> {t("BA NA HILLS", "BÀ NÀ HILLS", "바나힐")}
+              </span>
+              <span className="hero-aside-line">
+                {t("A walk", "Dạo bước giữa", "구름 사이를")}
+                <br />
+                {t("above the clouds", "tầng mây", "거닐다")}
+              </span>
+            </div>
+            <div className="hero-aside hero-aside-right">
+              <span className="hero-aside-kicker">
+                {t("PRIVATE JOURNEY", "HÀNH TRÌNH RIÊNG", "프라이빗 여정")} <Icon name="compass" />
+              </span>
+              <span className="hero-aside-line">
+                {t("Travel at", "Đi theo nhịp", "당신의 속도로")}
+                <br />
+                {t("your own pace", "của bạn", "떠나는 여행")}
+              </span>
+            </div>
+          </div>
         </div>
 
         <div className="hero-service-links">
@@ -114,9 +120,9 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
             ],
             [
               "02",
-              "transfer",
-              t("Private 4 · 7 · 16-seat cars", "Xe riêng & đưa đón", "전용 차량 & 공항 픽업"),
-              t("Modern A/C vehicles sized to your group", "Xe đời mới phù hợp số khách & hành lý", "인원·수하물 맞춤 최신 전용 차량"),
+              "driver-guide",
+              t("Driver-guide", "Tài xế kiêm hướng dẫn viên", "드라이버 가이드"),
+              t("One local who drives and guides you", "Một người vừa lái xe vừa dẫn đường", "운전과 안내를 함께하는 현지인"),
               "shield",
             ],
             [
@@ -127,7 +133,7 @@ export function LightHero({ locale, title, lead }: { locale: Locale; title: stri
               "chat",
             ],
           ].map(([number, target, label, description, icon]) => (
-            <a className="hero-service-link" href={target === "transfer" ? `${href(locale, "tours")}?cat=transfer` : `#${target}`} key={target}>
+            <a className="hero-service-link" href={target === "driver-guide" ? href(locale, "services", "/driver-guide") : `#${target}`} key={target}>
               <span className="service-number">{number}</span>
               <div>
                 <strong>{label}</strong>

@@ -1,7 +1,17 @@
 "use server";
 
 import { headers } from "next/headers";
-import { createBooking, parseBooking, type BookingError } from "@/lib/booking";
+import { after } from "next/server";
+import { db, schema } from "@/db";
+import {
+  createBooking,
+  findOrCreateCustomer,
+  newReference,
+  parseBooking,
+  todayInVietnam,
+  type BookingError,
+} from "@/lib/booking";
+import { notifyNewRequest } from "@/lib/notify";
 
 export type BookingState =
   | { status: "idle" }
@@ -22,13 +32,16 @@ function allow(ip: string) {
   return true;
 }
 
+async function clientIp() {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+}
+
 export async function submitBooking(_prev: BookingState, form: FormData): Promise<BookingState> {
   // Honeypot: real visitors never see or fill this field.
   if (form.get("website")) return { status: "success", reference: "DN-RECEIVED" };
 
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
-  if (!allow(ip)) return { status: "error", error: "rate" };
+  if (!allow(await clientIp())) return { status: "error", error: "rate" };
 
   const parsed = parseBooking(Object.fromEntries(form));
   if (!parsed.ok) return { status: "error", error: parsed.error };
@@ -36,9 +49,99 @@ export async function submitBooking(_prev: BookingState, form: FormData): Promis
   try {
     const result = await createBooking(parsed.data);
     if (!result.ok) return { status: "error", error: result.error };
+    const b = parsed.data;
+    after(() =>
+      notifyNewRequest({
+        kind: "booking",
+        reference: result.booking.id,
+        name: b.name,
+        contact: b.contact,
+        service: result.booking.serviceName,
+        date: b.time ? `${b.date} · ${b.time}` : b.date,
+        guests: b.guests,
+        vehicle: b.vehicle,
+        pickup: b.pickup,
+        notes: [b.destination && `Điểm đến: ${b.destination}`, b.nationality && `Quốc tịch: ${b.nationality}`, b.notes].filter(Boolean).join("\n") || null,
+      }),
+    );
     return { status: "success", reference: result.booking.id };
   } catch (error) {
     console.error("booking failed", error);
+    return { status: "error", error: "server" };
+  }
+}
+
+export type CallbackState =
+  | { status: "idle" }
+  | { status: "success"; reference: string; name: string }
+  | { status: "error"; error: "name" | "phone" | "rate" | "server" };
+
+const CALLBACK_TOPICS = ["tour", "guide", "tickets", "other"] as const;
+const TOPIC_LABEL: Record<(typeof CALLBACK_TOPICS)[number], string> = {
+  tour: "Tour riêng",
+  guide: "Tài xế kiêm hướng dẫn viên",
+  tickets: "Vé & khách sạn",
+  other: "Khác",
+};
+
+/**
+ * Quick-consult forms: the floating helper (name + phone) and the tour page's rail card (phone only — `nameOptional`,
+ * plus the tour the guest was looking at in `tour`). Saved as a "new" request
+ * (source "callback") so staff see it in Admin → Đặt chỗ and call the guest back.
+ */
+export async function submitCallback(_prev: CallbackState, form: FormData): Promise<CallbackState> {
+  const name = String(form.get("name") ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const phone = String(form.get("phone") ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
+  if (form.get("website")) return { status: "success", reference: "DN-RECEIVED", name };
+
+  const nameOptional = form.get("nameOptional") === "1";
+  if (name.length < 2 && !nameOptional) return { status: "error", error: "name" };
+  const guestName = name.length >= 2 ? name : "Khách chưa để tên";
+  const digits = phone.replace(/\D/g, "");
+  if (!/^\+?[\d\s().-]+$/.test(phone) || digits.length < 8 || digits.length > 15) return { status: "error", error: "phone" };
+  if (!allow(await clientIp())) return { status: "error", error: "rate" };
+
+  const rawTopic = String(form.get("topic") ?? "");
+  const tour = String(form.get("tour") ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+  const topic = tour
+    ? `Tour: ${tour}`
+    : (CALLBACK_TOPICS as readonly string[]).includes(rawTopic)
+      ? TOPIC_LABEL[rawTopic as keyof typeof TOPIC_LABEL]
+      : null;
+  const lang = String(form.get("lang") ?? "").slice(0, 5);
+  const page = String(form.get("page") ?? "").slice(0, 200);
+  const notes = ["[Gọi lại nhanh] Khách để lại SĐT, cần gọi lại tư vấn.", topic && `Quan tâm: ${topic}`, lang && `Ngôn ngữ trang: ${lang}`, page && `Trang: ${page}`]
+    .filter(Boolean)
+    .join("\n");
+
+  try {
+    const reference = await db.transaction(async (tx) => {
+      const customerId = await findOrCreateCustomer(tx, { name: guestName, contact: phone, source: "callback" });
+      const [row] = await tx
+        .insert(schema.bookings)
+        .values({
+          id: newReference(),
+          serviceId: null,
+          serviceName: "Yêu cầu tư vấn nhanh",
+          customerId,
+          customerName: guestName,
+          contact: phone,
+          travelDate: todayInVietnam(),
+          guests: 1,
+          vehicleSeats: 4,
+          pickup: "—",
+          notes,
+          source: "callback",
+        })
+        .returning({ id: schema.bookings.id });
+      return row.id;
+    });
+    after(() =>
+      notifyNewRequest({ kind: "callback", reference, name: guestName, contact: phone, topic, lang: lang || undefined, page: page || undefined }),
+    );
+    return { status: "success", reference, name };
+  } catch (error) {
+    console.error("callback failed", error);
     return { status: "error", error: "server" };
   }
 }

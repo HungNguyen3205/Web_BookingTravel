@@ -85,7 +85,7 @@ const legacyServices: (typeof services.$inferInsert)[] = [
     "descriptionVi": "Sân bay Đà Nẵng đến khách sạn",
     "image": "day-1.webp",
     "price": null,
-    "active": true,
+    "active": false,
     "sortOrder": 5
   },
   {
@@ -99,7 +99,7 @@ const legacyServices: (typeof services.$inferInsert)[] = [
     "descriptionVi": "Xe 4, 7 và 16 chỗ",
     "image": "brand.webp",
     "price": null,
-    "active": true,
+    "active": false,
     "sortOrder": 6
   },
   {
@@ -138,7 +138,7 @@ export const defaultItinerary: (typeof itineraryDays.$inferInsert)[] = customerT
 
 export const defaultSettings: typeof siteSettings.$inferInsert = {
   "id": "site",
-  "brand": "Da Nang Driver-Guide",
+  "brand": "Da Nang Private Driver-Guide",
   "phone": "+84 788 989 234",
   "whatsapp": "84788989234",
   "zalo": "0788989234",

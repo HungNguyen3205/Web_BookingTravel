@@ -6,8 +6,10 @@ import { getCatalog } from "@/lib/catalog";
 import { getDestination } from "@/lib/destinations";
 import { pick, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, YEARS_EXPERIENCE } from "@/lib/market";
+import { brandPromises } from "@/lib/brand";
 import { agencyJsonLd } from "@/lib/seo";
-import { categoryLabels, toCardData } from "@/lib/tour-catalog";
+import { SERVICE_SLUGS, servicePages } from "@/lib/service-pages";
+import { categoryLabels, searchIndex, toCardData } from "@/lib/tour-catalog";
 import { viewHero, viewServices } from "@/lib/views";
 import { GdCta, GdHead } from "./gd/blocks";
 import { ConsultWizard } from "./gd/consult-wizard";
@@ -52,18 +54,6 @@ export async function Home({ locale }: { locale: Locale }) {
 
   const tiles: { icon: IconName; title: string; body: string; to: string }[] = [
     {
-      icon: "plane",
-      title: t("Airport transfers", "Đưa đón sân bay", "공항 픽업·샌딩"),
-      body: t("Meet & greet at Da Nang airport, any flight time, straight to your hotel.", "Đón tận sảnh sân bay Đà Nẵng mọi giờ bay, đưa thẳng về khách sạn.", "모든 항공편 시간에 다낭 공항에서 만나 호텔까지 바로 모십니다."),
-      to: has("airport") ? href(locale, "tours", "/airport") : `${tours}?cat=transfer`,
-    },
-    {
-      icon: "car",
-      title: t("Private car by the day", "Thuê xe theo ngày", "일일 차량 대절"),
-      body: t("Your own car and driver for as long as you need — 4, 7 or 16 seats.", "Xe riêng kèm tài xế theo ngày — 4, 7 hoặc 16 chỗ.", "필요한 만큼 전용 차량과 기사님을 — 4·7·16인승."),
-      to: `${tours}?cat=transfer`,
-    },
-    {
       icon: "map",
       title: categoryLabels.day[locale],
       body: t("Ba Na Hills, Hoi An, Hue, Son Tra — one day, at your own pace.", "Bà Nà, Hội An, Huế, Sơn Trà — trọn một ngày theo nhịp của quý khách.", "바나힐, 호이안, 후에, 선짜 — 하루를 내 속도대로."),
@@ -79,7 +69,7 @@ export async function Home({ locale }: { locale: Locale }) {
       icon: "hotel",
       title: t("Hotels & tickets", "Hỗ trợ khách sạn & vé", "호텔 · 티켓 지원"),
       body: t("Optional help booking hotels, attraction tickets and local experiences.", "Hỗ trợ đặt khách sạn, vé tham quan và trải nghiệm địa phương khi quý khách cần.", "호텔, 관광지 티켓, 현지 체험 예약을 원하시면 도와드려요."),
-      to: consult,
+      to: href(locale, "services", "/tickets-hotels"),
     },
     {
       icon: "sun",
@@ -89,18 +79,13 @@ export async function Home({ locale }: { locale: Locale }) {
     },
   ];
 
-  const promises: [string, string][] = [
-    [t("Private journeys", "Hành trình riêng", "프라이빗 여행"), t("No joining other tourists — just you and yours.", "Không ghép đoàn — chỉ quý khách và người thân.", "다른 여행객과 합류 없이, 오직 당신과 일행만.")],
-    [t("Driver = local guide", "Tài xế kiêm hướng dẫn viên", "기사님이 곧 가이드"), t(`English-speaking driver-guides led by Mr. Lam, ${YEARS_EXPERIENCE}+ years on these roads.`, `Đội tài xế kiêm HDV giao tiếp tiếng Anh do anh Lâm dẫn dắt, hơn ${YEARS_EXPERIENCE} năm kinh nghiệm.`, `람 팀장이 이끄는 영어 소통 드라이버 가이드, ${YEARS_EXPERIENCE}년+ 경력.`)],
-    [t("No forced shopping", "Không ép mua sắm", "쇼핑 강요 없음"), t("Your time is for the places and food you choose.", "Thời gian dành cho điểm đến và món ăn quý khách chọn.", "원하는 장소와 음식에만 시간을 쓰세요.")],
-    [t("Pay on the last day", "Thanh toán ngày cuối", "마지막 날 결제"), t("No deposit. Your quote states clearly what is included.", "Không đặt cọc. Báo giá ghi rõ những gì đã bao gồm.", "선금 없음. 포함 사항은 견적서에 분명히 적어 드려요.")],
-  ];
+  const promises = brandPromises(locale);
 
   const places = PLACE_SLUGS.map((s) => getDestination(s)).filter((d) => d != null);
 
   return (
     <div className="gd-page">
-      <LightHero locale={locale} title={hero} lead={description} />
+      <LightHero locale={locale} title={hero} lead={description} search={searchIndex(locale, cards, SERVICE_SLUGS.map((slug) => ({ slug, name: servicePages[slug].name[locale], short: servicePages[slug].short[locale], image: servicePages[slug].photos[0] })))} />
 
       {/* ---------- about ---------- */}
       <section className="gd-sec" id="about">
@@ -119,7 +104,7 @@ export async function Home({ locale }: { locale: Locale }) {
               </span>
             </div>
             <div>
-              <p className="gd-kicker">{t("About Da Nang Driver-Guide", "Về Da Nang Driver-Guide", "Da Nang Driver-Guide 소개")}</p>
+              <p className="gd-kicker">{t("About Da Nang Private Driver-Guide", "Về Da Nang Private Driver-Guide", "Da Nang Private Driver-Guide 소개")}</p>
               <h2 className="gd-title">
                 {t("Your driver is", "Tài xế cũng là", "기사님이 곧")} <em>{t("your local guide", "hướng dẫn viên của bạn", "현지 가이드")}</em>
               </h2>
@@ -299,22 +284,8 @@ export async function Home({ locale }: { locale: Locale }) {
       </section>
 
       {/* ---------- free consultation ---------- */}
-      <section className="gd-sec" id="booking">
+      <section className="cw-sec" id="booking">
         <div className="gd-wrap">
-          <GdHead
-            center
-            kicker={t("Free consultation", "Tư vấn miễn phí", "무료 상담")}
-            title={
-              <>
-                {t("Plan your trip in", "Lên lịch trình chỉ với", "다섯 가지 질문으로")} <em>{t("five questions", "5 câu hỏi", "여행 계획")}</em>
-              </>
-            }
-            lead={t(
-              "Answer a few questions and Mr. Lam replies with a personal itinerary and price — no deposit.",
-              "Trả lời vài câu hỏi, anh Lâm sẽ gửi lịch trình và báo giá riêng — không cần đặt cọc.",
-              "몇 가지 질문에 답하시면 람 기사님이 맞춤 일정과 견적을 보내드려요. 선금은 없어요.",
-            )}
-          />
           <ConsultWizard
             locale={locale}
             minDate={todayInVietnam()}

@@ -28,7 +28,9 @@ test("upgrading an existing catalog keeps booking references, prices, visibility
     await client.exec(`
       INSERT INTO services (id, type, name, name_vi, price, image, active) VALUES
         ('5-day', 'tour', 'Previous five-day route', 'Lịch trình cũ', 1234000, 'places/hue-2.jpg', false),
-        ('bana', 'tour', 'Existing Ba Na tour', 'Bà Nà hiện tại', 900000, 'day-3.webp', true);
+        ('bana', 'tour', 'Existing Ba Na tour', 'Bà Nà hiện tại', 900000, 'day-3.webp', true),
+        ('airport', 'transfer', 'Airport transfer', 'Đưa đón sân bay', 0, 'airport.webp', true),
+        ('private-car', 'transfer', 'Private car', 'Thuê xe riêng', 0, 'car.webp', true);
       INSERT INTO itinerary_days (service_id, day_number, title, title_vi, details, details_vi)
         VALUES ('5-day', 6, 'An obsolete sixth day', 'Ngày cũ', 'Old route', 'Lịch trình cũ'),
                ('bana', 1, 'Keep my custom itinerary', 'Giữ lịch riêng', 'Do not replace', 'Giữ nguyên');
@@ -48,6 +50,9 @@ test("upgrading an existing catalog keeps booking references, prices, visibility
     assert.deepEqual(days, { "6-day": 6, "5-day": 5, "4-day": 4, "2-day": 2, danang: 6, heritage: 5, countryside: 7, bana: 1 });
     assert.equal((await client.query<{ title: string }>("SELECT title FROM itinerary_days WHERE service_id = 'bana'")).rows[0].title, "Keep my custom itinerary");
     assert.equal((await client.query<{ image: string }>("SELECT image FROM services WHERE id = 'bana'")).rows[0].image, "places/ba-na-hills.jpg");
+    // 0003: private car hire and airport transfers are hidden on the site
+    const hidden = await client.query<{ id: string; active: boolean }>("SELECT id, active FROM services WHERE id IN ('airport', 'private-car') ORDER BY id");
+    assert.deepEqual(hidden.rows.map((row) => [row.id, row.active]), [["airport", false], ["private-car", false]]);
     await client.exec("UPDATE services SET featured = false, name = 'An admin edit after migration' WHERE id = '5-day'");
     await migrate(database, { migrationsFolder: migrations });
     const edited = (await client.query<{ name: string; featured: boolean }>("SELECT name, featured FROM services WHERE id = '5-day'")).rows[0];
@@ -69,8 +74,8 @@ test("fresh setup seeds the full catalog and repeated seed preserves admin edits
     await run("seed");
     const first = new PGlite(dir);
     try {
-      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM services")).rows[0].count, 12);
-      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM itinerary_days")).rows[0].count, 35);
+      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM services")).rows[0].count, 16);
+      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM itinerary_days")).rows[0].count, 47);
       await first.exec("UPDATE services SET featured = false, name = 'Custom tour name' WHERE id = '6-day'; DELETE FROM itinerary_days WHERE service_id = '6-day' AND day_number = 6");
     } finally { await first.close(); }
     await run("seed");
@@ -79,7 +84,7 @@ test("fresh setup seeds the full catalog and repeated seed preserves admin edits
       const edited = (await second.query<{ name: string; featured: boolean }>("SELECT name, featured FROM services WHERE id = '6-day'")).rows[0];
       assert.equal(edited.name, "Custom tour name");
       assert.equal(edited.featured, false);
-      assert.equal((await second.query<{ count: number }>("SELECT count(*)::int FROM itinerary_days")).rows[0].count, 34);
+      assert.equal((await second.query<{ count: number }>("SELECT count(*)::int FROM itinerary_days")).rows[0].count, 46);
     } finally { await second.close(); }
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });

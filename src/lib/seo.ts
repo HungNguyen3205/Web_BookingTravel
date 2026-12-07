@@ -5,6 +5,8 @@ import { ADDRESS, FACEBOOK_URL, siteUrl } from "./market";
 /** Per-page metadata with hreflang alternates for every language. `path` is the part after /{locale}. */
 export function pageMeta(lang: string, path: string, title: string, description: string, image?: string): Metadata {
   const locale: Locale = isLocale(lang) ? lang : "en";
+  // pages without their own photo share the Golden Bridge "Đà Nẵng" card (1200×630)
+  const shareImage = image ? { url: `/images/${image}`, alt: title } : { url: "/images/og-da-nang.jpg", width: 1200, height: 630, alt: title };
   return {
     title,
     description,
@@ -18,8 +20,9 @@ export function pageMeta(lang: string, path: string, title: string, description:
       type: "website",
       locale: ogLocales[locale],
       siteName: BRAND,
-      images: [{ url: `/images/${image ?? "brand.webp"}` }],
+      images: [shareImage],
     },
+    twitter: { card: "summary_large_image", title, description, images: [shareImage.url] },
   };
 }
 

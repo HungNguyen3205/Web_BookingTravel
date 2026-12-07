@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { videos, type Video } from "@/lib/videos";
@@ -37,7 +37,15 @@ export function ReelsFeed({ locale, whatsapp, start }: { locale: Locale; whatsap
   const feed = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(true);
   const [broken, setBroken] = useState<string[]>([]);
+  const [active, setActive] = useState(0);
+  const [hint, setHint] = useState(true);
   const list = videos.filter((v) => v.src && !broken.includes(v.id));
+  const slides = list.length + 1; // + the closing card
+
+  const go = useCallback((i: number) => {
+    const el = feed.current?.children[Math.max(0, i)] as HTMLElement | undefined;
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
 
   // jump to ?v=<id> once
   useEffect(() => {
@@ -45,17 +53,104 @@ export function ReelsFeed({ locale, whatsapp, start }: { locale: Locale; whatsap
     feed.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(start)}"]`)?.scrollIntoView();
   }, [start]);
 
+  // which slide fills the screen
+  useEffect(() => {
+    const root = feed.current;
+    if (!root) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            const i = [...root.children].indexOf(e.target);
+            setActive(i);
+            if (i > 0) setHint(false);
+          }
+        }
+      },
+      { root, threshold: 0.6 },
+    );
+    for (const c of root.children) io.observe(c);
+    return () => io.disconnect();
+  }, [list.length]);
+
+  // keyboard: ↑/↓ (or K/J, PageUp/PageDown) to move, M for sound
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest("input,textarea,select")) return;
+      const step = ["ArrowDown", "PageDown", "j"].includes(e.key) ? 1 : ["ArrowUp", "PageUp", "k"].includes(e.key) ? -1 : 0;
+      if (step) {
+        e.preventDefault();
+        go(Math.min(Math.max(active + step, 0), slides - 1));
+      } else if (e.key === "m") setMuted((m) => !m);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, slides, go]);
+
+  const current = list[Math.min(active, list.length - 1)];
+
   return (
     <div className="reels">
+      {current && (
+        // ambient backdrop: the current video's poster, blurred, fills the empty sides on wide screens
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={current.id} className="reels-ambient" src={current.poster} alt="" aria-hidden="true" />
+      )}
       <div className="reels-top">
         <Link href={href(locale, "home")} className="reels-brand">
-          Da Nang <span>Driver-Guide</span>
+          Da Nang <span>Private Driver-Guide</span>
         </Link>
         <button type="button" className="reels-sound" onClick={() => setMuted((m) => !m)} aria-pressed={!muted}>
           <Speaker muted={muted} />
           <span>{muted ? t("Tap for sound", "Bật tiếng", "소리 켜기") : t("Sound on", "Đang bật tiếng", "소리 켜짐")}</span>
         </button>
+        <ol className="reels-steps" aria-hidden="true">
+          {Array.from({ length: slides }, (_, i) => (
+            <li key={i} className={i === active ? "is-on" : i < active ? "is-done" : undefined} />
+          ))}
+        </ol>
       </div>
+
+      {/* wide screens: a playlist on the left, up / down buttons on the right */}
+      <nav className="reels-list" aria-label={t("All videos", "Tất cả video", "전체 영상")}>
+        <p>
+          {t("Videos", "Video", "영상")} <span>{list.length}</span>
+        </p>
+        <ol>
+          {list.map((v, i) => (
+            <li key={v.id}>
+              <button type="button" className={i === active ? "is-on" : undefined} aria-current={i === active ? "true" : undefined} onClick={() => go(i)}>
+                <span className="reels-thumb">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={v.poster} alt="" loading="lazy" />
+                  {i === active && <i className="reels-eq" aria-hidden="true"><b /><b /><b /></i>}
+                </span>
+                <span>
+                  <small>{label(v.place)}</small>
+                  <b>{label(v.title)}</b>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="reels-keys">
+          <kbd>↑</kbd>
+          <kbd>↓</kbd> {t("to browse", "để lướt", "로 넘기기")} · <kbd>M</kbd> {t("sound", "âm thanh", "소리")}
+        </p>
+      </nav>
+      <div className="reels-nav">
+        <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label={t("Previous video", "Video trước", "이전 영상")}>
+          <Chevron up />
+        </button>
+        <span>
+          {Math.min(active + 1, list.length)}
+          <small>/{list.length}</small>
+        </span>
+        <button type="button" onClick={() => go(active + 1)} disabled={active >= slides - 1} aria-label={t("Next video", "Video tiếp", "다음 영상")}>
+          <Chevron />
+        </button>
+      </div>
+
       <div className="reels-feed" ref={feed}>
         {list.map((v, i) => (
           <Reel
@@ -69,6 +164,7 @@ export function ReelsFeed({ locale, whatsapp, start }: { locale: Locale; whatsap
             locale={locale}
             label={label}
             whatsapp={whatsapp}
+            next={i === 0 && hint ? () => go(1) : undefined}
           />
         ))}
         <section className="reel reel-end">
@@ -79,15 +175,24 @@ export function ReelsFeed({ locale, whatsapp, start }: { locale: Locale; whatsap
             <a className="button glow" href={whatsapp} target="_blank" rel="noopener">
               WhatsApp · {t("Get a quote", "Nhận báo giá", "견적 받기")}
             </a>
-            <Link className="ghost" href={`${href(locale, "home")}#booking`}>
-              {t("Book on the website", "Đặt trên website", "웹사이트에서 예약")}
+            <Link className="ghost" href={href(locale, "consult")}>
+              {t("Plan my trip on the website", "Lên lịch trình trên website", "웹사이트에서 일정 짜기")}
             </Link>
+            <button type="button" className="reel-again" onClick={() => go(0)}>
+              ↺ {t("Watch again", "Xem lại từ đầu", "처음부터 다시 보기")}
+            </button>
           </div>
         </section>
       </div>
     </div>
   );
 }
+
+const Chevron = ({ up }: { up?: boolean }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" style={up ? { transform: "rotate(180deg)" } : undefined}>
+    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 function Reel({
   video: v,
@@ -99,6 +204,7 @@ function Reel({
   locale,
   label,
   whatsapp,
+  next,
 }: {
   video: Video;
   index: number;
@@ -109,6 +215,7 @@ function Reel({
   locale: Locale;
   label: (o: L3) => string;
   whatsapp: string;
+  next?: () => void;
 }) {
   const t = translator(locale);
   const box = useRef<HTMLElement>(null);
@@ -194,14 +301,24 @@ function Reel({
       </div>
 
       <div className="reel-info">
-        <span className="reel-count">
-          {index + 1} / {total} · {label(v.place)}
+        <span className="reel-place">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          {label(v.place)}
+          <em>
+            {index + 1}/{total}
+          </em>
         </span>
         <h2>{label(v.title)}</h2>
         <Link className="button small" href={href(locale, "tours", `/${v.book}`)}>
           {t("See this trip", "Xem chuyến đi này", "이 투어 보기")} →
         </Link>
       </div>
+      {next && (
+        <button type="button" className="reel-hint" onClick={next}>
+          <Chevron up />
+          <span>{t("Swipe up for the next one", "Vuốt lên để xem tiếp", "위로 넘겨 다음 영상")}</span>
+        </button>
+      )}
       <span className="reel-bar">
         <i style={{ transform: `scaleX(${progress})` }} />
       </span>

@@ -11,7 +11,7 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Quản trị · Da Nang Driver-Guide", template: "%s · Quản trị Da Nang Driver-Guide" },
+  title: { default: "Quản trị · Da Nang Private Driver-Guide", template: "%s · Quản trị Da Nang Private Driver-Guide" },
   robots: { index: false, follow: false },
 };
 

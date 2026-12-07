@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { GdCta, GdFaq, GdPageHero } from "@/components/site/gd/blocks";
+import { RailCallback } from "@/components/site/gd/rail-callback";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
@@ -11,7 +12,7 @@ import { customerTourById } from "@/lib/customer-tours";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, marketFor, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta, tourJsonLd } from "@/lib/seo";
-import { categoryLabels, formatPrice, toCardData } from "@/lib/tour-catalog";
+import { categoryLabels, contactPrice, toCardData } from "@/lib/tour-catalog";
 import { tourDetails } from "@/lib/tour-details";
 import { l3, viewDays, viewService, viewServices } from "@/lib/views";
 
@@ -64,10 +65,9 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
     .slice(0, 4)
     .map((o) => toCardData(locale, o));
   const links = contactLinks(catalog.settings);
-  const price = formatPrice(s.price);
   const consult = `${href(locale, "consult")}?tour=${encodeURIComponent(id)}`;
   const chat = marketFor(locale).channels.find((c) => c !== "phone") ?? "whatsapp";
-  const message = `${s.name} (${s.duration})${price ? ` · ${price}` : ""}\n${t(
+  const message = `${s.name} (${s.duration})\n${t(
     "Hello Mr. Lam, I would like an itinerary and quotation for this private tour.",
     "Chào anh Lâm, tôi muốn nhận lịch trình và báo giá cho hành trình này.",
     "안녕하세요 람 기사님, 이 프라이빗 투어 일정과 견적을 문의드립니다.",
@@ -224,8 +224,8 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
             <div className="gd-rail-card">
               <div className="gd-rail-head">
                 <small>{t("Quick consult", "Tư vấn nhanh", "빠른 상담")}</small>
-                <b>{price ?? t("Personal quote", "Báo giá riêng", "맞춤 견적")}</b>
-                <span>{price ? t("Indicative price · final quote by group & car", "Giá tham khảo · báo giá theo số khách & loại xe", "참고 가격 · 인원과 차량에 따라 확정") : t("Priced for your group and car", "Tính theo số khách & loại xe", "인원과 차량에 맞춰 견적")}</span>
+                <b>{contactPrice[locale]}</b>
+                <span>{t("Priced for your group and car", "Tính theo số khách & loại xe", "인원과 차량에 맞춰 견적")}</span>
               </div>
               <dl>
                 {rail.map(([k, v]) => (
@@ -235,17 +235,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                   </div>
                 ))}
               </dl>
-              <div className="gd-rail-actions">
-                <Link className="gd-btn is-wide" href={consult}>
-                  {t("Get itinerary & quote", "Nhận lịch trình & báo giá", "일정 · 견적 받기")} <Icon name="arrow" />
-                </Link>
-                <a className="gd-btn is-wide is-navy" href={chatHref} target="_blank" rel="noopener">
-                  {chat === "zalo" ? t("Message on Zalo", "Nhắn Zalo", "Zalo 문의") : t("Message on WhatsApp", "Nhắn WhatsApp", "WhatsApp 문의")}
-                </a>
-                <a className="gd-btn is-wide is-outline" href={links.phone}>
-                  <Icon name="phone" /> {catalog.settings.phone}
-                </a>
-              </div>
+              <RailCallback locale={locale} tour={s.name} zalo={links.zalo} whatsapp={links.whatsapp} />
             </div>
             <div className="gd-rail-note">
               <b>{t("No deposit.", "Không cần đặt cọc.", "선금 없음.")}</b>{" "}
@@ -276,7 +266,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                   <div>
                     <small>{o.duration}</small>
                     <b>{o.name}</b>
-                    <span>{formatPrice(o.price) ?? t("Personal quote", "Báo giá riêng", "맞춤 견적")}</span>
+                    <span>{contactPrice[locale]}</span>
                   </div>
                 </Link>
               ))}
@@ -308,7 +298,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
         </a>
       </div>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tourJsonLd(locale, s, stops, catalog.settings)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tourJsonLd(locale, { ...s, price: null }, stops, catalog.settings)) }} />
       <SiteEffects />
     </div>
   );

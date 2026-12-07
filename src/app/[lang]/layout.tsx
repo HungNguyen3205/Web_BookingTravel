@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Great_Vibes, Noto_Sans_KR, Noto_Serif, Playfair_Display } from "next/font/google";
+import { Be_Vietnam_Pro, Dancing_Script, Great_Vibes, Noto_Sans_KR, Noto_Serif, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
 import { isLocale, locales, ogLocales, type Locale } from "@/lib/i18n";
-import { marketFor, siteUrl } from "@/lib/market";
+import { marketFor, siteUrl, YEARS_EXPERIENCE } from "@/lib/market";
 import "./site.css";
 import "./pages.css";
 import "./themes/royal.css";
@@ -36,6 +36,14 @@ const greatVibes = Great_Vibes({
   preload: false,
 });
 
+// Hero slogan: a handwriting face with sturdier strokes than Great Vibes, readable over the photo.
+const dancingScript = Dancing_Script({
+  subsets: ["latin", "vietnamese"],
+  weight: ["600"],
+  variable: "--font-hand",
+  display: "swap",
+});
+
 const playfairDisplay = Playfair_Display({
   subsets: ["latin", "vietnamese"],
   weight: ["700", "800"],
@@ -58,30 +66,31 @@ export async function generateViewport({ params }: LayoutProps<"/[lang]">): Prom
   return { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: marketFor(isLocale(lang) ? lang : "en").themeColor };
 }
 
+/** Share image: the Golden Bridge "Đà Nẵng" artwork with the brand band (1200×630, Open Graph standard). */
+const OG_IMAGE = { url: "/images/og-da-nang.jpg", width: 1200, height: 630, alt: "Da Nang Private Driver-Guide — Golden Bridge, Da Nang" };
+
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const locale: Locale = isLocale(lang) ? lang : "en";
+  // Search titles stay within ~60 characters and descriptions within ~155 (what Google shows); keyword first.
   const copy: Record<Locale, { title: string; description: string }> = {
     en: {
-      title: "Da Nang Driver-Guide | Private Driver & Guide in Da Nang, Hoi An & Hue",
-      description:
-        "Private driver and local guide in Da Nang, Hoi An and Hue. Tailor-made tours, airport transfers and 4–16 seat cars with Mr. Lam — no deposit, pay on the last day.",
+      title: "Da Nang Private Driver & Tour Guide | Hoi An & Hue Tours",
+      description: `Private tours in Da Nang, Hoi An & Hue with Mr. Lam, an English-speaking driver-guide with ${YEARS_EXPERIENCE}+ years' experience. Flexible plans, no deposit.`,
     },
     vi: {
-      title: "Da Nang Driver-Guide | Tài xế riêng kiêm hướng dẫn viên Đà Nẵng – Hội An – Huế",
-      description:
-        "Tài xế riêng kiêm hướng dẫn viên tại Đà Nẵng, Hội An và Huế. Tour theo yêu cầu, đưa đón sân bay, xe 4–16 chỗ cùng Mr. Lam — không cọc, thanh toán ngày cuối.",
+      title: "Tour riêng Đà Nẵng, Hội An, Huế | Da Nang Private Driver-Guide",
+      description: `Tour riêng Đà Nẵng, Hội An, Huế cùng tài xế kiêm hướng dẫn viên ${YEARS_EXPERIENCE}+ năm kinh nghiệm. Lịch trình linh hoạt, không ép mua sắm, không cọc – thanh toán ngày cuối.`,
     },
     ko: {
-      title: "Da Nang Driver-Guide | 다낭 · 호이안 · 후에 프라이빗 드라이버 가이드",
-      description:
-        "다낭, 호이안, 후에 프라이빗 기사 겸 현지 가이드. 맞춤 투어, 공항 픽업, 4~16인승 차량 — 선금 없이 마지막 날 결제. 람 기사님과 함께하세요.",
+      title: "다낭 프라이빗 투어 · 기사 겸 가이드 | 호이안 · 후에",
+      description: `다낭·호이안·후에 프라이빗 투어. ${YEARS_EXPERIENCE}년+ 경력의 영어 가능 기사 겸 가이드와 함께 — 유연한 일정, 쇼핑 강요 없음, 선금 없이 마지막 날 결제.`,
     },
   };
   const { title, description } = copy[locale];
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: title, template: `%s | Da Nang Driver-Guide` },
+    title: { default: title, template: `%s | Da Nang Private Driver-Guide` },
     description,
     alternates: { canonical: `/${lang}`, languages: { en: "/en", vi: "/vi", ko: "/ko", "x-default": "/en" } },
     openGraph: {
@@ -89,9 +98,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       description,
       type: "website",
       locale: ogLocales[locale],
-      siteName: "Da Nang Driver-Guide",
-      images: [{ url: "/images/brand.webp", width: 900, height: 900 }],
+      siteName: "Da Nang Private Driver-Guide",
+      images: [OG_IMAGE],
     },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }
 
@@ -99,7 +109,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <html lang={lang} data-theme={marketFor(lang).theme} className={`${notoSerif.variable} ${beVietnam.variable} ${greatVibes.variable} ${playfairDisplay.variable} ${notoKr.variable}`}>
+    <html lang={lang} data-theme={marketFor(lang).theme} className={`${notoSerif.variable} ${beVietnam.variable} ${greatVibes.variable} ${dancingScript.variable} ${playfairDisplay.variable} ${notoKr.variable}`}>
       <body>
         <a className="skip-link" href="#main">{lang === "vi" ? "Đến nội dung chính" : lang === "ko" ? "본문으로 바로가기" : "Skip to content"}</a>
         <div id="progress" aria-hidden="true" />

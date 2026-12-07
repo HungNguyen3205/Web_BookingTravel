@@ -68,7 +68,7 @@ async function Links({ params }: Pick<PageProps<"/[lang]/links">, "params">) {
           <Image src="/images/mr-lam.webp" alt={contact} width={240} height={240} priority />
         </div>
         <h1>
-          Da Nang <span>Driver-Guide</span>
+          Da Nang <span>Private Driver-Guide</span>
         </h1>
         <p className="bio-sub">
           {contact} · {t("Private driver guide", "Tài xế riêng kiêm HDV", "프라이빗 드라이버 가이드")}

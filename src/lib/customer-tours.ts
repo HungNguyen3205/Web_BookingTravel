@@ -294,7 +294,150 @@ export const customerTours: CustomerTour[] = [
       stop(text("Thu Bon River Lantern Boat Ride", "Thuyền đèn lồng trên sông Thu Bồn", "투본강 등불 보트"), text("In the evening, take a peaceful traditional boat ride, release a floating lantern and make a wish as Hoi An glows with colourful lanterns.", "Buổi tối đi thuyền truyền thống, thả hoa đăng và gửi một điều ước khi Hội An rực sáng đèn lồng.", "저녁에는 전통 보트를 타고 소원을 담은 등불을 띄우며 호이안의 다채로운 등불을 감상합니다."), "places/hoi-an-river.jpg"),
     ],
   },
+  // Owner's Jeep Tour Hue Countryside flyer (2026-12-07): itinerary and inclusions exactly as printed on it.
+  {
+    id: "jeep-hue", days: null, nights: null, featured: true, sortOrder: 1,
+    badge: text("New · Jeep adventure", "Mới · Trải nghiệm xe Jeep", "신규 · 지프 투어"),
+    includesNote: text(
+      "Included: jeep, English-speaking driver, entrance tickets, drinks and lunch.",
+      "Đã bao gồm: xe Jeep, tài xế giao tiếp tiếng Anh, vé tham quan, nước uống và bữa trưa.",
+      "포함: 지프 차량, 영어 소통 기사, 입장권, 음료, 점심.",
+    ),
+    whyChoose: [
+      hl(text("Open-Top Jeep Ride", "Ngồi xe Jeep mui trần", "오픈톱 지프 드라이브"), text("Explore the Hue countryside in a unique way — village roads, rice fields and lagoon views from a classic jeep.", "Khám phá vùng quê Huế theo cách rất riêng — đường làng, đồng lúa và đầm phá từ trên chiếc Jeep cổ điển.", "클래식 지프를 타고 마을길과 논, 라군 풍경 속에서 후에 시골을 색다르게 즐깁니다.")),
+      hl(text("Uncle Ho Memorial House", "Nhà lưu niệm Bác Hồ", "호찌민 주석 기념관"), text("Begin at the memorial house in the Hue countryside.", "Bắt đầu hành trình tại nhà lưu niệm Bác Hồ ở vùng quê Huế.", "후에 시골의 호찌민 주석 기념관에서 여정을 시작합니다.")),
+      hl(text("Ru Cha Mangrove Forest", "Rừng ngập mặn Rú Chá", "루짜 맹그로브 숲"), text("Walk among the twisting trees of a rare lagoon-side mangrove forest.", "Dạo giữa những thân cây uốn lượn của cánh rừng ngập mặn hiếm hoi bên phá.", "라군 옆 보기 드문 맹그로브 숲의 구불구불한 나무 사이를 걷습니다.")),
+      hl(text("Tam Giang Lagoon", "Phá Tam Giang", "땀장 라군"), text("Fishing nets, small boats and wide open water at golden hour.", "Lưới đánh cá, thuyền nhỏ và mặt phá mênh mông trong nắng chiều.", "노을 속 어망과 작은 배, 끝없이 펼쳐진 물빛을 감상합니다.")),
+      hl(text("Thuan An Beach", "Biển Thuận An", "투언안 해변"), text("Finish where the Perfume River meets the sea.", "Kết thúc tại bãi biển nơi sông Hương đổ ra biển.", "흐엉강이 바다와 만나는 해변에서 마무리합니다.")),
+      hl(text("Everything Included", "Trọn gói, không phát sinh", "모든 것이 포함"), text("Jeep, English-speaking driver, entrance tickets, drinks and lunch are all part of the tour.", "Xe Jeep, tài xế nói tiếng Anh, vé tham quan, nước uống và bữa trưa đều đã có trong tour.", "지프, 영어 소통 기사, 입장권, 음료와 점심이 모두 포함됩니다.")),
+    ],
+    quote: {
+      heading: text("Explore Hue countryside in a unique way.", "Khám phá làng quê Huế theo cách thật khác.", "후에의 시골을 색다르게 만나보세요."),
+      body: text(
+        "Leave the city behind in an open-top jeep: quiet villages, mangroves, the great lagoon and the sea — in one easy day with everything taken care of.",
+        "Rời phố thị trên chiếc Jeep mui trần: làng quê yên ả, rừng ngập mặn, phá Tam Giang và biển — trọn một ngày nhẹ nhàng, mọi thứ đã được lo chu đáo.",
+        "오픈톱 지프를 타고 도시를 벗어나 조용한 마을, 맹그로브 숲, 라군과 바다를 하루에 편안하게 만나보세요.",
+      ),
+    },
+    name: text("Jeep Tour · Hue Countryside", "Tour xe Jeep · Làng quê Huế", "지프 투어 · 후에 시골"),
+    duration: text("Day tour", "Tour trong ngày", "데이 투어"),
+    description: text("Open-top jeep through Hue's countryside: mangroves, Tam Giang Lagoon and Thuan An Beach — lunch included.", "Xe Jeep mui trần qua làng quê Huế: rừng ngập mặn Rú Chá, phá Tam Giang, biển Thuận An — bao gồm bữa trưa.", "오픈톱 지프로 달리는 후에 시골: 맹그로브 숲, 땀장 라군, 투언안 해변 — 점심 포함."),
+    overview: text(
+      "Discover the countryside around Hue from an open-top jeep. The route visits Uncle Ho Memorial House, Ru Cha Mangrove Forest, Tam Giang Lagoon and Thuan An Beach. The jeep, an English-speaking driver, entrance tickets, drinks and lunch are included. Pick-up time and transfers from Da Nang or Hue are confirmed with your quote.",
+      "Khám phá vùng quê quanh Huế trên chiếc Jeep mui trần. Lộ trình gồm Nhà lưu niệm Bác Hồ, rừng ngập mặn Rú Chá, phá Tam Giang và biển Thuận An. Đã bao gồm xe Jeep, tài xế giao tiếp tiếng Anh, vé tham quan, nước uống và bữa trưa. Giờ đón và phương án đưa đón từ Đà Nẵng hoặc Huế được xác nhận trong báo giá.",
+      "오픈톱 지프를 타고 후에 주변 시골을 둘러봅니다. 호찌민 주석 기념관, 루짜 맹그로브 숲, 땀장 라군, 투언안 해변을 방문합니다. 지프, 영어 소통 기사, 입장권, 음료와 점심이 포함되며 픽업 시간과 다낭 또는 후에 출발 이동은 견적에서 확정합니다.",
+    ),
+    image: "places/hue-2.jpg", destinations: ["hue"],
+    stops: [
+      stop(text("Uncle Ho Memorial House", "Nhà lưu niệm Bác Hồ", "호찌민 주석 기념관"), text("The jeep journey begins at the memorial house in the Hue countryside.", "Hành trình xe Jeep bắt đầu tại nhà lưu niệm Bác Hồ ở vùng quê Huế.", "후에 시골의 기념관에서 지프 여정을 시작합니다."), "places/hue.jpg"),
+      stop(text("Ru Cha Mangrove Forest", "Rừng ngập mặn Rú Chá", "루짜 맹그로브 숲"), text("A rare mangrove forest beside the lagoon, known for its twisting trees and quiet water paths.", "Cánh rừng ngập mặn hiếm hoi bên phá, nổi tiếng với những thân cây uốn lượn và lối nước yên tĩnh.", "구불구불한 나무와 고요한 물길로 유명한 라군 옆 맹그로브 숲입니다."), "places/hue-2.jpg"),
+      stop(text("Tam Giang Lagoon", "Phá Tam Giang", "땀장 라군"), text("Wide open water, fishing nets and small boats — one of the loveliest sunsets around Hue.", "Mặt phá mênh mông, lưới đánh cá và thuyền nhỏ — một trong những nơi ngắm hoàng hôn đẹp nhất xứ Huế.", "넓은 물빛과 어망, 작은 배가 어우러진 후에 최고의 노을 명소입니다."), "places/hue.jpg"),
+      stop(text("Thuan An Beach", "Biển Thuận An", "투언안 해변"), text("End the day at the beach where the Perfume River meets the sea.", "Khép lại ngày ở bãi biển nơi sông Hương đổ ra biển.", "흐엉강이 바다와 만나는 해변에서 하루를 마무리합니다."), "places/hue-2.jpg"),
+    ],
+  },
+  ...partnerTours(),
 ];
+
+/**
+ * Experiences run with local partners and booked through us (offer received 2026-12-07). Only what the offer states
+ * is published; programme, timing and inclusions are confirmed with each quote, and no price is shown.
+ */
+function partnerTours(): CustomerTour[] {
+  const booked = hl(
+    text("Fits Your Private Itinerary", "Kết hợp vào lịch trình riêng", "프라이빗 일정에 맞춰 예약"),
+    text("We book it for you and fit it around the rest of your days with us.", "Chúng tôi đặt chỗ và sắp xếp khớp với các ngày còn lại trong hành trình của quý khách.", "예약을 대신하고 나머지 일정과 자연스럽게 맞춰 드립니다."),
+  );
+  const note = text(
+    "Run with a trusted local partner and booked through us; programme, timing and inclusions are confirmed with your quote.",
+    "Thực hiện cùng đối tác địa phương uy tín, đặt qua chúng tôi; chương trình, thời gian và dịch vụ bao gồm được xác nhận trong báo giá.",
+    "신뢰할 수 있는 현지 파트너와 진행하며 저희를 통해 예약합니다. 프로그램, 시간, 포함 사항은 견적에서 확정합니다.",
+  );
+  return [
+    {
+      id: "son-tra-sea", days: null, nights: null, featured: false, sortOrder: 60,
+      includesNote: note,
+      whyChoose: [
+        hl(text("Snorkelling", "Lặn biển ngắm san hô", "스노클링"), text("Clear water around the Son Tra Peninsula.", "Làn nước trong xanh quanh bán đảo Sơn Trà.", "선짜 반도의 맑은 바다에서 즐깁니다.")),
+        hl(text("Stand-Up Paddle (SUP)", "Chèo SUP", "SUP 패들보드"), text("Paddle along the calm coast at your own pace.", "Chèo ván dọc bờ biển êm theo nhịp của bạn.", "잔잔한 해안을 따라 내 속도로 패들링합니다.")),
+        hl(text("Fishing", "Câu cá", "낚시"), text("Try your hand at fishing off the peninsula.", "Thử tài câu cá ở vùng biển bán đảo.", "반도 앞바다에서 낚시를 체험합니다.")),
+        booked,
+      ],
+      quote: {
+        heading: text("A day on the water at Son Tra.", "Một ngày trên biển Sơn Trà.", "선짜 바다에서 보내는 하루."),
+        body: text("Snorkel, paddle and fish on Da Nang's green peninsula.", "Lặn biển, chèo SUP và câu cá trên bán đảo xanh của Đà Nẵng.", "다낭의 푸른 반도에서 스노클링, 패들보드, 낚시를 즐겨 보세요."),
+      },
+      name: text("Son Tra Sea Day: Snorkelling, SUP & Fishing", "Lặn biển, chèo SUP & câu cá Sơn Trà", "선짜 바다 체험: 스노클링 · SUP · 낚시"),
+      duration: text("Sea experience", "Trải nghiệm biển", "바다 체험"),
+      description: text("Snorkel, paddle a SUP board and try fishing on the Son Tra Peninsula.", "Lặn biển, chèo SUP và câu cá tại bán đảo Sơn Trà.", "선짜 반도에서 스노클링, SUP, 낚시를 즐겨요."),
+      overview: text(
+        "A sea experience on the Son Tra Peninsula in Da Nang: snorkelling, stand-up paddle boarding and fishing. It runs with a local partner and we arrange it around the rest of your private itinerary. Programme, timing and inclusions are confirmed with your quote.",
+        "Trải nghiệm biển tại bán đảo Sơn Trà, Đà Nẵng: lặn biển, chèo SUP và câu cá. Chương trình thực hiện cùng đối tác địa phương và được chúng tôi sắp xếp khớp với lịch trình riêng của quý khách. Chương trình, thời gian và dịch vụ bao gồm được xác nhận trong báo giá.",
+        "다낭 선짜 반도에서 스노클링, 스탠드업 패들보드, 낚시를 즐기는 바다 체험입니다. 현지 파트너와 진행하며 나머지 프라이빗 일정에 맞춰 예약해 드립니다. 프로그램, 시간, 포함 사항은 견적에서 확정합니다.",
+      ),
+      image: "places/son-tra-2.jpg", destinations: ["son-tra", "da-nang"],
+      stops: [
+        stop(text("Snorkelling", "Lặn biển", "스노클링"), text("Explore the clear water around the Son Tra Peninsula.", "Khám phá làn nước trong xanh quanh bán đảo Sơn Trà.", "선짜 반도 주변의 맑은 바다를 탐험합니다."), "places/son-tra.jpg"),
+        stop(text("Stand-Up Paddle (SUP)", "Chèo SUP", "SUP 패들보드"), text("Paddle along the calm coastline.", "Chèo ván dọc bờ biển êm ả.", "잔잔한 해안선을 따라 패들링합니다."), "places/son-tra-2.jpg"),
+        stop(text("Fishing", "Câu cá", "낚시"), text("Try fishing off the peninsula.", "Thử câu cá ở vùng biển bán đảo.", "반도 앞바다에서 낚시를 체험합니다."), "places/da-nang-2.jpg"),
+      ],
+    },
+    {
+      id: "jeep-adventure", days: null, nights: null, featured: false, sortOrder: 61,
+      includesNote: note,
+      whyChoose: [
+        hl(text("Son Tra Peninsula", "Bán đảo Sơn Trà", "선짜 반도"), text("Forest roads and sea views above Da Nang.", "Cung đường rừng và biển phía trên Đà Nẵng.", "다낭 위 숲길과 바다 전망.")),
+        hl(text("Hoi An", "Hội An", "호이안"), text("Villages and countryside around the old town.", "Làng quê và đồng ruộng quanh phố cổ.", "올드타운 주변의 마을과 전원.")),
+        hl(text("Hai Van Pass", "Đèo Hải Vân", "하이반 고개"), text("The famous coastal pass, in an open-top jeep.", "Cung đèo ven biển nổi tiếng trên xe Jeep mui trần.", "오픈톱 지프로 달리는 유명한 해안 고개.")),
+        booked,
+      ],
+      quote: {
+        heading: text("Three roads, one open-top jeep.", "Ba cung đường, một chiếc Jeep mui trần.", "세 가지 길, 한 대의 오픈톱 지프."),
+        body: text("Choose Son Tra, Hoi An or Hai Van — or ask us which suits your trip.", "Chọn Sơn Trà, Hội An hoặc Hải Vân — hoặc để chúng tôi gợi ý cung phù hợp.", "선짜, 호이안, 하이반 중 선택하거나 어울리는 코스를 추천받으세요."),
+      },
+      name: text("Jeep Tour: Son Tra · Hoi An · Hai Van", "Tour xe Jeep Sơn Trà · Hội An · Hải Vân", "지프 투어: 선짜 · 호이안 · 하이반"),
+      duration: text("3 routes to choose", "3 cung đường tùy chọn", "3개 코스 중 선택"),
+      description: text("An open-top jeep ride on Son Tra Peninsula, around Hoi An or over Hai Van Pass.", "Xe Jeep mui trần trên bán đảo Sơn Trà, quanh Hội An hoặc qua đèo Hải Vân.", "선짜 반도, 호이안, 하이반 고개를 오픈톱 지프로 달려요."),
+      overview: text(
+        "A jeep tour with three routes to choose from: the Son Tra Peninsula, the Hoi An area or the Hai Van Pass. It runs with a local partner and we arrange it around the rest of your private itinerary. Programme, timing and inclusions are confirmed with your quote.",
+        "Tour xe Jeep với ba cung đường tùy chọn: bán đảo Sơn Trà, khu vực Hội An hoặc đèo Hải Vân. Chương trình thực hiện cùng đối tác địa phương và được chúng tôi sắp xếp khớp với lịch trình riêng của quý khách. Chương trình, thời gian và dịch vụ bao gồm được xác nhận trong báo giá.",
+        "선짜 반도, 호이안 지역, 하이반 고개 중 하나를 고르는 지프 투어입니다. 현지 파트너와 진행하며 나머지 프라이빗 일정에 맞춰 예약해 드립니다. 프로그램, 시간, 포함 사항은 견적에서 확정합니다.",
+      ),
+      image: "places/hai-van-pass-2.jpg", destinations: ["son-tra", "hoi-an", "hai-van-pass"],
+      stops: [
+        stop(text("Route 1 · Son Tra Peninsula", "Cung 1 · Bán đảo Sơn Trà", "코스 1 · 선짜 반도"), text("Forest roads and sea views on Da Nang's green peninsula.", "Cung đường rừng và biển trên bán đảo xanh của Đà Nẵng.", "다낭의 푸른 반도에서 숲길과 바다 전망을 즐깁니다."), "places/son-tra.jpg"),
+        stop(text("Route 2 · Hoi An", "Cung 2 · Hội An", "코스 2 · 호이안"), text("Villages and countryside around Hoi An.", "Làng quê và đồng ruộng quanh Hội An.", "호이안 주변의 마을과 전원을 달립니다."), "places/hoi-an-2.jpg"),
+        stop(text("Route 3 · Hai Van Pass", "Cung 3 · Đèo Hải Vân", "코스 3 · 하이반 고개"), text("The famous coastal pass between Da Nang and Hue.", "Cung đèo ven biển nổi tiếng giữa Đà Nẵng và Huế.", "다낭과 후에 사이의 유명한 해안 고개입니다."), "places/hai-van-pass.jpg"),
+      ],
+    },
+    {
+      id: "scent-workshop", days: null, nights: null, featured: false, sortOrder: 62,
+      includesNote: note,
+      whyChoose: [
+        hl(text("Blend Your Own Perfume", "Tự pha nước hoa của riêng bạn", "나만의 향수 만들기"), text("Create a scent to take home.", "Tạo mùi hương mang về làm kỷ niệm.", "집에 가져갈 나만의 향을 만듭니다.")),
+        hl(text("Make a Scented Candle", "Tự làm nến thơm", "향초 만들기"), text("Pour and scent a candle by hand.", "Tự tay đổ và tạo hương cho cây nến.", "직접 향초를 부어 만듭니다.")),
+        hl(text("Hoi An or Da Nang", "Hội An hoặc Đà Nẵng", "호이안 또는 다낭"), text("Two workshops: in Hoi An and in central Da Nang.", "Hai địa điểm: Hội An và trung tâm Đà Nẵng.", "호이안과 다낭 시내 두 곳에서 진행합니다.")),
+        hl(text("Groups & Companies", "Nhóm & doanh nghiệp", "단체 · 기업"), text("Private workshops for companies and organisations on request.", "Nhận tổ chức workshop riêng cho cơ quan, doanh nghiệp theo yêu cầu.", "기업 · 기관 전용 워크숍도 요청 시 진행합니다.")),
+      ],
+      quote: {
+        heading: text("Take home a scent of Central Vietnam.", "Mang về một mùi hương miền Trung.", "중부 베트남의 향을 담아 가세요."),
+        body: text("A hands-on workshop for couples, families and groups.", "Workshop thực hành cho cặp đôi, gia đình và nhóm.", "커플, 가족, 단체를 위한 체험 워크숍."),
+      },
+      name: text("Perfume & Scented Candle Workshop", "Workshop nước hoa & nến thơm", "향수 · 향초 만들기 워크숍"),
+      duration: text("Workshop", "Workshop", "워크숍"),
+      description: text("Blend a perfume or make a scented candle in Hoi An or Da Nang.", "Tự pha nước hoa hoặc làm nến thơm tại Hội An hoặc Đà Nẵng.", "호이안 또는 다낭에서 향수와 향초를 만들어요."),
+      overview: text(
+        "A hands-on workshop where you blend your own perfume or make a scented candle, in Hoi An or in Da Nang. Private sessions for companies and organisations can be arranged on request. Programme, timing and inclusions are confirmed with your quote.",
+        "Workshop thực hành tự pha nước hoa hoặc làm nến thơm, tại Hội An hoặc Đà Nẵng. Nhận tổ chức buổi riêng cho cơ quan, doanh nghiệp theo yêu cầu. Chương trình, thời gian và dịch vụ bao gồm được xác nhận trong báo giá.",
+        "호이안 또는 다낭에서 나만의 향수나 향초를 만드는 체험 워크숍입니다. 기업 · 기관 전용 세션도 요청 시 준비해 드립니다. 프로그램, 시간, 포함 사항은 견적에서 확정합니다.",
+      ),
+      image: "places/hoi-an.jpg", destinations: ["hoi-an", "da-nang"],
+      stops: [
+        stop(text("Hoi An workshop", "Workshop tại Hội An", "호이안 워크숍"), text("Nguyen Hoang Street, Hoi An.", "Đường Nguyễn Hoàng, Hội An.", "호이안 응우옌호앙 거리."), "places/hoi-an.jpg"),
+        stop(text("Da Nang workshop", "Workshop tại Đà Nẵng", "다낭 워크숍"), text("Ong Ich Khiem Street, opposite Con Market, Da Nang.", "Đường Ông Ích Khiêm, đối diện chợ Cồn, Đà Nẵng.", "다낭 꼰 시장 맞은편 옹익키엠 거리."), "places/da-nang.jpg"),
+      ],
+    },
+  ];
+}
 
 export const customerTourById = new Map(customerTours.map((tour) => [tour.id, tour]));
 export const customerBestFor: L3[] = [

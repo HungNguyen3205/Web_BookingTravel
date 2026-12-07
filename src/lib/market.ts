@@ -31,6 +31,7 @@ export const marketFor = (locale: Locale) => markets[locale];
  * Pages besides the home landing. `path` is appended to /{locale}.
  * - tours:  /tours — the catalog with category filters; /tours/{id} — one landing per tour (ad traffic)
  * - consult: free guided consultation (5 steps), the end of every "get a quote" path
+ * - services: the four services (private car, airport, driver-guide, tickets & hotels); /services/{slug} for each
  * - videos: full-screen vertical video feed (Reels / TikTok style) for social ads
  * - links:  link-in-bio page for Facebook / TikTok / Instagram profiles
  */
@@ -38,6 +39,9 @@ export const pages = [
   { id: "home", path: "" },
   { id: "tours", path: "/tours" },
   { id: "consult", path: "/consult" },
+  { id: "services", path: "/services" },
+  { id: "about", path: "/about" },
+  { id: "gallery", path: "/gallery" },
   { id: "videos", path: "/videos" },
   { id: "links", path: "/links" },
 ] as const;

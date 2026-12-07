@@ -22,6 +22,13 @@
       "when": 1796464878036,
       "tag": "0002_customer_tour_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796550000000,
+      "tag": "0003_hide_transfer_services",
+      "breakpoints": true
     }
   ]
 }

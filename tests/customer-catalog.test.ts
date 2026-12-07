@@ -8,8 +8,12 @@ import { viewDays, viewService } from "../src/lib/views";
 import type { CatalogService, ItineraryDay } from "../src/lib/catalog";
 
 test("all seven customer products have the requested durations and complete routes", () => {
-  assert.equal(customerTours.length, 7);
-  assert.equal(new Set(defaultServices.map((tour) => tour.id)).size, 12);
+  // 7 owner routes + the Hue jeep tour + 3 partner experiences
+  assert.equal(customerTours.length, 11);
+  assert.equal(new Set(defaultServices.map((tour) => tour.id)).size, 16);
+  const jeep = customerTourById.get("jeep-hue")!;
+  assert.ok(jeep.featured);
+  for (const place of ["Uncle Ho", "Ru Cha", "Tam Giang", "Thuan An"]) assert.ok(jeep.stops.some((stop) => stop.name.en.includes(place)), place);
   for (const [id, days, nights] of [["6-day", 6, 5], ["5-day", 5, 4], ["4-day", 4, 3], ["2-day", 2, 1]] as const) {
     const tour = customerTourById.get(id)!;
     assert.equal(tour.days, days);
@@ -29,7 +33,7 @@ test("all seven customer products have the requested durations and complete rout
 });
 
 test("every route is editable, localized and references existing photos", () => {
-  assert.equal(defaultItinerary.length, 35);
+  assert.equal(defaultItinerary.length, 47);
   for (const tour of customerTours) {
     assert.equal(defaultItinerary.filter((day) => day.serviceId === tour.id).length, tour.stops.length);
     for (const locale of ["en", "vi", "ko"] as const) {
@@ -44,7 +48,9 @@ test("every route is editable, localized and references existing photos", () => 
       assert.ok(stop.text.en.length <= 1000 && stop.text.vi.length <= 1000);
     }
   }
-  assert.equal(defaultServices.filter((tour) => tour.featured).length, 6);
+  assert.equal(defaultServices.filter((tour) => tour.featured).length, 7);
+  // public prices: none stored for any default product (pages say "Contact us")
+  assert.ok(defaultServices.every((tour) => tour.price == null));
   assert.ok(defaultServices.filter((tour) => tour.featured).every((tour) => tour.type === "tour" && tour.price == null));
 });
 
@@ -88,7 +94,8 @@ test("Korean pages translate the supplied routes but never hide later admin edit
 test("every customer tour has complete highlights, philosophy quote, and accurate structured data", () => {
   assert.equal(customerTourById.get("countryside")!.name.en, "Peaceful Countryside & Nature Discovery Tour");
   for (const tour of customerTours) {
-    assert.equal(tour.whyChoose.length, 6, tour.id);
+    // partner experiences publish only what the offer states (4 highlights); owner routes have 6
+    assert.equal(tour.whyChoose.length, ["son-tra-sea", "jeep-adventure", "scent-workshop"].includes(tour.id) ? 4 : 6, tour.id);
     for (const locale of ["en", "vi", "ko"] as const) {
       assert.ok(tour.quote.heading[locale] && tour.quote.body[locale], `${tour.id}:${locale}`);
       assert.ok(tour.includesNote?.[locale], `${tour.id}:${locale}:note`);

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
 import { locales } from "@/lib/i18n";
 import { pages, siteUrl } from "@/lib/market";
+import { SERVICE_SLUGS } from "@/lib/service-pages";
 
 /** Active tours include new admin-created trips; hidden services are omitted. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -10,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { services } = await getCatalog();
   const paths = [
     ...pages.map((p) => p.path),
+    ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
     ...services.map((s) => `/tours/${s.id}`),
   ];
   return paths.flatMap((path) =>

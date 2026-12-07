@@ -1,20 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { submitBooking, type BookingState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
 import { vehicleForGuests } from "@/lib/trip-planner";
 import { Icon } from "../icons";
+import { Mascot } from "../mascot";
 
 type Option = { id: string; label: string };
 type Draft = { name: string; nationality: string; contact: string; serviceId: string; date: string; guests: number; pickup: string; notes: string };
 type Step = 0 | 1 | 2 | 3 | 4;
 const STEPS = 5;
 
+/** Photo cards floating around the mascot (all from the site's own photo set). */
+const FLOATERS: { src: string; label: [string, string, string] }[] = [
+  { src: "places/ba-na-hills.jpg", label: ["Golden Bridge", "Cầu Vàng", "골든브릿지"] },
+  { src: "places/hoi-an-river.jpg", label: ["Hoi An", "Hội An", "호이안"] },
+  { src: "places/hue.jpg", label: ["Hue", "Huế", "후에"] },
+  { src: "places/road-trip.jpg", label: ["Private car", "Xe riêng", "전용 차량"] },
+];
+
 /**
- * Free-consultation intake, one question at a time with a live "trip profile".
- * Sends a normal booking request (same server action and validation as every other form).
+ * Free-consultation studio: on the left a mascot "stage" that reacts to each question (speech bubble, listening tag,
+ * tip card, floating photo cards); on the right a glass panel with progress, five step tabs, one question at a time
+ * and the trip profile filling in. Sends a normal booking request (same server action and validation as every form).
  */
 export function ConsultWizard({
   locale,
@@ -22,12 +32,15 @@ export function ConsultWizard({
   minDate,
   initialService = "",
   contact,
+  crumbs,
 }: {
   locale: Locale;
   services: Option[];
   minDate: string;
   initialService?: string;
   contact: { whatsapp: string; zalo: string; phone: string; phoneHref: string };
+  /** Breadcrumb shown above the badge when the studio is the page hero. */
+  crumbs?: ReactNode;
 }) {
   const t = translator(locale);
   const [state, action, pending] = useActionState<BookingState, FormData>(submitBooking, { status: "idle" });
@@ -48,27 +61,27 @@ export function ConsultWizard({
     setHint(null);
   };
 
-  const prompts: { q: string; sub: string }[] = [
-    {
-      q: t("Hello! May I have your name?", "Xin chào! Quý khách cho em xin tên để tiện xưng hô nhé?", "안녕하세요! 성함을 알려주시겠어요?"),
-      sub: t("It takes about a minute — no payment, no deposit.", "Chỉ mất khoảng 1 phút — không thanh toán, không đặt cọc.", "1분이면 충분해요. 결제나 선금은 없습니다."),
-    },
-    {
-      q: t("Where should we send your itinerary?", "Anh Lâm sẽ gửi lịch trình & báo giá qua đâu ạ?", "일정과 견적을 어디로 보내드릴까요?"),
-      sub: t("WhatsApp, Zalo or email — whatever you check most.", "Số Zalo, WhatsApp hoặc email — kênh quý khách hay dùng nhất.", "WhatsApp 또는 이메일 — 자주 확인하시는 곳으로요. (한국어로 적으셔도 돼요)"),
-    },
-    {
-      q: t("Which journey interests you?", "Quý khách quan tâm hành trình nào?", "어떤 여행에 관심 있으세요?"),
-      sub: t("Not sure yet? Pick “tailor-made” and we will suggest one.", "Chưa chắc? Chọn hành trình gần nhất, anh Lâm sẽ tư vấn thêm.", "아직 모르시겠다면 가장 가까운 것을 고르세요. 상담으로 맞춰 드려요."),
-    },
-    {
-      q: t("When are you travelling, and how many guests?", "Quý khách dự định đi ngày nào, mấy người ạ?", "언제, 몇 분이 여행하시나요?"),
-      sub: t("We match the car to your group (4, 7 or 16 seats).", "Xe được chọn theo số khách (4, 7 hoặc 16 chỗ).", "인원에 맞춰 4·7·16인승 차량을 배정해요."),
-    },
-    {
-      q: t("Last step: pickup point and any wishes?", "Bước cuối: điểm đón và mong muốn của quý khách?", "마지막으로 픽업 장소와 원하시는 점을 알려주세요."),
-      sub: t("Hotel name or flight — plus anything we should know.", "Tên khách sạn hoặc chuyến bay — và bất cứ điều gì anh Lâm nên biết.", "호텔 이름이나 항공편, 그리고 알아야 할 점을 적어주세요."),
-    },
+  const tabs = [t("Name", "Tên", "성함"), t("Contact", "Liên hệ", "연락처"), t("Where", "Đi đâu", "여행지"), t("Date", "Ngày", "날짜"), t("Wishes", "Nhu cầu", "요청")];
+  const questions = [
+    t("Your name", "Tên của bạn", "성함"),
+    t("WhatsApp / Zalo / email", "Zalo / WhatsApp / email", "WhatsApp / 이메일"),
+    t("Which journey?", "Bạn muốn đi đâu?", "어떤 여행인가요?"),
+    t("Date & guests", "Ngày đi & số khách", "날짜 · 인원"),
+    t("Pickup & wishes", "Điểm đón & mong muốn", "픽업 · 요청 사항"),
+  ];
+  const bubbles: { kicker: string; text: string }[] = [
+    { kicker: t("Hello there", "Xin chào", "안녕하세요"), text: t("Tell me your name so we can chat like friends.", "Cho em biết tên để tư vấn thân thiện hơn nha.", "성함을 알려주시면 더 편하게 안내해 드릴게요.") },
+    { kicker: t("Where to reply?", "Gửi qua đâu ạ?", "어디로 보내드릴까요?"), text: t("Mr. Lam sends your itinerary & price there.", "Anh Lâm sẽ gửi lịch trình & báo giá qua kênh này.", "람 기사님이 일정과 견적을 이곳으로 보내드려요.") },
+    { kicker: t("Where shall we go?", "Mình đi đâu nhỉ?", "어디로 갈까요?"), text: t("Pick the closest journey — it can still change.", "Chọn hành trình gần ý nhất, vẫn đổi được sau nha.", "가장 가까운 여행을 골라 주세요. 나중에 바꿔도 돼요.") },
+    { kicker: t("When do we leave?", "Khi nào khởi hành?", "언제 출발하세요?"), text: t("I'll match the car to your group.", "Em chọn xe vừa với số khách cho mình.", "인원에 맞는 차량을 골라 드릴게요.") },
+    { kicker: t("Almost done!", "Sắp xong rồi!", "거의 다 됐어요!"), text: t("Where do we pick you up, and anything we should know?", "Mình đón ở đâu, và có mong muốn gì thêm không ạ?", "어디서 픽업할까요? 알아야 할 점도 적어 주세요.") },
+  ];
+  const tips: { title: string; text: string }[] = [
+    { title: t("Getting to know you", "Làm quen trước", "먼저 인사해요"), text: t("About a minute — no payment, no deposit.", "Chỉ mất khoảng 1 phút — không thanh toán, không đặt cọc.", "1분이면 충분해요. 결제나 선금은 없어요.") },
+    { title: t("One channel is enough", "Một kênh là đủ", "연락처 하나면 충분해요"), text: t("Whatever you check most often.", "Kênh quý khách hay xem nhất là được.", "자주 확인하시는 곳이면 돼요.") },
+    { title: t("Not sure yet?", "Chưa chắc chắn?", "아직 고민 중이세요?"), text: t("Choose the closest one; Mr. Lam will tailor it.", "Chọn hành trình gần nhất, anh Lâm sẽ tư vấn thêm.", "가장 가까운 것을 고르면 람 기사님이 맞춰 드려요.") },
+    { title: t("4, 7 or 16 seats", "Xe 4, 7 hoặc 16 chỗ", "4·7·16인승"), text: t("The driver takes one seat, so each car carries one guest fewer.", "Tài xế ngồi một ghế, nên mỗi xe chở ít hơn số chỗ một khách.", "기사님이 한 자리를 쓰므로 좌석 수보다 1명 적게 탑승해요.") },
+    { title: t("Hotel or flight", "Khách sạn hoặc chuyến bay", "호텔 또는 항공편"), text: t("Children, elderly, food, photo stops — tell us anything.", "Trẻ nhỏ, người lớn tuổi, ăn uống, điểm chụp ảnh… cứ dặn nhé.", "아이 동반, 어르신, 음식, 사진 명소 등 무엇이든 알려주세요.") },
   ];
 
   function check(s: Step): string | null {
@@ -83,7 +96,21 @@ export function ConsultWizard({
   function next() {
     const problem = check(step);
     if (problem) return setHint(problem);
+    setHint(null);
     setStep((s) => Math.min(STEPS - 1, s + 1) as Step);
+  }
+
+  function goTo(target: Step) {
+    // tabs: go back freely, go forward only through answered steps
+    for (let s = 0; s < target; s++) {
+      const problem = check(s as Step);
+      if (problem) {
+        setStep(s as Step);
+        return setHint(problem);
+      }
+    }
+    setHint(null);
+    setStep(target);
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -116,32 +143,116 @@ export function ConsultWizard({
       : null;
 
   const serviceLabel = services.find((s) => s.id === d.serviceId)?.label ?? "";
+  const empty = t("Not yet", "Chưa nhập", "미입력");
   const profile: [string, string][] = [
     [t("Name", "Tên", "성함"), d.name],
     [t("Contact", "Liên hệ", "연락처"), d.contact],
-    [t("Journey", "Hành trình", "여행"), serviceLabel],
-    [t("Date", "Ngày đi", "날짜"), d.date ? `${d.date} · ${d.guests} ${t("guests", "khách", "명")}` : ""],
+    [t("Where", "Đi đâu", "여행"), serviceLabel],
+    [t("Date", "Ngày", "날짜"), d.date ? `${d.date} · ${d.guests} ${t("guests", "khách", "명")}` : ""],
     [t("Pickup", "Điểm đón", "픽업"), d.pickup],
+    [t("Wishes", "Nhu cầu", "요청"), d.notes],
   ];
   const done = state.status === "success";
-  const progress = done ? 100 : Math.round((step / STEPS) * 100);
+  const answered = [d.name.trim(), d.contact.trim().length >= 5, d.serviceId, d.date, d.pickup.trim()].filter(Boolean).length;
+  const percent = done ? 100 : Math.round((answered / STEPS) * 100);
+  const currentValue = [d.name, d.contact, d.serviceId, d.date, d.pickup][step];
+  const firstName = d.name.trim().split(/\s+/).pop() ?? "";
   const whatsappText = done
     ? `${contact.whatsapp}?text=${encodeURIComponent(`${t("Hello Mr. Lam, my request reference is", "Chào anh Lâm, mã yêu cầu của tôi là", "안녕하세요 람 기사님, 요청 번호는")} ${state.reference}`)}`
     : contact.whatsapp;
 
   return (
-    <div className="gd-consult">
-      <div className="gd-consult-main">
-        <div className="gd-consult-top">
-          <span>{t("Free consultation", "Tư vấn miễn phí", "무료 상담")}</span>
-          <span>{done ? "✓" : `${t("Question", "Câu", "질문")} ${step + 1}/${STEPS}`}</span>
+    <div className="cw">
+      {/* ---------- intro ---------- */}
+      <div className="cw-intro">
+        {crumbs}
+        <p className="cw-badge">
+          <span aria-hidden="true">✦</span> {t("Free consultation · Da Nang Private Driver-Guide", "Tư vấn miễn phí · Da Nang Private Driver-Guide", "무료 상담 · Da Nang Private Driver-Guide")}
+        </p>
+        <h2 className="cw-title">
+          {t("Tell us about your trip", "Kể chúng tôi nghe chuyến đi", "여행 이야기를 들려주세요")}
+          <em>{t("Mr. Lam plans it your way", "Anh Lâm dựng lịch hợp gu", "람 기사님이 취향대로")}</em>
+        </h2>
+        <p className="cw-lead">
+          {t(
+            "Answer one short question at a time — the assistant replies on screen and gathers everything into a trip profile for Mr. Lam. No deposit.",
+            "Điền từng ý ngắn, trợ lý phản hồi ngay trên màn hình và gom thông tin thành hồ sơ để anh Lâm gửi lịch trình & báo giá riêng. Không đặt cọc.",
+            "짧은 질문에 하나씩 답하면 도우미가 화면에서 바로 답하고, 람 기사님께 보낼 여행 프로필로 정리해 드려요. 선금 없음.",
+          )}
+        </p>
+        <ul className="cw-chips">
+          <li>
+            <Image src="/images/places/ba-na-hills.jpg" alt="" width={44} height={44} />
+            {t("Golden Bridge", "Cầu Vàng", "골든브릿지")}
+          </li>
+          <li>
+            <Image src="/images/team/mr-lam-portrait.webp" alt="" width={44} height={44} />
+            {t("With Mr. Lam", "Anh Lâm đồng hành", "람 기사님과 함께")}
+          </li>
+          <li>
+            <Image src="/images/places/road-trip.jpg" alt="" width={44} height={44} />
+            {t("4–16 seat cars", "Xe riêng 4–16 chỗ", "4~16인승 차량")}
+          </li>
+        </ul>
+      </div>
+
+      {/* ---------- mascot stage ---------- */}
+      <div className="cw-stage" aria-hidden="true">
+        <span className={`cw-listen${currentValue ? " is-got" : ""}`}>
+          {done ? t("All received", "Đã nhận đủ", "모두 접수됨") : currentValue ? t("Got it ✓", "Đã ghi nhận ✓", "확인했어요 ✓") : t("Listening", "Đang lắng nghe", "듣고 있어요")}
+        </span>
+        {FLOATERS.map((f, i) => (
+          <figure key={f.src} className={`cw-float is-${i}`}>
+            <span>
+              <Image src={`/images/${f.src}`} alt="" fill sizes="120px" />
+            </span>
+            <figcaption>{t(...f.label)}</figcaption>
+          </figure>
+        ))}
+        <div className="cw-mascot">
+          <Mascot />
         </div>
-        <div className="gd-progress" aria-hidden="true">
-          <i style={{ width: `${progress}%` }} />
+        <div className="cw-say" key={`say-${step}-${done}`}>
+          <span className="cw-say-ico">👋</span>
+          <p>
+            <small>{done ? t("Thank you!", "Cảm ơn quý khách!", "감사합니다!") : bubbles[step].kicker}</small>
+            {done
+              ? t("Mr. Lam will message you very soon.", "Anh Lâm sẽ nhắn cho quý khách ngay nhé.", "람 기사님이 곧 연락드릴게요.")
+              : firstName && step > 0
+                ? `${firstName}${locale === "vi" ? " ơi" : ""}, ${bubbles[step].text.charAt(0).toLowerCase()}${bubbles[step].text.slice(1)}`
+                : bubbles[step].text}
+          </p>
+        </div>
+        <div className="cw-tip">
+          <b>{tips[step].title}</b>
+          <span>{tips[step].text}</span>
+        </div>
+        <ol className="cw-dots">
+          {tabs.map((tab, i) => (
+            <li key={tab} className={i === step ? "is-on" : i < step ? "is-done" : undefined} />
+          ))}
+        </ol>
+      </div>
+
+      {/* ---------- glass panel ---------- */}
+      <div className="cw-panel">
+        <div className="cw-progress">
+          <div>
+            <small>{t("Profile progress", "Tiến độ hồ sơ", "프로필 진행도")}</small>
+            <p>
+              <b>{percent}%</b> {t("complete", "hoàn tất", "완료")}
+            </p>
+          </div>
+          <span className="cw-plane" aria-hidden="true">
+            <Icon name="plane" />
+          </span>
+        </div>
+        <div className="cw-bar" aria-hidden="true">
+          <i style={{ width: `${percent}%` }} />
         </div>
 
         {done ? (
-          <div className="gd-success" role="status">
+          <div className="cw-success" role="status">
             <span className="gd-success-mark">
               <Icon name="check" />
             </span>
@@ -154,79 +265,89 @@ export function ConsultWizard({
               )}{" "}
               <code>{state.reference}</code>
             </p>
-            <a className="gd-btn" href={whatsappText} target="_blank" rel="noopener">
+            <a className="cw-next" href={whatsappText} target="_blank" rel="noopener">
               {t("Message us on WhatsApp", "Nhắn WhatsApp để nhận nhanh hơn", "WhatsApp으로 바로 문의")}
             </a>
           </div>
         ) : (
-          <form className="gd-form" action={action} onSubmit={onSubmit} noValidate>
-            <div className="gd-bubble" aria-live="polite">
-              <span className="gd-bubble-avatar">
-                <Image src="/images/travel-concierge.png" alt="" fill sizes="48px" />
-              </span>
-              <p>
-                {prompts[step].q}
-                <small>{prompts[step].sub}</small>
-              </p>
+          <form className="cw-form" action={action} onSubmit={onSubmit} noValidate>
+            <ol className="cw-tabs">
+              {tabs.map((tab, i) => (
+                <li key={tab}>
+                  <button
+                    type="button"
+                    className={i === step ? "is-on" : i < step ? "is-done" : undefined}
+                    aria-current={i === step ? "step" : undefined}
+                    onClick={() => goTo(i as Step)}
+                  >
+                    <small>{i < step ? "✓" : `0${i + 1}`}</small>
+                    {tab}
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <div className="cw-q">
+              <span className="cw-q-num">0{step + 1}</span>
+              <div>
+                <small>
+                  {t("Question", "Câu", "질문")} {step + 1}/{STEPS}
+                </small>
+                <h3>{questions[step]}</h3>
+              </div>
             </div>
 
-            {step === 0 && (
-              <div className="gd-row">
-                <label>
-                  {t("Your name", "Họ tên", "성함")}
-                  <input value={d.name} onChange={(e) => set("name", e.target.value)} maxLength={120} autoComplete="name" placeholder={t("e.g. Sarah Johnson", "VD: Nguyễn Minh Anh", "예: 김지은")} />
-                </label>
-                <label>
-                  {t("Country (optional)", "Quốc tịch (không bắt buộc)", "국적 (선택)")}
-                  <input value={d.nationality} onChange={(e) => set("nationality", e.target.value)} maxLength={100} autoComplete="country-name" />
-                </label>
-              </div>
-            )}
-            {step === 1 && (
-              <label>
-                {t("WhatsApp / Zalo / email", "Zalo / WhatsApp / email", "WhatsApp / 이메일")}
-                <input autoFocus value={d.contact} onChange={(e) => set("contact", e.target.value)} maxLength={160} placeholder="+84 … / name@email.com" />
-              </label>
-            )}
-            {step === 2 && (
-              <div className="gd-choices" role="group" aria-label={t("Journey", "Hành trình", "여행")}>
-                {services.map((s) => (
-                  <button key={s.id} type="button" className="gd-choice" aria-pressed={d.serviceId === s.id} onClick={() => set("serviceId", s.id)}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            {step === 3 && (
-              <div className="gd-row">
-                <label>
-                  {t("Travel date", "Ngày đi", "여행 날짜")}
-                  <input autoFocus type="date" min={minDate} value={d.date} onChange={(e) => set("date", e.target.value)} />
-                </label>
-                <label>
-                  {t("Guests", "Số khách", "인원")}
-                  <select value={d.guests} onChange={(e) => set("guests", Number(e.target.value))}>
-                    {Array.from({ length: 15 }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-            )}
-            {step === 4 && (
-              <>
-                <label>
-                  {t("Pickup point", "Điểm đón", "픽업 장소")}
-                  <input autoFocus value={d.pickup} onChange={(e) => set("pickup", e.target.value)} maxLength={250} placeholder={t("Hotel name or flight number", "Tên khách sạn hoặc số hiệu chuyến bay", "호텔 이름 또는 항공편")} />
-                </label>
-                <label>
-                  {t("Your wishes (optional)", "Mong muốn thêm (không bắt buộc)", "요청 사항 (선택)")}
-                  <textarea rows={3} value={d.notes} onChange={(e) => set("notes", e.target.value)} maxLength={2000} placeholder={t("Children, elderly, food, photo stops…", "Có trẻ nhỏ, người lớn tuổi, ăn uống, điểm chụp ảnh…", "아이 동반, 어르신, 음식, 사진 명소…")} />
-                </label>
-              </>
-            )}
+            <div className="cw-field" key={step}>
+              {step === 0 && (
+                <>
+                  <input aria-label={questions[0]} value={d.name} onChange={(e) => set("name", e.target.value)} maxLength={120} autoComplete="name" placeholder={t("e.g. Sarah Johnson", "Ví dụ: Anh Tiến", "예: 김지은")} />
+                  <input
+                    className="is-small"
+                    aria-label={t("Country (optional)", "Quốc tịch (không bắt buộc)", "국적 (선택)")}
+                    value={d.nationality}
+                    onChange={(e) => set("nationality", e.target.value)}
+                    maxLength={100}
+                    autoComplete="country-name"
+                    placeholder={t("Country (optional)", "Quốc tịch (không bắt buộc)", "국적 (선택)")}
+                  />
+                </>
+              )}
+              {step === 1 && <input autoFocus aria-label={questions[1]} value={d.contact} onChange={(e) => set("contact", e.target.value)} maxLength={160} placeholder="+84 … / name@email.com" />}
+              {step === 2 && (
+                <div className="cw-choices" role="group" aria-label={questions[2]}>
+                  {services.map((s) => (
+                    <button key={s.id} type="button" aria-pressed={d.serviceId === s.id} onClick={() => set("serviceId", s.id)}>
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {step === 3 && (
+                <div className="cw-row">
+                  <input autoFocus type="date" aria-label={t("Travel date", "Ngày đi", "여행 날짜")} min={minDate} value={d.date} onChange={(e) => set("date", e.target.value)} />
+                  <div className="cw-stepper" role="group" aria-label={t("Guests", "Số khách", "인원")}>
+                    <button type="button" onClick={() => set("guests", Math.max(1, d.guests - 1))} disabled={d.guests <= 1} aria-label={t("Fewer guests", "Bớt một khách", "인원 줄이기")}>
+                      −
+                    </button>
+                    <output aria-live="polite">
+                      {d.guests} <small>{t("guests", "khách", "명")}</small>
+                    </output>
+                    <button type="button" onClick={() => set("guests", Math.min(15, d.guests + 1))} disabled={d.guests >= 15} aria-label={t("More guests", "Thêm một khách", "인원 늘리기")}>
+                      +
+                    </button>
+                  </div>
+                  <small className="cw-car">
+                    <Icon name="car" /> {t(`${vehicleForGuests(d.guests)}-seat car`, `Xe ${vehicleForGuests(d.guests)} chỗ`, `${vehicleForGuests(d.guests)}인승 차량`)}
+                  </small>
+                </div>
+              )}
+              {step === 4 && (
+                <>
+                  <input autoFocus aria-label={t("Pickup point", "Điểm đón", "픽업 장소")} value={d.pickup} onChange={(e) => set("pickup", e.target.value)} maxLength={250} placeholder={t("Hotel name or flight number", "Tên khách sạn hoặc số hiệu chuyến bay", "호텔 이름 또는 항공편")} />
+                  <textarea aria-label={t("Your wishes (optional)", "Mong muốn thêm (không bắt buộc)", "요청 사항 (선택)")} rows={2} value={d.notes} onChange={(e) => set("notes", e.target.value)} maxLength={2000} placeholder={t("Your wishes (optional)", "Mong muốn thêm (không bắt buộc)", "요청 사항 (선택)")} />
+                </>
+              )}
+            </div>
 
             {/* what the server receives */}
             <input type="hidden" name="name" value={d.name} />
@@ -243,53 +364,62 @@ export function ConsultWizard({
             </div>
 
             {(hint || serverError) && (
-              <p className="gd-error" role="alert">
+              <p className="cw-error" role="alert">
                 {hint ?? serverError}
               </p>
             )}
 
-            <div className="gd-consult-nav">
-              <button type="button" className="gd-back" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1) as Step)}>
-                ← {t("Back", "Quay lại", "이전")}
+            <div className="cw-nav">
+              <button type="button" className="cw-back" disabled={step === 0} onClick={() => goTo(Math.max(0, step - 1) as Step)}>
+                ‹ {t("Back", "Quay lại", "이전")}
               </button>
               {step < STEPS - 1 ? (
-                <button type="button" className="gd-btn" onClick={next}>
-                  {t("Continue", "Tiếp tục", "다음")} <Icon name="arrow" />
+                <button type="button" className="cw-next" onClick={next}>
+                  {t("Continue", "Tiếp tục", "다음")} <SendIcon />
                 </button>
               ) : (
-                <button type="submit" className="gd-btn" disabled={pending}>
-                  {pending ? t("Sending…", "Đang gửi…", "전송 중…") : t("Send my request", "Gửi yêu cầu tư vấn", "상담 요청 보내기")}
+                <button type="submit" className="cw-next" disabled={pending}>
+                  {pending ? t("Sending…", "Đang gửi…", "전송 중…") : t("Send my request", "Gửi yêu cầu tư vấn", "상담 요청 보내기")} <SendIcon />
                 </button>
               )}
             </div>
           </form>
         )}
-      </div>
 
-      <aside className="gd-profile" aria-label={t("Trip profile", "Hồ sơ chuyến đi", "여행 프로필")}>
-        <h3>{t("Trip profile", "Hồ sơ chuyến đi", "여행 프로필")}</h3>
-        <p>{t("Fills in as you answer.", "Tự cập nhật theo câu trả lời của quý khách.", "답변에 따라 자동으로 채워져요.")}</p>
-        <dl>
-          {profile.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd className={v ? undefined : "is-empty"}>{v || "—"}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="gd-profile-direct">
-          <small>{t("Prefer to chat now?", "Muốn trao đổi ngay?", "바로 대화하고 싶으세요?")}</small>
-          <a href={contact.whatsapp} target="_blank" rel="noopener">
-            WhatsApp <Icon name="arrow" />
-          </a>
-          <a href={contact.zalo} target="_blank" rel="noopener">
-            Zalo <Icon name="arrow" />
-          </a>
-          <a href={contact.phoneHref}>
-            {contact.phone} <Icon name="phone" />
-          </a>
+        <div className="cw-profile" role="group" aria-label={t("Trip profile", "Hồ sơ chuyến đi", "여행 프로필")}>
+          <div className="cw-profile-head">
+            <h3>{t("Trip profile", "Hồ sơ chuyến đi", "여행 프로필")}</h3>
+            <span>
+              <Icon name="shield" /> {t("Private", "Bảo mật", "비공개")}
+            </span>
+          </div>
+          <dl>
+            {profile.map(([k, v]) => (
+              <div key={k} className={v ? "is-filled" : undefined}>
+                <dt>{k}:</dt>
+                <dd>{v || empty}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="cw-direct">
+            {t("Prefer to chat now?", "Muốn trao đổi ngay?", "바로 대화하고 싶으세요?")}{" "}
+            <a href={contact.whatsapp} target="_blank" rel="noopener">
+              WhatsApp
+            </a>{" "}
+            ·{" "}
+            <a href={contact.zalo} target="_blank" rel="noopener">
+              Zalo
+            </a>{" "}
+            · <a href={contact.phoneHref}>{contact.phone}</a>
+          </p>
         </div>
-      </aside>
+      </div>
     </div>
   );
 }
+
+const SendIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true" className="cw-send">
+    <path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" strokeLinejoin="round" />
+  </svg>
+);

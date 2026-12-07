@@ -86,9 +86,7 @@ export function TourCard({
         <p>{s.description}</p>
         <div className="card-foot">
           <p className="price">
-            {s.price != null
-              ? `${s.price.toLocaleString("vi-VN")} VND`
-              : t("Personal quote", "Nhận báo giá riêng", "맞춤 견적")}
+            {t("Contact us", "Liên hệ", "문의")}
           </p>
           <span className="card-cta-pill">
             {t("Details", "Xem chi tiết", "자세히 보기")} <Icon name="arrow" />

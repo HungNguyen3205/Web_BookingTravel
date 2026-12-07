@@ -1,18 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { todayInVietnam } from "@/lib/booking";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, type Channel } from "@/lib/market";
 import { categoryLabels } from "@/lib/tour-catalog";
-import { viewServices } from "@/lib/views";
 import { TravelConcierge } from "../travel-concierge";
+import { BrandQr } from "../brand-qr";
 
 /** Footer + the floating travel concierge, shared by every public page. */
 export async function GdFooter({ locale }: { locale: Locale }) {
   await connection();
-  const { settings, services } = await getCatalog();
+  const { settings } = await getCatalog();
   const t = translator(locale);
   const links = contactLinks(settings);
   const contact = settings.contact ?? "Mr. Lam";
@@ -38,7 +37,7 @@ export async function GdFooter({ locale }: { locale: Locale }) {
           <div className="gd-footer-grid">
             <div>
               <span className="gd-footer-logo">
-                <Image src="/images/logo.webp" alt={BRAND} width={900} height={600} sizes="70px" />
+                <Image src="/images/logo.webp" alt={BRAND} width={1024} height={1024} sizes="160px" />
               </span>
               <p>
                 {t(
@@ -54,11 +53,11 @@ export async function GdFooter({ locale }: { locale: Locale }) {
               <Link href={tours}>{t("All tours", "Tất cả tour", "전체 투어")}</Link>
               <Link href={`${tours}?cat=multi`}>{categoryLabels.multi[locale]}</Link>
               <Link href={`${tours}?cat=day`}>{categoryLabels.day[locale]}</Link>
-              <Link href={`${tours}?cat=transfer`}>{categoryLabels.transfer[locale]}</Link>
             </div>
             <div>
               <h4>{t("Explore", "Khám phá", "둘러보기")}</h4>
               <Link href={`${href(locale, "home")}#about`}>{t("About us", "Về chúng tôi", "소개")}</Link>
+              <Link href={href(locale, "gallery")}>{t("Photo gallery", "Thư viện ảnh", "포토 갤러리")}</Link>
               <Link href={href(locale, "videos")}>{t("Videos", "Video", "영상")}</Link>
               <Link href={href(locale, "consult")}>{t("Free consultation", "Tư vấn miễn phí", "무료 상담")}</Link>
               <Link href={href(locale, "links")}>{t("All our links", "Tất cả liên kết", "모든 링크")}</Link>
@@ -88,12 +87,14 @@ export async function GdFooter({ locale }: { locale: Locale }) {
 
       <TravelConcierge
         locale={locale}
-        minDate={todayInVietnam()}
-        services={viewServices(locale, services)}
         whatsapp={links.whatsapp}
         zalo={links.zalo}
         phone={links.phone}
         phoneDisplay={settings.phone}
+        qr={{
+          zalo: <BrandQr url={links.zalo} brand="zalo" label="Zalo QR" />,
+          whatsapp: <BrandQr url={links.whatsapp} brand="whatsapp" label="WhatsApp QR" />,
+        }}
       />
     </>
   );

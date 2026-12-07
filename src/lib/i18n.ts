@@ -4,7 +4,7 @@ export const defaultLocale: Locale = "en";
 export const LOCALE_COOKIE = "lang";
 
 /** Public brand name shown on the website. */
-export const BRAND = "Da Nang Driver-Guide";
+export const BRAND = "Da Nang Private Driver-Guide";
 
 export const localeNames: Record<Locale, string> = { en: "English", vi: "Tiếng Việt", ko: "한국어" };
 export const ogLocales: Record<Locale, string> = { en: "en_US", vi: "vi_VN", ko: "ko_KR" };

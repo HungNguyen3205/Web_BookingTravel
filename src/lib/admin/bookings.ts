@@ -186,6 +186,8 @@ export async function tourBoard() {
       id: services.id,
       type: services.type,
       name: services.nameVi,
+      nameEn: services.name,
+      duration: services.durationVi,
       image: services.image,
       price: services.price,
       active: services.active,

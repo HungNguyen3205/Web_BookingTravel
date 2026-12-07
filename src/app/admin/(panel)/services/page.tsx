@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { TourCard } from "@/components/admin/tour-card";
-import { Alert, Card, EmptyState, HeroButton, TravelHero } from "@/components/admin/ui";
+import { Alert, HeroButton, TravelHero } from "@/components/admin/ui";
 import { tourBoard } from "@/lib/admin/bookings";
 import { requirePage } from "@/lib/auth/dal";
+import { serviceImage } from "@/lib/views";
+import { TourManager } from "./tour-manager";
 
 export const metadata: Metadata = { title: "Tour" };
 
@@ -10,16 +11,16 @@ export default async function ServicesPage({ searchParams }: PageProps<"/admin/s
   await requirePage("services");
   const sp = await searchParams;
   const { rows } = await tourBoard();
-  const tours = rows.filter((r) => r.type === "tour");
-  const cars = rows.filter((r) => r.type !== "tour");
+  // tours first, then the (hidden) car / transfer products
+  const sorted = [...rows.filter((r) => r.type === "tour"), ...rows.filter((r) => r.type !== "tour")];
 
   return (
     <>
       <TravelHero
         image="places/ba-na-hills.jpg"
-        eyebrow="Tour & dịch vụ"
-        title="Những hành trình bạn đang bán"
-        description="Tạo tour mới, sửa giá và lịch trình. Thay đổi hiển thị ngay trên website cả 3 ngôn ngữ."
+        eyebrow="Quản lý tour"
+        title="Tour đang bán trên website"
+        description="Thêm, sửa, xóa tour và chọn tour Best selling cho trang chủ. Mọi thay đổi cập nhật ngay trên website cả 3 ngôn ngữ."
         actions={<HeroButton href="/admin/services/new">+ Tạo tour mới</HeroButton>}
       />
       {(sp.deleted || sp.saved) && (
@@ -27,31 +28,7 @@ export default async function ServicesPage({ searchParams }: PageProps<"/admin/s
           <Alert tone="green">{sp.deleted ? "Đã xóa tour." : "Đã lưu tour."}</Alert>
         </div>
       )}
-      {rows.length === 0 ? (
-        <Card>
-          <EmptyState>Chưa có tour nào. Bấm “Tạo tour mới” để bắt đầu.</EmptyState>
-        </Card>
-      ) : (
-        <>
-          {[
-            ["Tour", tours],
-            ["Xe riêng & đưa đón", cars],
-          ].map(([title, list]) =>
-            (list as typeof rows).length ? (
-              <section key={title as string} className="mb-10">
-                <h2 className="mb-4 text-xl font-semibold text-ink">
-                  {title as string} <span className="text-sm font-normal text-muted">· {(list as typeof rows).length}</span>
-                </h2>
-                <div className="grid gap-6 sm:grid-cols-2 2xl:grid-cols-3">
-                  {(list as typeof rows).map((t, i) => (
-                    <TourCard key={t.id} tour={t} index={i} editable />
-                  ))}
-                </div>
-              </section>
-            ) : null,
-          )}
-        </>
-      )}
+      <TourManager rows={sorted.map((r) => ({ ...r, photo: serviceImage(r.id, r.image) }))} />
     </>
   );
 }

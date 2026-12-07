@@ -107,3 +107,35 @@ export async function saveItinerary(_prev: ActionState, form: FormData): Promise
   refresh();
   return { ok: true, message: `Đã lưu lịch trình ${parsed.data.length} ngày.` };
 }
+
+/** One-click switches on the tour board: "featured" (Best selling on the home page) and "active" (shown on the site). */
+export async function setServiceFlag(id: string, flag: "featured" | "active", value: boolean): Promise<ActionState> {
+  const auth = await guard("services");
+  if (!auth.user) return { message: auth.error };
+  if (flag !== "featured" && flag !== "active") return { message: "Thao tác không hợp lệ." };
+  const [service] = await db.select({ type: schema.services.type }).from(schema.services).where(eq(schema.services.id, id));
+  if (!service) return { message: "Tour không tồn tại." };
+  if (flag === "featured" && value && service.type !== "tour") return { message: "Chỉ tour mới đặt nổi bật được." };
+  await db
+    .update(schema.services)
+    .set(flag === "featured" ? { featured: value } : { active: value })
+    .where(eq(schema.services.id, id));
+  updateTag(CATALOG_TAG);
+  await audit(auth.user.id, "update", "service", id, { [flag]: value });
+  refresh();
+  return { ok: true };
+}
+
+/** Delete from the board (no redirect). Tours that already have bookings are kept: hide them instead. */
+export async function removeService(id: string): Promise<ActionState> {
+  const auth = await guard("services");
+  if (!auth.user) return { message: auth.error };
+  const [{ n }] = await db.select({ n: count() }).from(schema.bookings).where(eq(schema.bookings.serviceId, id));
+  if (n) return { message: `Tour đã có ${n} lượt đăng ký nên không xóa được. Hãy bấm “Ẩn” để gỡ khỏi website.` };
+  const deleted = await db.delete(schema.services).where(eq(schema.services.id, id)).returning({ id: schema.services.id });
+  if (!deleted.length) return { message: "Tour không tồn tại." };
+  updateTag(CATALOG_TAG);
+  await audit(auth.user.id, "delete", "service", id);
+  refresh();
+  return { ok: true, message: "Đã xóa tour." };
+}

@@ -40,5 +40,41 @@ export function toCardData(locale: Locale, s: ServiceView): TourCardData {
 
 /** Destination filter options resolved to one language (keeps lib/destinations out of client bundles). */
 export const destinationOptions = (locale: Locale) =>
-  FILTER_DESTINATIONS.map((slug) => ({ slug, name: getDestination(slug)?.name[locale] ?? slug }));
+  FILTER_DESTINATIONS.map((slug) => ({ slug, name: getDestination(slug)?.name[locale] ?? slug, image: getDestination(slug)?.image ?? null }));
 
+
+/**
+ * Everything the hero search can suggest, in one language: the filter destinations (→ /tours?dest=), every tour
+ * (→ its page) and the service pages. `text` is what the query is matched against (names in all three languages
+ * for places, so "Hoi An" also finds "Hội An").
+ */
+export function searchIndex(
+  locale: Locale,
+  tours: TourCardData[],
+  services: { slug: string; name: string; short: string; image: string }[],
+): import("./search").SearchItem[] {
+  const base = `/${locale}`;
+  const counted = (slug: string) => tours.filter((t) => t.places.includes(slug)).length;
+  const places = FILTER_DESTINATIONS.map((slug) => {
+    const d = getDestination(slug);
+    const n = counted(slug);
+    return {
+      kind: "place" as const,
+      title: d?.name[locale] ?? slug,
+      sub: `${d?.tagline[locale] ?? ""}${n ? ` · ${n} tour` : ""}`,
+      href: `${base}/tours?dest=${slug}`,
+      image: d?.image ?? null,
+      text: d ? [d.name.en, d.name.vi, d.name.ko, d.tagline[locale], slug.replace(/-/g, " ")].join(" ") : slug,
+    };
+  });
+  const trips = tours.map((t) => ({
+    kind: "tour" as const,
+    title: t.name,
+    sub: [t.duration, t.placeNames.slice(0, 3).join(" · ")].filter(Boolean).join(" — "),
+    href: `${base}/tours/${t.id}`,
+    image: t.image ?? null,
+    text: [t.name, t.description, t.duration, ...t.placeNames, ...t.places.map((p) => [getDestination(p)?.name.en, getDestination(p)?.name.vi].join(" "))].join(" "),
+  }));
+  const extras = services.map((s) => ({ kind: "service" as const, title: s.name, sub: s.short, href: `${base}/services/${s.slug}`, image: s.image, text: `${s.name} ${s.short}` }));
+  return [...places, ...trips, ...extras];
+}
