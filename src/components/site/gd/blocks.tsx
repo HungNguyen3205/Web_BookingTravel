@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -30,7 +31,7 @@ export function GdPageHero({
   return (
     <section className="gd-phero">
       <div className="gd-phero-bg" aria-hidden="true">
-        <Image src={`/images/${image}`} alt="" fill priority sizes="100vw" />
+        <Image src={imgPath(image)} alt="" fill priority sizes="100vw" />
       </div>
       <div className="gd-wrap">
         {crumbs && (
@@ -90,7 +91,7 @@ export function GdCta({ locale, settings, image = "places/hoi-an-river.jpg" }: {
     <>
       <section className="gd-cta">
         <div className="gd-cta-bg" aria-hidden="true">
-          <Image src={`/images/${image}`} alt="" fill sizes="100vw" />
+          <Image src={imgPath(image)} alt="" fill sizes="100vw" />
         </div>
         <div className="gd-wrap">
           <p className="gd-kicker is-center is-light">{t("Ready when you are", "Sẵn sàng khi quý khách cần", "언제든 준비되어 있어요")}</p>

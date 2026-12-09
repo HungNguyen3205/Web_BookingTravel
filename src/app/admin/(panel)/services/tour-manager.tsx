@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Link from "next/link";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import type { TourBoardRow } from "@/lib/admin/bookings";
@@ -148,7 +149,7 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
             <article key={t.id} className={`tm-card adm-rise${t.active ? "" : " is-off"}`} style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
               <div className="tm-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
-                <img src={`/images/${t.photo}`} alt="" loading="lazy" />
+                <img src={imgPath(t.photo)} alt="" loading="lazy" />
                 <button
                   type="button"
                   className={`tm-star${t.featured ? " is-on" : ""}`}

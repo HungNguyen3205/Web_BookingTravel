@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import type { Metadata } from "next";
 import { BRAND, isLocale, ogLocales, type Locale } from "./i18n";
 import { ADDRESS, FACEBOOK_URL, siteUrl } from "./market";
@@ -6,7 +7,7 @@ import { ADDRESS, FACEBOOK_URL, siteUrl } from "./market";
 export function pageMeta(lang: string, path: string, title: string, description: string, image?: string): Metadata {
   const locale: Locale = isLocale(lang) ? lang : "en";
   // pages without their own photo share the Golden Bridge "Đà Nẵng" card (1200×630)
-  const shareImage = image ? { url: image.startsWith("/") ? image : `/images/${image}`, alt: title } : { url: "/images/og-da-nang.jpg", width: 1200, height: 630, alt: title };
+  const shareImage = image ? { url: imgPath(image), alt: title } : { url: "/images/og-da-nang.jpg", width: 1200, height: 630, alt: title };
   return {
     title,
     description,
@@ -65,7 +66,7 @@ export function tourJsonLd(
     name: service.name,
     description: service.description,
     url: `${siteUrl}/${locale}/tours/${service.id}`,
-    image: `${siteUrl}/images/${service.image}`,
+    image: `${siteUrl}${imgPath(service.image)}`,
     provider: {
       "@type": "TravelAgency",
       name: BRAND,

@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import type { Catalog } from "@/lib/catalog";
@@ -106,7 +107,7 @@ export function AboutPageView({ locale, settings, tourCount }: { locale: Locale;
             />
             <figcaption>
               <span className="ab-sign">Lâm</span>
-              <small>{t("Team Leader · Da Nang Private Driver-Guide", "Team Leader · Da Nang Private Driver-Guide", "팀 리더 · Da Nang Private Driver-Guide")}</small>
+              <small>{t("Team Leader · Da Nang Private Driver-Guide", "Trưởng nhóm · Da Nang Private Driver-Guide", "팀 리더 · Da Nang Private Driver-Guide")}</small>
             </figcaption>
           </figure>
         </div>
@@ -180,7 +181,7 @@ export function AboutPageView({ locale, settings, tourCount }: { locale: Locale;
               <li key={p.slug} className={`is-${i % 3}`}>
                 <Link href={`${tours}?dest=${p.slug}`} className="ab-postcard">
                   <span className="ab-postcard-img">
-                    <Image src={`/images/${p.image}`} alt="" fill sizes="(max-width: 720px) 80vw, 360px" />
+                    <Image src={imgPath(p.image)} alt="" fill sizes="(max-width: 720px) 80vw, 360px" />
                   </span>
                   <span className="ab-stamp" aria-hidden="true">
                     <Icon name="pin" />

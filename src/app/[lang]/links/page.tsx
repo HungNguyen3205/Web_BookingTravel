@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -107,7 +108,7 @@ async function Links({ params }: Pick<PageProps<"/[lang]/links">, "params">) {
           {featured.map((s) => (
             <Link key={s.id} href={href(locale, "tours", `/${s.id}`)} className="bio-tour">
               <span className="bio-thumb">
-                <Image src={`/images/${s.image}`} alt="" fill sizes="80px" />
+                <Image src={imgPath(s.image)} alt="" fill sizes="80px" />
               </span>
               <span>
                 <b>{s.name}</b>

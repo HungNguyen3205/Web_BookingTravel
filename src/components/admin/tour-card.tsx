@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Link from "next/link";
 import type { TourBoardRow } from "@/lib/admin/bookings";
 import { formatDate, money } from "@/lib/admin/labels";
@@ -9,7 +10,7 @@ export function TourCard({ tour: t, index = 0, editable = false }: { tour: TourB
     <article className="adm-tour adm-rise flex flex-col" style={{ animationDelay: `${index * 70}ms` }}>
       <div className="adm-photo">
         {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
-        <img src={`/images/${serviceImage(t.id, t.image)}`} alt="" loading="lazy" />
+        <img src={imgPath(serviceImage(t.id, t.image))} alt="" loading="lazy" />
         <span className="absolute left-4 top-4 z-10 rounded-full bg-night/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold-light backdrop-blur">
           {t.type === "tour" ? "Tour" : "Xe / đưa đón"}
         </span>

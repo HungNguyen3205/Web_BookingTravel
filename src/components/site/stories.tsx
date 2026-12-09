@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -217,7 +218,7 @@ function StoryCard({
           <video
             ref={video}
             src={s.video}
-            poster={`/images/${s.poster}`}
+            poster={imgPath(s.poster)}
             muted
             loop
             playsInline
@@ -226,7 +227,7 @@ function StoryCard({
             onPause={() => setPlaying(false)}
           />
         ) : (
-          <Image src={`/images/${s.poster}`} alt="" fill sizes="(max-width: 650px) 78vw, 340px" className="kenburns" />
+          <Image src={imgPath(s.poster)} alt="" fill sizes="(max-width: 650px) 78vw, 340px" className="kenburns" />
         )}
       </div>
       <div className="story-shade" />

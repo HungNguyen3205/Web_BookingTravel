@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 
@@ -110,7 +111,7 @@ export function Orbit({ images }: { images: string[] }) {
       <div className="orbit">
         {images.map((src, i) => (
           <span key={src + i} style={cssVars({ "--i": i })}>
-            <Image src={`/images/${src}`} alt="" width={120} height={120} sizes="120px" />
+            <Image src={imgPath(src)} alt="" width={120} height={120} sizes="120px" />
           </span>
         ))}
       </div>

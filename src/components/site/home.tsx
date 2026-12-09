@@ -16,6 +16,8 @@ import { viewHero, viewServices } from "@/lib/views";
 import { GdCta, GdHead } from "./gd/blocks";
 import { ConsultWizard } from "./gd/consult-wizard";
 import { GdTourCard } from "./gd/tour-card";
+import { TourRail } from "./gd/tour-rail";
+import { VideoReel } from "./video-reel";
 import { Icon, type IconName } from "./icons";
 import { GuidePhoto } from "./guide/photo";
 import { GuideCinema } from "./guide/cinema";
@@ -56,10 +58,18 @@ export async function Home({ locale }: { locale: Locale }) {
   const cards = services.map((s) => toCardData(locale, s));
   // Multi-day journeys first, longest to shortest (6D5N → 2D1N), then the day tours in catalog order.
   const daysOf = (id: string) => customerTourById.get(id)?.days ?? 0;
-  const featured = (cards.some((c) => c.featured) ? cards.filter((c) => c.featured) : cards)
-    .map((c, i) => ({ c, i, d: daysOf(c.id) > 1 ? daysOf(c.id) : 0 }))
-    .sort((a, b) => b.d - a.d || a.i - b.i)
-    .map(({ c }) => c);
+  const longestFirst = (list: typeof cards) =>
+    list
+      .map((c, i) => ({ c, i, d: daysOf(c.id) > 1 ? daysOf(c.id) : 0 }))
+      .sort((a, b) => b.d - a.d || a.i - b.i)
+      .map(({ c }) => c);
+  // Three rows (owner, 2026-12-09): best sellers on top (only the first 2 starred tours, in admin order), then
+  // multi-day journeys and day tours, each scrolling sideways.
+  const rails = [
+    { key: "best", list: cards.filter((c) => c.featured).slice(0, 2), title: t("Best sellers", "Tour bán chạy", "베스트셀러"), query: "?cat=best" },
+    { key: "multi", list: longestFirst(cards.filter((c) => c.category === "multi")), title: t("Multi-day journeys", "Tour theo ngày đêm", "숙박 투어"), query: "?cat=multi" },
+    { key: "day", list: cards.filter((c) => c.category === "day" && c.id !== "custom"), title: t("Day tours", "Tour trong ngày", "데이 투어"), query: "?cat=day" },
+  ].filter((r) => r.list.length > 0);
   const { hero, description } = viewHero(locale, settings);
   const links = contactLinks(settings);
   const tours = href(locale, "tours");
@@ -224,11 +234,28 @@ export async function Home({ locale }: { locale: Locale }) {
               </Link>
             }
           />
-          <div className="gd-cards">
-            {featured.map((tour) => (
-              <GdTourCard key={tour.id} locale={locale} tour={tour} />
-            ))}
-          </div>
+          {rails.map((r) => (
+            <TourRail
+              key={r.key}
+              variant={r.key === "best" ? "best" : undefined}
+              title={r.title}
+              count={r.list.length}
+              more={{ href: tours + r.query, label: t("See all", "Xem tất cả", "전체 보기") }}
+              prev={t("Previous", "Trước", "이전")}
+              next={t("Next", "Tiếp", "다음")}
+            >
+              {r.list.map((tour) => (
+                <GdTourCard key={tour.id} locale={locale} tour={tour} />
+              ))}
+            </TourRail>
+          ))}
+        </div>
+      </section>
+
+      {/* ---------- videos ---------- */}
+      <section className="video-sec" id="videos">
+        <div className="section">
+          <VideoReel locale={locale} />
         </div>
       </section>
 

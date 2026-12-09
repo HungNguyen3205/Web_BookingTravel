@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import { startTransition, useActionState, useState } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
 import { Alert, Button, Card, Field, Input, Select, Textarea } from "@/components/admin/ui";
@@ -83,13 +84,14 @@ export function ServiceForm({ values, images }: { values: ServiceValues; images:
             <div className="flex flex-wrap items-center gap-5 p-5">
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- small admin preview of a local file
-                <img src={`/images/${image}`} alt="" className="h-28 w-28 rounded-2xl border border-line object-cover" />
+                <img src={imgPath(image)} alt="" className="h-28 w-28 rounded-2xl border border-line object-cover" />
               ) : (
                 <div className="grid h-28 w-28 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">Chưa có ảnh</div>
               )}
               <Field label="Tệp ảnh trong /public/images" error={e.image} className="min-w-60 flex-1">
                 <Select name="image" value={image} onChange={(ev) => setImage(ev.target.value)}>
                   <option value="">— Không có —</option>
+                  {image && !images.includes(image) && <option value={image}>Ảnh đã lưu trong cơ sở dữ liệu</option>}
                   {images.map((f) => (
                     <option key={f} value={f}>
                       {f}

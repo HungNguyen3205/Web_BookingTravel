@@ -35,3 +35,6 @@ export function slugify(text: string) {
       .slice(0, 60) || "photo"
   );
 }
+
+/** A stored image reference → its URL: "places/hue.jpg" lives in /public/images, "/media/…" is a photo in the database. */
+export const imgPath = (p: string) => (p.startsWith("/") || /^https?:/.test(p) ? p : `/images/${p}`);

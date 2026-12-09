@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -150,7 +151,7 @@ export function HeroSearch({ locale, items }: { locale: Locale; items: SearchIte
                     onPointerEnter={() => setHi(i)}
                     onClick={() => setOpen(false)}
                   >
-                    <span className="hs-thumb">{item.image ? <Image src={`/images/${item.image}`} alt="" width={48} height={48} /> : <i>✦</i>}</span>
+                    <span className="hs-thumb">{item.image ? <Image src={imgPath(item.image)} alt="" width={48} height={48} /> : <i>✦</i>}</span>
                     <span className="hs-text">
                       <b>{item.title}</b>
                       <small>{item.sub}</small>

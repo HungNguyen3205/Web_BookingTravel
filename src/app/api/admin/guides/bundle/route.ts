@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { AuthError, audit, requireAction } from "@/lib/auth/dal";
 import { exportGuideBundle, importGuideBundle } from "@/lib/guide-bundle";
+import { CATALOG_TAG } from "@/lib/catalog";
 import { GUIDES_TAG } from "@/lib/guides";
 
 /** Admin → Điểm đến: download every destination photo as one file (backup / move to another server)… */
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
   try {
     const result = await importGuideBundle(new Uint8Array(await file.arrayBuffer()), { overwrite: form.get("overwrite") === "on" });
     revalidateTag(GUIDES_TAG, { expire: 0 });
+    revalidateTag(CATALOG_TAG, { expire: 0 }); // tour cover photos
     await audit(user.id, "import", "guide_bundle", null, result);
     return Response.json({ ok: true, ...result });
   } catch (e) {

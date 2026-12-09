@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import { startTransition, useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { submitBooking, type BookingState } from "@/app/[lang]/actions";
@@ -494,7 +495,7 @@ export function TripStudio({ locale, minDate, services, whatsapp, zalo, phone }:
                       onClick={() => toggleDestination(card.id)}
                     >
                       <span className="postcard-thumb">
-                        <Image src={`/images/${card.image}`} alt="" fill sizes="120px" />
+                        <Image src={imgPath(card.image)} alt="" fill sizes="120px" />
                       </span>
                       <span className="postcard-label">
                         {card.label[locale]}

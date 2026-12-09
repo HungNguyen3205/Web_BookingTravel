@@ -6,6 +6,8 @@
  *   url:  a public link (Wikimedia Commons, Google Drive…), with the credit its licence requires
  * The admin can change every text and photo later (Admin → Điểm đến).
  */
+import { moreSpots } from "./guide-data-more";
+
 type L = { en: string; vi: string; ko: string };
 export type ImageSource = { file?: string; url?: string; credit?: string };
 export type SpotSeed = { name: L; kicker: L; body: L; image: ImageSource };
@@ -356,3 +358,6 @@ export const guideSeeds: GuideSeed[] = [
     ],
   },
 ];
+
+// The second wave of stops goes after the first, so each stop keeps its position (= its photo file number).
+for (const g of guideSeeds) g.spots.push(...(moreSpots[g.id] ?? []));

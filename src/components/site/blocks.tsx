@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -34,7 +35,7 @@ export function PageHero({
     <section className={`page-hero${image ? " has-image" : ""}`}>
       {image && (
         <div className="page-hero-media" aria-hidden="true" data-parallax=".08">
-          <Image src={`/images/${image}`} alt="" fill priority sizes="100vw" />
+          <Image src={imgPath(image)} alt="" fill priority sizes="100vw" />
         </div>
       )}
       <div className="page-hero-art" aria-hidden="true" />

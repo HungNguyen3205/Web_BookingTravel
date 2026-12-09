@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -176,7 +177,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                       </div>
                       {stop.image ? (
                         <span className="gd-tl-img">
-                          <Image src={`/images/${stop.image}`} alt={stop.name} fill sizes="(max-width: 720px) 80vw, 130px" />
+                          <Image src={imgPath(stop.image)} alt={stop.name} fill sizes="(max-width: 720px) 80vw, 130px" />
                         </span>
                       ) : null}
                     </li>
@@ -262,7 +263,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
               {related.map((o) => (
                 <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}`)}>
                   <div className="gd-mini-img">
-                    <Image src={`/images/${o.image}`} alt="" fill sizes="(max-width: 720px) 92vw, 300px" />
+                    <Image src={imgPath(o.image)} alt="" fill sizes="(max-width: 720px) 92vw, 300px" />
                   </div>
                   <div>
                     <small>{o.duration}</small>

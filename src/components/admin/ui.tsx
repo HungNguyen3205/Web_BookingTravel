@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import type { Tone } from "@/lib/admin/labels";
@@ -150,7 +151,7 @@ export function TravelHero({
   return (
     <section className="adm-hero adm-rise mb-8 px-6 py-8 sm:px-10 sm:py-10">
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative local banner */}
-      <img src={`/images/${image}`} alt="" />
+      <img src={imgPath(image)} alt="" />
       {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-gold-light">{eyebrow}</p>}
       <h1 className="mt-2 max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
       {description && <p className="mt-3 max-w-xl text-sm text-white/75 sm:text-base">{description}</p>}

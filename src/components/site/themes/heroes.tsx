@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { LightHero } from "../light-hero";
@@ -82,7 +83,7 @@ function Crossfade({ images, sizes }: { images: string[]; sizes: string }) {
   return (
     <div className="xfade" style={cssVars({ "--n": images.length })}>
       {images.map((src, i) => (
-        <Image key={src + i} src={`/images/${src}`} alt="" fill sizes={sizes} style={cssVars({ "--i": i })} priority={i === 0} />
+        <Image key={src + i} src={imgPath(src)} alt="" fill sizes={sizes} style={cssVars({ "--i": i })} priority={i === 0} />
       ))}
     </div>
   );

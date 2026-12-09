@@ -1,16 +1,20 @@
 // Shared by the admin (Điểm đến → Nhập gói ảnh) and scripts/guide-bundle.ts — no "server-only" marker.
 import { gunzipSync, gzipSync } from "node:zlib";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, not, or, like } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { seedGuides } from "@/db/guide-seed";
 
 /**
- * A "photo bundle" carries the destination photos from one database to another (local PC → server)
+ * A "photo bundle" carries the destination photos (and the tours' database cover photos) from one database to another (local PC → server)
  * without putting a single image in the code repository: one .json.gz file, uploaded once in the admin.
  */
 type BundleMedia = Omit<typeof schema.media.$inferSelect, "data" | "thumb" | "createdAt"> & { data: string; thumb: string };
 type BundleLink = { destination: string; spot: number | null; mediaId: string; artHasTitle?: boolean };
-type Bundle = { version: 1; media: BundleMedia[]; links: BundleLink[] };
+/** a tour whose photo is a database photo (services.image = /media/{id}/{slug}.webp) */
+type TourLink = { service: string; mediaId: string };
+type Bundle = { version: 1; media: BundleMedia[]; links: BundleLink[]; tours?: TourLink[] };
+
+const mediaIdOf = (image: string | null) => image?.match(/^\/media\/([0-9a-f]{16})\//)?.[1];
 
 export async function exportGuideBundle(): Promise<Uint8Array> {
   const dests = await db.select({ id: schema.destinations.id, artId: schema.destinations.artId, artHasTitle: schema.destinations.artHasTitle }).from(schema.destinations);
@@ -19,7 +23,11 @@ export async function exportGuideBundle(): Promise<Uint8Array> {
     ...dests.filter((d) => d.artId).map((d) => ({ destination: d.id, spot: null, mediaId: d.artId!, artHasTitle: d.artHasTitle })),
     ...spots.filter((s) => s.mediaId).map((s) => ({ destination: s.destination, spot: s.spot, mediaId: s.mediaId! })),
   ];
-  const ids = [...new Set(links.map((l) => l.mediaId))];
+  const tours: TourLink[] = (await db.select({ id: schema.services.id, image: schema.services.image }).from(schema.services)).flatMap((t) => {
+    const mediaId = mediaIdOf(t.image);
+    return mediaId ? [{ service: t.id, mediaId }] : [];
+  });
+  const ids = [...new Set([...links, ...tours].map((l) => l.mediaId))];
   const rows = ids.length ? await db.select().from(schema.media).where(inArray(schema.media.id, ids)) : [];
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- createdAt is dropped on purpose
   const media = rows.map(({ data, thumb, createdAt, ...rest }) => ({
@@ -27,7 +35,7 @@ export async function exportGuideBundle(): Promise<Uint8Array> {
     data: Buffer.from(data).toString("base64"),
     thumb: Buffer.from(thumb).toString("base64"),
   }));
-  return gzipSync(JSON.stringify({ version: 1, media, links } satisfies Bundle));
+  return gzipSync(JSON.stringify({ version: 1, media, links, tours } satisfies Bundle));
 }
 
 /**
@@ -70,6 +78,15 @@ export async function importGuideBundle(gz: Uint8Array, { overwrite = false } = 
         .returning({ id: schema.destinationSpots.id });
       attached += r.length;
     }
+  }
+  for (const t of bundle.tours ?? []) {
+    const m = bundle.media.find((x) => x.id === t.mediaId);
+    if (!m) continue;
+    const image = `/media/${m.id}/${m.slug}.webp`;
+    // a tour keeps a database photo the admin chose, unless overwriting
+    const base = eq(schema.services.id, t.service);
+    const where = overwrite ? base : and(base, or(isNull(schema.services.image), not(like(schema.services.image, "/media/%"))));
+    attached += (await db.update(schema.services).set({ image }).where(where).returning({ id: schema.services.id })).length;
   }
   return { photos: bundle.media.length, attached };
 }

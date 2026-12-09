@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -64,7 +65,7 @@ export function TourCard({
       <Link href={href(locale, "tours", `/${s.id}`)} className="card-link" aria-label={s.name} />
       <div className="card-media">
         <Image
-          src={`/images/${s.image}`}
+          src={imgPath(s.image)}
           alt={`${s.name} — ${s.duration}`}
           fill
           sizes="(max-width: 650px) 92vw, (max-width: 1100px) 46vw, 440px"

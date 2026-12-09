@@ -1,25 +1,30 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { matches } from "@/lib/search";
 import type { TourCardData } from "@/lib/tour-catalog";
 import { categoryLabels, nightsLabel, type DurationFilter } from "@/lib/tour-categories";
+import { PosterPicker, type DestinationPoster } from "./poster-picker";
 import { RouteMap } from "./route-map";
 import { GdTourCard } from "./tour-card";
+import { Icon } from "../icons";
 
 
 /**
- * /tours: a sky hero with an illustrated route map (its pins filter the list), duration chips (day tours, multi-day,
+ * /tours: a sky hero with the destination posters (each filters the list; the illustrated route map is the fallback when
+ * no poster is stored), duration chips (day tours, multi-day,
  * then each length 2D1N … 6D5N) + destination select, then the cards. Filters live in the URL so a filtered list can be shared.
  */
 export function TourExplorer({
   locale,
   tours,
   destinations,
+  posters = [],
   initialDuration,
   initialDest,
   initialQuery = "",
@@ -28,6 +33,7 @@ export function TourExplorer({
   locale: Locale;
   tours: TourCardData[];
   destinations: { slug: string; name: string; image: string | null }[];
+  posters?: DestinationPoster[];
   initialDuration: DurationFilter;
   initialDest: string;
   initialQuery?: string;
@@ -42,7 +48,7 @@ export function TourExplorer({
   const sync = (nextDur: DurationFilter, nextDest: string, nextQuery = query) => {
     const params = new URLSearchParams();
     if (nextQuery) params.set("q", nextQuery);
-    if (nextDur === "day" || nextDur === "multi") params.set("cat", nextDur);
+    if (nextDur === "day" || nextDur === "multi" || nextDur === "best") params.set("cat", nextDur);
     else if (nextDur !== "all") params.set("days", nextDur);
     if (nextDest) params.set("dest", nextDest);
     const qs = params.toString();
@@ -73,13 +79,14 @@ export function TourExplorer({
   const byQuery = query ? tours.filter((tour) => matches([tour.name, tour.description, tour.duration, ...tour.placeNames, ...tour.places.map((p) => p.replace(/-/g, " "))].join(" "), query)) : tours;
   const byDest = dest ? byQuery.filter((tour) => tour.places.includes(dest)) : byQuery;
   const fits = (tour: TourCardData, d: DurationFilter) =>
-    d === "all" ? tour.category !== "transfer" : d === "day" || d === "multi" ? tour.category === d : tour.days === Number(d);
+    d === "all" ? tour.category !== "transfer" : d === "best" ? tour.featured && tour.category !== "transfer" : d === "day" || d === "multi" ? tour.category === d : tour.days === Number(d);
   const shown = byDest.filter((tour) => fits(tour, dur));
   const count = (d: DurationFilter) => byDest.filter((tour) => fits(tour, d)).length;
   // one chip per length that exists in the catalog (2D1N … 6D5N), so a chip never leads to an empty list
   const lengths = [...new Set(tours.map((tour) => tour.days).filter((d): d is number => d != null && d > 1))].sort((a, b) => a - b);
   const options: [DurationFilter, string][] = [
     ["all", t("All", "Tất cả", "전체")],
+    ["best", t("Best selling", "Bán chạy", "베스트셀러")],
     ["day", categoryLabels.day[locale]],
     ["multi", t("Multi-day", "Nhiều ngày", "다일")],
     ...lengths.map((d) => [String(d) as DurationFilter, nightsLabel(d)[locale]] as [DurationFilter, string]),
@@ -95,20 +102,17 @@ export function TourExplorer({
         </div>
         <div className="gd-wrap gd-thero-grid">
           <div className="gd-thero-copy">{intro}</div>
-          <RouteMap locale={locale} names={names} counts={perPlace} active={dest} onPick={pickFromMap} />
+          {posters.length > 0 ? (
+            <PosterPicker locale={locale} posters={posters} counts={perPlace} active={dest} onPick={pickFromMap} />
+          ) : (
+            <RouteMap locale={locale} names={names} counts={perPlace} active={dest} onPick={pickFromMap} />
+          )}
         </div>
       </section>
 
       <div className="gd-filters">
         <div className="gd-wrap">
-          <div className="gd-chips" role="group" aria-label={t("Tour length", "Thời lượng tour", "투어 기간")}>
-            {options.map(([id, label]) => (
-              <button key={id} type="button" className="gd-chip" aria-pressed={dur === id} onClick={() => chooseDur(id)}>
-                {label}
-                <span>{count(id)}</span>
-              </button>
-            ))}
-          </div>
+          <FilterDock options={options} value={dur} count={count} onChange={chooseDur} label={t("Tour length", "Thời lượng tour", "투어 기간")} />
           <DestPicker locale={locale} value={dest} options={destinations} counts={perPlace} total={tours.length} onChange={chooseDest} />
         </div>
       </div>
@@ -245,7 +249,7 @@ function DestPicker({
                 onClick={() => pick(o.slug)}
               >
                 <span className="gd-dest-thumb" aria-hidden="true">
-                  {o.image ? <Image src={`/images/${o.image}`} alt="" width={44} height={44} /> : <i>✦</i>}
+                  {o.image ? <Image src={imgPath(o.image)} alt="" width={44} height={44} /> : <i>✦</i>}
                 </span>
                 <span className="gd-dest-name">{o.name}</span>
                 <small>{t(`${n} tours`, `${n} tour`, `${n}개`)}</small>
@@ -257,6 +261,77 @@ function DestPicker({
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * The filter "dock": All · ★ Best selling | ☀ Day tours · ☾ Multi-day | 2D1N … with one moon dot per night.
+ * A gold pill glides to the chosen filter.
+ */
+function FilterDock({
+  options,
+  value,
+  count,
+  onChange,
+  label,
+}: {
+  options: [DurationFilter, string][];
+  value: DurationFilter;
+  count: (d: DurationFilter) => number;
+  onChange: (d: DurationFilter) => void;
+  label: string;
+}) {
+  const dock = useRef<HTMLDivElement>(null);
+  const [glow, setGlow] = useState<CSSProperties>({ opacity: 0 });
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const btn = dock.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!btn) return setGlow({ opacity: 0 });
+      setGlow({ opacity: 1, width: btn.offsetWidth, height: btn.offsetHeight, transform: `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)` });
+      // keep the chosen chip visible inside the dock (mobile) without scrolling the page
+      const el = dock.current!;
+      if (btn.offsetLeft < el.scrollLeft) el.scrollLeft = btn.offsetLeft - 8;
+      else if (btn.offsetLeft + btn.offsetWidth > el.scrollLeft + el.clientWidth) el.scrollLeft = btn.offsetLeft + btn.offsetWidth - el.clientWidth + 8;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [value]);
+
+  const firstLength = options.find(([id]) => /^\d+$/.test(id))?.[0];
+  const glyph = (id: DurationFilter) =>
+    id === "all" ? "✦" : id === "best" ? "★" : id === "day" ? <Icon name="sun" /> : id === "multi" ? "☾" : null;
+
+  return (
+    <div className="gd-dock" role="group" aria-label={label} ref={dock}>
+      <span className="gd-dock-glow" style={glow} aria-hidden="true" />
+      {options.map(([id, text]) => {
+        const nights = /^\d+$/.test(id) ? Number(id) - 1 : 0;
+        const g = glyph(id);
+        return (
+          <Fragment key={id}>
+            {(id === "day" || id === firstLength) && <i className="gd-dock-sep" aria-hidden="true" />}
+            <button type="button" className={`gd-dock-btn is-${/^\d+$/.test(id) ? "len" : id}`} aria-pressed={value === id} onClick={() => onChange(id)}>
+              {g && (
+                <span className="gd-dock-ico" aria-hidden="true">
+                  {g}
+                </span>
+              )}
+              <span>{text}</span>
+              {nights > 0 && (
+                <span className="gd-dock-moons" aria-hidden="true">
+                  {Array.from({ length: nights }, (_, i) => (
+                    <i key={i} />
+                  ))}
+                </span>
+              )}
+              <span className="gd-dock-n">{count(id)}</span>
+            </button>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

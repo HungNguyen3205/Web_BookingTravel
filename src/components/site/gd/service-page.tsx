@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import type { Catalog } from "@/lib/catalog";
@@ -82,7 +83,7 @@ export function ServicePageView({
           <div className="sv-collage" aria-hidden="true">
             {page.photos.map((src, i) => (
               <figure key={src} className={`sv-polaroid is-${i}`}>
-                <Image src={`/images/${src}`} alt="" fill sizes={i === 0 ? "(max-width: 1020px) 70vw, 380px" : "(max-width: 1020px) 40vw, 220px"} priority={i === 0} />
+                <Image src={imgPath(src)} alt="" fill sizes={i === 0 ? "(max-width: 1020px) 70vw, 380px" : "(max-width: 1020px) 40vw, 220px"} priority={i === 0} />
               </figure>
             ))}
           </div>
@@ -382,7 +383,7 @@ function Tickets({ locale }: { locale: Locale }) {
             {TICKET_STUBS.map((s, i) => (
               <li key={s.image} className="sv-stub" style={{ ["--i" as string]: i }}>
                 <span className="sv-stub-img">
-                  <Image src={`/images/${s.image}`} alt="" fill sizes="120px" />
+                  <Image src={imgPath(s.image)} alt="" fill sizes="120px" />
                 </span>
                 <span className="sv-stub-text">
                   <small>{s.place[locale]}</small>

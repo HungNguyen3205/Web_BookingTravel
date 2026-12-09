@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { translator, type Locale } from "@/lib/i18n";
@@ -7,7 +8,7 @@ import type { DayView } from "@/lib/views";
 import { cssVars } from "./hero-art";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const src = (d: DayView) => `/images/${d.image}`;
+const src = (d: DayView) => imgPath(d.image);
 
 /** Signature tour: clickable day stops plus a detail panel that auto-advances while visible. */
 export function Journey({ locale, days, unit = "day" }: { locale: Locale; days: DayView[]; unit?: "day" | "stop" }) {

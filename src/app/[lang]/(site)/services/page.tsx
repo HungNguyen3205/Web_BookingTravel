@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -82,7 +83,7 @@ async function ServicesIndex({ params }: Pick<PageProps<"/[lang]/services">, "pa
                 <li key={slug} style={{ ["--i" as string]: i }}>
                   <Link className="sv-index-card" href={href(locale, "services", `/${slug}`)}>
                     <span className="sv-index-img">
-                      <Image src={`/images/${p.photos[0]}`} alt="" fill sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 300px" priority={i < 2} />
+                      <Image src={imgPath(p.photos[0])} alt="" fill sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 300px" priority={i < 2} />
                     </span>
                     <span className="sv-index-body">
                       <span className="sv-promise-ico">

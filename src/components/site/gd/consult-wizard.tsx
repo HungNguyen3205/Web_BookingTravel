@@ -1,5 +1,6 @@
 "use client";
 
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import { useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { submitBooking, type BookingState } from "@/app/[lang]/actions";
@@ -203,7 +204,7 @@ export function ConsultWizard({
         {FLOATERS.map((f, i) => (
           <figure key={f.src} className={`cw-float is-${i}`}>
             <span>
-              <Image src={`/images/${f.src}`} alt="" fill sizes="120px" />
+              <Image src={imgPath(f.src)} alt="" fill sizes="120px" />
             </span>
             <figcaption>{t(...f.label)}</figcaption>
           </figure>

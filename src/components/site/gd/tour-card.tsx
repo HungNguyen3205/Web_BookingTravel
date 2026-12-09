@@ -1,3 +1,4 @@
+import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
 import { translator, type Locale } from "@/lib/i18n";
@@ -14,7 +15,7 @@ export function GdTourCard({ locale, tour, priority = false }: { locale: Locale;
     <article className="gd-card">
       <div className="gd-card-media">
         <Image
-          src={`/images/${tour.image}`}
+          src={imgPath(tour.image)}
           alt=""
           fill
           priority={priority}

@@ -7,13 +7,13 @@ export type TourCategory = (typeof TOUR_CATEGORIES)[number];
 export const VISIBLE_TOUR_CATEGORIES: readonly TourCategory[] = ["multi", "day"];
 
 /**
- * Duration filter on /tours and in the header menu: "day" (same-day tours), "multi" (all multi-day) or a day count
- * ("2" … "6"). Lives in the URL as ?cat=day|multi or ?days=N.
+ * Duration filter on /tours and in the header menu: "day" (same-day tours), "multi" (all multi-day), "best" (tours starred
+ * Best selling in the admin) or a day count ("2" … "6"). Lives in the URL as ?cat=day|multi|best or ?days=N.
  */
-export type DurationFilter = "all" | "day" | "multi" | `${number}`;
+export type DurationFilter = "all" | "day" | "multi" | "best" | `${number}`;
 export const parseDuration = (cat: unknown, days: unknown): DurationFilter => {
   if (typeof days === "string" && /^[2-9]$/.test(days)) return days as `${number}`;
-  if (cat === "day" || cat === "multi") return cat;
+  if (cat === "day" || cat === "multi" || cat === "best") return cat;
   return "all";
 };
 /** "2N1Đ" / "2D1N" / "1박 2일" */

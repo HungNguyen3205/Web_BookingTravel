@@ -6,6 +6,7 @@ import { GdCta } from "@/components/site/gd/blocks";
 import { TourExplorer } from "@/components/site/gd/tour-explorer";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
+import { getGuideViews } from "@/lib/guides";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { href, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
@@ -41,12 +42,14 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
   if (!isLocale(lang)) notFound();
   const query = await searchParams;
   await connection();
-  const catalog = await getCatalog();
   const locale: Locale = lang;
+  const [catalog, guides] = await Promise.all([getCatalog(), getGuideViews(locale)]);
   const t = translator(locale);
   const tours = viewServices(locale, catalog.services).map((s) => toCardData(locale, s));
   const duration = parseDuration(query.cat, query.days);
   const dest = isFilterDestination(query.dest) ? query.dest : "";
+  // Hero: the destination posters (guides with a poster or stop photo), each one a tour filter.
+  const posters = guides.flatMap((g) => (g.cover && isFilterDestination(g.id) ? [{ slug: g.id, name: g.name, photo: g.cover }] : []));
 
   const stats: [string, string][] = [
     [String(tours.length), t("Private journeys", "Hành trình riêng", "프라이빗 여행")],
@@ -62,6 +65,7 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
         locale={locale}
         tours={tours}
         destinations={destinationOptions(locale)}
+        posters={posters}
         initialDuration={duration}
         initialDest={dest}
         initialQuery={typeof query.q === "string" ? query.q.trim().slice(0, 120) : ""}
@@ -81,9 +85,9 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
             </h1>
             <p className="gd-thero-lead">
               {t(
-                "From the misty Hai Van Pass to Hoi An's lantern river — your own car, your own driver-guide, at your own pace. Pick a route on the map, or let us draw a new one just for you.",
-                "Từ đèo Hải Vân mờ sương đến dòng sông đèn lồng Hội An — xe riêng, tài xế kiêm HDV riêng, nhịp đi của riêng quý khách. Chọn một điểm trên bản đồ, hoặc để chúng tôi vẽ cho quý khách một hành trình mới.",
-                "안개 낀 하이반 고개부터 등불이 흐르는 호이안까지 — 전용 차량과 전담 드라이버 가이드, 나만의 속도로. 지도에서 장소를 고르거나 새로운 여정을 요청하세요.",
+                "From the misty Hai Van Pass to Hoi An's lantern river — your own car, your own driver-guide, at your own pace. Pick a destination, or let us plan a new route just for you.",
+                "Từ đèo Hải Vân mờ sương đến dòng sông đèn lồng Hội An — xe riêng, tài xế kiêm HDV riêng, nhịp đi của riêng quý khách. Chọn một điểm đến, hoặc để chúng tôi thiết kế cho quý khách một hành trình mới.",
+                "안개 낀 하이반 고개부터 등불이 흐르는 호이안까지 — 전용 차량과 전담 드라이버 가이드, 나만의 속도로. 여행지를 고르거나 새로운 여정을 요청하세요.",
               )}
             </p>
             <dl className="gd-thero-stats">
