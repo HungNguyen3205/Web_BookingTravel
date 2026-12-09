@@ -47,13 +47,17 @@ body {
   background:
     radial-gradient(ellipse at 30% -10%, #1c3b6b 0%, transparent 60%),
     linear-gradient(180deg, #06152b 0%, #0b1e3a 100%);
-  position: relative;
-  overflow: hidden;
+  /* no "position" here: it would override Tailwind's sticky (unlayered CSS beats utilities) and the
+     sidebar would scroll away with the page. sticky already anchors the ::after glow.
+     Capped at the screen height and scrollable, so the opened phone menu never runs off-screen. */
+  max-height: 100svh;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .adm-side::after {
   content: "";
   position: absolute;
-  inset: auto -40px -60px -40px;
+  inset: auto -40px 0 -40px;
   height: 180px;
   background: radial-gradient(ellipse at 50% 100%, #c9a45c33, transparent 65%);
   pointer-events: none;

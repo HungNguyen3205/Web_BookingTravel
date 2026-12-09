@@ -210,7 +210,13 @@ export async function GuideDetail({ locale, guide, others }: { locale: Locale; g
         </section>
       )}
 
-      <section className="gd-sec is-navy">
+      <section className="gd-sec is-navy go-sec">
+        {/* this destination's own picture, blurred behind the "keep exploring" cards */}
+        {(guide.cover ?? guide.spots.find((s) => s.photo)?.photo) && (
+          <div className="go-bg" aria-hidden="true">
+            <GuidePhoto photo={(guide.cover ?? guide.spots.find((s) => s.photo)?.photo)!} sizes="60vw" decorative className="go-bg-img" />
+          </div>
+        )}
         <div className="gd-wrap">
           <p className="gd-kicker is-light">{t("Keep exploring", "Khám phá tiếp", "계속 둘러보기")}</p>
           <div className="go-grid">

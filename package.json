@@ -11,12 +11,12 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "user:password": "tsx --env-file-if-exists=.env scripts/set-password.ts",
-    "guides:images": "tsx --env-file-if-exists=.env scripts/import-guide-images.ts",
-    "guides:bundle": "tsx --env-file-if-exists=.env scripts/guide-bundle.ts"
+    "user:password": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/set-password.ts",
+    "guides:images": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/import-guide-images.ts",
+    "guides:bundle": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/guide-bundle.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

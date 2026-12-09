@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { BRAND, LOCALE_COOKIE, localeNames, locales, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { SERVICE_SLUGS, serviceNav } from "@/lib/service-nav";
+import { nightsLabel } from "@/lib/tour-categories";
 
 type Item = { to: string; label: string; note?: string };
 
@@ -111,6 +112,15 @@ export function Header({ locale }: { locale: Locale }) {
     note: serviceNav[slug].short[locale],
   }));
   const allServices: Item = { to: href(locale, "services"), label: t("All services", "Xem tất cả dịch vụ", "전체 서비스 보기") };
+  // Tours menu: by length, like the /tours chips (?cat=day, ?days=N).
+  const tourItems: Item[] = [
+    { to: `${tours}?cat=day`, label: t("Day tours", "Tour trong ngày", "데이 투어"), note: t("Ba Na, Hue, Hoi An, My Son…", "Bà Nà, Huế, Hội An, Mỹ Sơn…", "바나힐, 후에, 호이안, 미선…") },
+    ...[2, 3, 4, 5, 6].map((d) => ({
+      to: `${tours}?days=${d}`,
+      label: t(`${d}-day tours · ${nightsLabel(d).en}`, `Tour ${d} ngày ${d - 1} đêm`, `${nightsLabel(d).ko} 투어`),
+    })),
+  ];
+  const allTours: Item = { to: tours, label: t("All tours", "Xem tất cả tour", "전체 투어 보기") };
   const library: Item[] = [
     { to: gallery, label: t("Photos", "Hình ảnh", "사진") },
     { to: videos, label: t("Videos", "Video", "영상") },
@@ -151,9 +161,12 @@ export function Header({ locale }: { locale: Locale }) {
         </Link>
 
         <nav className="dnh-nav" aria-label={t("Main", "Điều hướng chính", "주요 메뉴")}>
-          <Link className="dnh-link" href={tours} aria-current={toursActive ? "page" : undefined}>
-            {labels.tours}
-          </Link>
+          <Menu label={labels.tours} active={toursActive}>
+            {tourItems.map((s) => (
+              <MenuLink key={s.to} item={s} />
+            ))}
+            <MenuLink item={allTours} more />
+          </Menu>
           <Menu label={labels.services} wide active={servicesActive}>
             {services.map((s) => (
               <MenuLink key={s.label} item={s} />
@@ -227,9 +240,15 @@ export function Header({ locale }: { locale: Locale }) {
           <Link className="dnh-cta dnh-panel-cta" href={consult}>
             {labels.cta} <span aria-hidden="true">↗</span>
           </Link>
-          <Link className="dnh-plink" href={tours} aria-current={toursActive ? "page" : undefined}>
-            {labels.tours}
-          </Link>
+          <div className="dnh-pgroup">
+            <span className="dnh-phead">{labels.tours}</span>
+            {[...tourItems, allTours].map((s) => (
+              <Link key={s.to} className="dnh-psub" href={s.to}>
+                {s.label}
+                {s.note && <small>{s.note}</small>}
+              </Link>
+            ))}
+          </div>
           <div className="dnh-pgroup">
             <span className="dnh-phead">{labels.services}</span>
             {[...services, allServices].map((s) => (

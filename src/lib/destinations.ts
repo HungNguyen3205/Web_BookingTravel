@@ -563,6 +563,62 @@ export const destinations: Destination[] = [
     tours: ["danang", "5-day", "custom"],
     tags: ["nature", "culture", "beach"],
   },
+  {
+    slug: "quang-binh",
+    name: { en: "Phong Nha, Quang Binh", vi: "Phong Nha – Quảng Bình", ko: "퐁냐 (꽝빈)" },
+    tagline: {
+      en: "The kingdom of caves, a long scenic drive north",
+      vi: "Vương quốc hang động, cách Đà Nẵng một chặng đường dài",
+      ko: "다낭에서 북쪽으로 이어지는 동굴의 왕국",
+    },
+    intro: {
+      en: "Phong Nha – Ke Bang National Park is a UNESCO World Heritage site of limestone mountains, underground rivers and some of the most beautiful caves in Asia.",
+      vi: "Vườn quốc gia Phong Nha – Kẻ Bàng là Di sản Thiên nhiên Thế giới với núi đá vôi, sông ngầm và những hang động đẹp bậc nhất châu Á.",
+      ko: "퐁냐-케방 국립공원은 석회암 산과 지하 강, 아시아에서 손꼽히는 아름다운 동굴이 있는 유네스코 세계자연유산이에요.",
+    },
+    story: {
+      en: "Rivers have carved these limestone mountains for millions of years. Phong Nha Cave is entered by boat along the Son River; Paradise Cave runs for kilometres with a wooden walkway through halls of stalactites. It is a long drive from Da Nang, so it fits best into a two- or three-day private journey with a night in Phong Nha or Dong Hoi.",
+      vi: "Hàng triệu năm, sông suối đã khoét sâu vào những dãy núi đá vôi nơi đây. Động Phong Nha được vào bằng thuyền trên sông Son; động Thiên Đường kéo dài hàng km với lối đi gỗ xuyên qua những khối thạch nhũ. Quãng đường từ Đà Nẵng khá xa, nên phù hợp nhất với hành trình riêng 2–3 ngày, nghỉ đêm tại Phong Nha hoặc Đồng Hới.",
+      ko: "수백만 년 동안 강물이 석회암 산을 깎아 만든 곳이에요. 퐁냐 동굴은 손강을 따라 배를 타고 들어가고, 천국 동굴은 종유석 사이로 이어진 나무 산책로가 수 킬로미터 이어져요. 다낭에서 거리가 멀어 퐁냐나 동허이에서 1박하는 2~3일 프라이빗 일정이 가장 좋아요.",
+    },
+    highlights: [
+      {
+        title: { en: "Phong Nha Cave by boat", vi: "Động Phong Nha bằng thuyền", ko: "배로 들어가는 퐁냐 동굴" },
+        text: {
+          en: "Glide along the Son River into a cave lit by soft lights over an underground river.",
+          vi: "Ngồi thuyền trên sông Son tiến vào lòng hang, ngắm sông ngầm dưới ánh đèn dịu.",
+          ko: "손강을 따라 배를 타고 은은한 조명이 비추는 지하 강 동굴로 들어가요.",
+        },
+      },
+      {
+        title: { en: "Paradise Cave", vi: "Động Thiên Đường", ko: "천국 동굴" },
+        text: {
+          en: "Walk a long wooden boardwalk through vast halls of stalactites and stalagmites.",
+          vi: "Đi bộ trên lối gỗ dài giữa những khoang hang rộng lớn đầy thạch nhũ, măng đá.",
+          ko: "거대한 종유석과 석순 사이로 이어진 긴 나무 산책로를 걸어요.",
+        },
+      },
+      {
+        title: { en: "Chay River & Dark Cave", vi: "Sông Chày – Hang Tối", ko: "짜이강 & 다크 동굴" },
+        text: {
+          en: "For the adventurous: zipline, kayak and a swim in clear jungle water (seasonal).",
+          vi: "Dành cho người thích phiêu lưu: đu dây, chèo kayak, tắm suối giữa rừng (theo mùa).",
+          ko: "모험을 좋아한다면 짚라인, 카약, 맑은 계곡 수영을 즐길 수 있어요(계절 운영).",
+        },
+      },
+    ],
+    photoSpots: [
+      { en: "Boats at the Phong Nha cave mouth", vi: "Thuyền ở cửa động Phong Nha", ko: "퐁냐 동굴 입구의 배" },
+      { en: "Paradise Cave boardwalk", vi: "Lối gỗ trong động Thiên Đường", ko: "천국 동굴 산책로" },
+      { en: "Limestone peaks along the Son River", vi: "Núi đá vôi dọc sông Son", ko: "손강을 따라 선 석회암 봉우리" },
+    ],
+    bestTime: { en: "March–August (dry season)", vi: "Tháng 3–8 (mùa khô)", ko: "3~8월 (건기)" },
+    duration: { en: "2 days", vi: "2 ngày", ko: "2일" },
+    distance: { km: 300, minutes: 330 },
+    image: "",
+    tours: [],
+    tags: ["nature", "adventure"],
+  },
 ];
 
 export const getDestination = (slug: string) => destinations.find((d) => d.slug === slug);

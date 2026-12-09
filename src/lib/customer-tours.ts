@@ -335,8 +335,114 @@ export const customerTours: CustomerTour[] = [
       stop(text("Thuan An Beach", "Biển Thuận An", "투언안 해변"), text("End the day at the beach where the Perfume River meets the sea.", "Khép lại ngày ở bãi biển nơi sông Hương đổ ra biển.", "흐엉강이 바다와 만나는 해변에서 하루를 마무리합니다."), "places/hue-2.jpg"),
     ],
   },
+  ...routeTours(),
   ...partnerTours(),
 ];
+
+/**
+ * Popular Central Vietnam routes, run as private trips (own car + English-speaking driver-guide, no joining groups).
+ * Added 2026-12-09 so every length has a choice (1 day · 2D1N · 3D2N …). Images are placeholders until the owner's
+ * AI-made covers arrive (prompts: docs/tour-image-prompts.md).
+ */
+function routeTours(): CustomerTour[] {
+  return [
+    {
+      id: "3-day", days: 3, nights: 2, featured: true, sortOrder: 35,
+      badge: text("Heritage & Caves · 3D2N", "Di sản & hang động · 3N2Đ", "유산 & 동굴 · 2박 3일"),
+      includesNote: text(
+        "Nights in Hue and Phong Nha (or Dong Hoi). Hotels, cave tickets and boat fees are arranged and quoted separately on request.",
+        "Nghỉ đêm tại Huế và Phong Nha (hoặc Đồng Hới). Khách sạn, vé động và vé thuyền được tư vấn, báo giá riêng theo yêu cầu.",
+        "후에와 퐁냐(또는 동허이)에서 1박씩 머뭅니다. 호텔, 동굴 입장권, 보트 요금은 요청 시 별도 견적으로 준비합니다.",
+      ),
+      whyChoose: [SHARED_PRIVATE_CAR, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_ASSISTANCE, SHARED_NO_SHOPPING],
+      quote: {
+        heading: text("Two UNESCO sites, one easy private road trip.", "Hai di sản UNESCO, một chuyến xe riêng thong thả.", "두 곳의 유네스코 유산을 편안한 전용 차량으로."),
+        body: text(
+          "The road north is long — that is exactly why a private car and a driver who knows every stop make the difference: coffee on the Hai Van Pass, lunch where locals eat, caves before the crowds.",
+          "Đường ra Quảng Bình khá xa — vì vậy xe riêng và người tài xế thuộc từng điểm dừng mới tạo nên khác biệt: cà phê trên đèo Hải Vân, bữa trưa ở quán người địa phương, vào động trước giờ đông khách.",
+          "북쪽으로 가는 길은 멀기 때문에 전용 차량과 길을 잘 아는 기사님이 큰 차이를 만듭니다. 하이반 고개의 커피, 현지인 맛집, 붐비기 전의 동굴까지.",
+        ),
+      },
+      name: text("Da Nang – Hue – Phong Nha · 3 Days", "Đà Nẵng – Huế – Phong Nha · 3 ngày 2 đêm", "다낭 – 후에 – 퐁냐 · 2박 3일"),
+      duration: text("3 days / 2 nights", "3 ngày 2 đêm", "2박 3일"),
+      description: text("Hai Van Pass, Hue Imperial City, Phong Nha and Paradise caves.", "Đèo Hải Vân, Đại Nội Huế, động Phong Nha và động Thiên Đường.", "하이반 고개, 후에 왕궁, 퐁냐 동굴과 천국 동굴."),
+      overview: text(
+        "Three private days linking Central Vietnam's two great UNESCO sites. Cross the Hai Van Pass to imperial Hue, continue north to Phong Nha – Ke Bang for a boat ride into Phong Nha Cave and the boardwalk of Paradise Cave, then return to Da Nang. Your driver-guide paces each day around you.",
+        "Ba ngày riêng tư nối hai di sản UNESCO lớn của miền Trung. Vượt đèo Hải Vân đến cố đô Huế, tiếp tục ra Phong Nha – Kẻ Bàng ngồi thuyền vào động Phong Nha, đi lối gỗ trong động Thiên Đường rồi trở về Đà Nẵng. Tài xế kiêm hướng dẫn viên sắp xếp nhịp từng ngày theo quý khách.",
+        "중부 베트남의 두 유네스코 유산을 잇는 3일 프라이빗 여행입니다. 하이반 고개를 넘어 후에 왕궁을 보고, 퐁냐-케방으로 이동해 배로 퐁냐 동굴에 들어가고 천국 동굴 산책로를 걸은 뒤 다낭으로 돌아옵니다.",
+      ),
+      image: "places/hue.jpg", destinations: ["hue", "quang-binh", "hai-van-pass", "da-nang"],
+      stops: [
+        stop(text("Hai Van Pass & Hue", "Đèo Hải Vân & cố đô Huế", "하이반 고개 & 후에"), text("Hotel pickup in Da Nang, Hai Van Pass viewpoints and Lang Co lagoon, then Hue: the Imperial City, Thien Mu Pagoda and dinner by the Perfume River. Night in Hue.", "Đón tại khách sạn Đà Nẵng, ngắm cảnh đèo Hải Vân, đầm Lăng Cô rồi đến Huế: Đại Nội, chùa Thiên Mụ, ăn tối bên sông Hương. Nghỉ đêm tại Huế.", "다낭 호텔 픽업 후 하이반 고개와 랑꼬 석호를 지나 후에 왕궁, 티엔무 사원을 방문하고 흐엉강변에서 저녁을 즐깁니다. 후에 1박."), "places/hue.jpg"),
+        stop(text("Phong Nha & Paradise Caves", "Động Phong Nha & động Thiên Đường", "퐁냐 동굴 & 천국 동굴"), text("Drive north to Phong Nha – Ke Bang. Boat along the Son River into Phong Nha Cave, then the long wooden boardwalk of Paradise Cave. Night in Phong Nha or Dong Hoi.", "Đi ra Phong Nha – Kẻ Bàng. Ngồi thuyền trên sông Son vào động Phong Nha, sau đó đi lối gỗ dài trong động Thiên Đường. Nghỉ đêm tại Phong Nha hoặc Đồng Hới.", "퐁냐-케방으로 이동해 손강 보트로 퐁냐 동굴에 들어가고, 천국 동굴의 긴 나무 산책로를 걷습니다. 퐁냐 또는 동허이 1박."), "places/road-trip.jpg"),
+        stop(text("Royal Tomb & Return", "Lăng vua & trở về Đà Nẵng", "황릉 & 다낭 복귀"), text("Drive back south with a stop at a royal tomb in Hue (Khai Dinh or Tu Duc) and lunch on the way, arriving in Da Nang in the late afternoon.", "Trên đường về ghé một lăng vua ở Huế (Khải Định hoặc Tự Đức) và ăn trưa, về đến Đà Nẵng vào cuối chiều.", "돌아오는 길에 후에의 황릉(카이딘 또는 뜨득)을 들르고 점심을 먹은 뒤 늦은 오후 다낭에 도착합니다."), "places/hue-2.jpg"),
+      ],
+    },
+    {
+      id: "quang-binh-2day", days: 2, nights: 1, featured: false, sortOrder: 45,
+      badge: text("Cave adventure · 2D1N", "Khám phá hang động · 2N1Đ", "동굴 탐험 · 1박 2일"),
+      includesNote: text(
+        "A long drive each way (about 5–6 hours from Da Nang, 3 from Hue) — we can also pick you up in Hue. Hotel, cave tickets and boat fees are quoted separately.",
+        "Mỗi chiều đi khá xa (khoảng 5–6 tiếng từ Đà Nẵng, 3 tiếng từ Huế) — có thể đón quý khách tại Huế. Khách sạn, vé động và vé thuyền được báo giá riêng.",
+        "편도 이동 시간이 깁니다(다낭에서 약 5~6시간, 후에에서 3시간). 후에 픽업도 가능합니다. 호텔, 동굴 입장권, 보트 요금은 별도 견적입니다.",
+      ),
+      whyChoose: [SHARED_PRIVATE_CAR, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_ASSISTANCE, SHARED_HOTEL_PICKUP],
+      quote: {
+        heading: text("The caves are worth the drive.", "Hang động xứng đáng với quãng đường.", "그 길을 달려갈 가치가 있는 동굴."),
+        body: text(
+          "Phong Nha and Paradise Cave are among the most beautiful in Asia. We plan the timing so you arrive rested and see them before the day-trip crowds.",
+          "Phong Nha và Thiên Đường thuộc hàng hang động đẹp nhất châu Á. Chúng tôi tính giờ để quý khách đến nơi thoải mái và vào động trước khi đông khách.",
+          "퐁냐와 천국 동굴은 아시아에서 손꼽히는 아름다운 동굴입니다. 편하게 도착해 붐비기 전에 볼 수 있도록 시간을 맞춥니다.",
+        ),
+      },
+      name: text("Quang Binh · Phong Nha & Paradise Cave · 2 Days", "Quảng Bình · Phong Nha & Thiên Đường · 2 ngày 1 đêm", "꽝빈 · 퐁냐 & 천국 동굴 · 1박 2일"),
+      duration: text("2 days / 1 night", "2 ngày 1 đêm", "1박 2일"),
+      description: text("Paradise Cave, a boat into Phong Nha Cave and a night among limestone peaks.", "Động Thiên Đường, thuyền vào động Phong Nha và một đêm giữa núi đá vôi.", "천국 동굴, 배로 들어가는 퐁냐 동굴, 석회암 산 속의 하룻밤."),
+      overview: text(
+        "Two private days for the cave lovers. Drive north to Phong Nha – Ke Bang National Park, walk the boardwalk of Paradise Cave in the afternoon, sleep among the limestone peaks and take the morning boat into Phong Nha Cave before heading back to Da Nang or Hue.",
+        "Hai ngày riêng tư cho người mê hang động. Đi ra Vườn quốc gia Phong Nha – Kẻ Bàng, chiều đi lối gỗ trong động Thiên Đường, nghỉ đêm giữa núi đá vôi, sáng hôm sau ngồi thuyền vào động Phong Nha rồi trở về Đà Nẵng hoặc Huế.",
+        "동굴을 좋아하는 분을 위한 2일 프라이빗 여행입니다. 퐁냐-케방 국립공원으로 이동해 오후에 천국 동굴을 걷고, 석회암 산 사이에서 하룻밤을 보낸 뒤 아침 보트로 퐁냐 동굴에 들어가고 다낭이나 후에로 돌아옵니다.",
+      ),
+      image: "places/hai-van-pass-2.jpg", destinations: ["quang-binh", "hai-van-pass", "hue"],
+      stops: [
+        stop(text("North to Paradise Cave", "Ra Quảng Bình · động Thiên Đường", "천국 동굴로"), text("Early pickup in Da Nang (or Hue), lunch on the way, then Paradise Cave in the afternoon. Night in Phong Nha.", "Đón sớm tại Đà Nẵng (hoặc Huế), ăn trưa trên đường, chiều tham quan động Thiên Đường. Nghỉ đêm tại Phong Nha.", "다낭(또는 후에)에서 이른 픽업 후 이동 중 점심을 먹고 오후에 천국 동굴을 관람합니다. 퐁냐 1박."), "places/road-trip-2.jpg"),
+        stop(text("Phong Nha Cave by Boat & Return", "Thuyền vào động Phong Nha & trở về", "보트로 퐁냐 동굴 & 복귀"), text("Morning boat along the Son River into Phong Nha Cave, lunch, then the drive back to Hue or Da Nang.", "Sáng ngồi thuyền trên sông Son vào động Phong Nha, ăn trưa rồi trở về Huế hoặc Đà Nẵng.", "아침에 손강 보트로 퐁냐 동굴에 들어가고 점심 후 후에나 다낭으로 돌아갑니다."), "places/road-trip.jpg"),
+      ],
+    },
+    {
+      id: "my-son-hoi-an", days: 1, nights: 0, featured: false, sortOrder: 55,
+      badge: text("Cham temples & old town", "Thánh địa Chăm & phố cổ", "참파 유적 & 올드타운"),
+      includesNote: text(
+        "Hotel pickup in Da Nang or Hoi An. Entrance tickets and the optional lantern boat are quoted separately.",
+        "Đón tại khách sạn ở Đà Nẵng hoặc Hội An. Vé tham quan và thuyền thả đèn (tuỳ chọn) được báo giá riêng.",
+        "다낭 또는 호이안 호텔 픽업. 입장권과 등불 보트(선택)는 별도 견적입니다.",
+      ),
+      whyChoose: [SHARED_PRIVATE_CAR, SHARED_HOTEL_PICKUP, SHARED_DRIVER_GUIDE, SHARED_VEHICLES, SHARED_FLEXIBLE, SHARED_NO_SHOPPING],
+      quote: {
+        heading: text("A thousand years in one day.", "Nghìn năm lịch sử trong một ngày.", "하루에 만나는 천 년의 역사."),
+        body: text(
+          "Morning among the Cham towers while the valley is still cool, afternoon and lanterns in Hoi An — two UNESCO sites, no rush.",
+          "Buổi sáng giữa tháp Chăm khi thung lũng còn mát, buổi chiều và đèn lồng ở Hội An — hai di sản UNESCO, không vội vàng.",
+          "선선한 아침에는 참파 탑 사이를, 오후와 저녁 등불은 호이안에서. 서두르지 않는 두 곳의 유네스코 유산.",
+        ),
+      },
+      name: text("My Son Sanctuary & Hoi An · 1 Day", "Thánh địa Mỹ Sơn & Hội An · 1 ngày", "미선 유적 & 호이안 · 1일"),
+      duration: text("1 day", "1 ngày", "1일"),
+      description: text("Cham temple towers in a jungle valley, then Hoi An Ancient Town at lantern time.", "Tháp Chăm cổ giữa thung lũng xanh, rồi phố cổ Hội An lúc lên đèn.", "정글 계곡의 참파 탑, 그리고 등불이 켜지는 호이안 올드타운."),
+      overview: text(
+        "Start early for My Son Sanctuary, the red-brick Cham temples in a green valley, with a traditional dance show. After a Hoi An lunch of cao lau, stroll the Ancient Town — Japanese Covered Bridge, old houses, tailors — and stay for the lanterns before your driver takes you back.",
+        "Khởi hành sớm đến Thánh địa Mỹ Sơn — quần thể tháp Chăm gạch đỏ giữa thung lũng xanh, xem múa Chăm truyền thống. Ăn trưa cao lầu Hội An, dạo phố cổ: Chùa Cầu, nhà cổ, tiệm may, và ở lại ngắm đèn lồng trước khi tài xế đưa về.",
+        "이른 아침 붉은 벽돌의 참파 사원이 모인 미선 유적을 방문하고 전통 춤 공연을 봅니다. 호이안에서 까오러우로 점심을 먹고 내원교, 고택, 양복점을 둘러본 뒤 등불이 켜질 때까지 머뭅니다.",
+      ),
+      image: "places/my-son.jpg", destinations: ["my-son", "hoi-an"],
+      stops: [
+        stop(text("My Son Sanctuary", "Thánh địa Mỹ Sơn", "미선 유적"), text("Early pickup, the temple groups in the cool of the morning and a short Cham dance performance.", "Đón sớm, tham quan các cụm tháp khi trời còn mát và xem tiết mục múa Chăm.", "이른 픽업 후 선선한 아침에 사원군을 둘러보고 참족 전통 춤 공연을 봅니다."), "places/my-son.jpg"),
+        stop(text("Hoi An Ancient Town", "Phố cổ Hội An", "호이안 올드타운"), text("Cao lau lunch, the Japanese Covered Bridge, old merchant houses and lantern streets in the evening.", "Ăn trưa cao lầu, Chùa Cầu, nhà cổ thương nhân và phố đèn lồng buổi tối.", "까오러우 점심, 내원교, 옛 상인 가옥, 저녁 등불 거리."), "places/hoi-an.jpg"),
+        stop(text("Return to Your Hotel", "Trở về khách sạn", "호텔 복귀"), text("Your driver-guide takes you back to your hotel in Da Nang or Hoi An.", "Tài xế kiêm hướng dẫn viên đưa quý khách về khách sạn ở Đà Nẵng hoặc Hội An.", "다낭 또는 호이안 호텔까지 모셔다드립니다."), "places/road-trip.jpg"),
+      ],
+    },
+  ];
+}
 
 /**
  * Experiences run with local partners and booked through us (offer received 2026-12-07). Only what the offer states

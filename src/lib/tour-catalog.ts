@@ -24,23 +24,30 @@ export function destinationsOf(id: string): string[] {
 }
 
 /** The destinations offered as filters (the ones guests ask about most). */
-export const FILTER_DESTINATIONS = ["da-nang", "hoi-an", "hue", "ba-na-hills", "son-tra", "hai-van-pass"] as const;
+export const FILTER_DESTINATIONS = ["da-nang", "hoi-an", "hue", "quang-binh", "ba-na-hills", "my-son", "son-tra", "hai-van-pass"] as const;
 
 export const isFilterDestination = (v: unknown): v is (typeof FILTER_DESTINATIONS)[number] =>
   typeof v === "string" && (FILTER_DESTINATIONS as readonly string[]).includes(v);
 
 /** What a tour card needs, computed on the server so client components stay small. */
-export type TourCardData = ServiceView & { category: TourCategory; places: string[]; placeNames: string[] };
+export type TourCardData = ServiceView & { category: TourCategory; places: string[]; placeNames: string[]; days: number | null };
+
+/** Length in days: from the customer itinerary, else 1 for same-day tours; null for transfers. */
+export function daysOf(s: Pick<ServiceView, "id" | "type">): number | null {
+  const days = customerTourById.get(s.id)?.days;
+  if (days != null) return days;
+  return categoryOf(s) === "day" ? 1 : null;
+}
 
 export function toCardData(locale: Locale, s: ServiceView): TourCardData {
   const places = destinationsOf(s.id);
   const placeNames = places.map((slug) => getDestination(slug)?.name[locale]).filter((n): n is string => !!n);
-  return { ...s, category: categoryOf(s), places, placeNames };
+  return { ...s, category: categoryOf(s), places, placeNames, days: daysOf(s) };
 }
 
 /** Destination filter options resolved to one language (keeps lib/destinations out of client bundles). */
 export const destinationOptions = (locale: Locale) =>
-  FILTER_DESTINATIONS.map((slug) => ({ slug, name: getDestination(slug)?.name[locale] ?? slug, image: getDestination(slug)?.image ?? null }));
+  FILTER_DESTINATIONS.map((slug) => ({ slug, name: getDestination(slug)?.name[locale] ?? slug, image: getDestination(slug)?.image || null }));
 
 
 /**
@@ -63,7 +70,7 @@ export function searchIndex(
       title: d?.name[locale] ?? slug,
       sub: `${d?.tagline[locale] ?? ""}${n ? ` · ${n} tour` : ""}`,
       href: `${base}/tours?dest=${slug}`,
-      image: d?.image ?? null,
+      image: d?.image || null,
       text: d ? [d.name.en, d.name.vi, d.name.ko, d.tagline[locale], slug.replace(/-/g, " ")].join(" ") : slug,
     };
   });

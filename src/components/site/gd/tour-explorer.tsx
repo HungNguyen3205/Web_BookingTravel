@@ -7,21 +7,20 @@ import { translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { matches } from "@/lib/search";
 import type { TourCardData } from "@/lib/tour-catalog";
-import { categoryLabels, VISIBLE_TOUR_CATEGORIES, type TourCategory } from "@/lib/tour-categories";
+import { categoryLabels, nightsLabel, type DurationFilter } from "@/lib/tour-categories";
 import { RouteMap } from "./route-map";
 import { GdTourCard } from "./tour-card";
 
-type Cat = TourCategory | "all";
 
 /**
- * /tours: a sky hero with an illustrated route map (its pins filter the list), category chips + destination select,
- * then the cards. Filters live in the URL so a filtered list can be shared.
+ * /tours: a sky hero with an illustrated route map (its pins filter the list), duration chips (day tours, multi-day,
+ * then each length 2D1N … 6D5N) + destination select, then the cards. Filters live in the URL so a filtered list can be shared.
  */
 export function TourExplorer({
   locale,
   tours,
   destinations,
-  initialCat,
+  initialDuration,
   initialDest,
   initialQuery = "",
   intro,
@@ -29,32 +28,33 @@ export function TourExplorer({
   locale: Locale;
   tours: TourCardData[];
   destinations: { slug: string; name: string; image: string | null }[];
-  initialCat: Cat;
+  initialDuration: DurationFilter;
   initialDest: string;
   initialQuery?: string;
   intro: ReactNode;
 }) {
   const list = useRef<HTMLElement>(null);
   const t = translator(locale);
-  const [cat, setCat] = useState<Cat>(initialCat);
+  const [dur, setDur] = useState<DurationFilter>(initialDuration);
   const [dest, setDest] = useState(initialDest);
   const [query, setQuery] = useState(initialQuery);
 
-  const sync = (nextCat: Cat, nextDest: string, nextQuery = query) => {
+  const sync = (nextDur: DurationFilter, nextDest: string, nextQuery = query) => {
     const params = new URLSearchParams();
     if (nextQuery) params.set("q", nextQuery);
-    if (nextCat !== "all") params.set("cat", nextCat);
+    if (nextDur === "day" || nextDur === "multi") params.set("cat", nextDur);
+    else if (nextDur !== "all") params.set("days", nextDur);
     if (nextDest) params.set("dest", nextDest);
     const qs = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
   };
-  const chooseCat = (c: Cat) => {
-    setCat(c);
-    sync(c, dest);
+  const chooseDur = (d: DurationFilter) => {
+    setDur(d);
+    sync(d, dest);
   };
   const chooseDest = (d: string) => {
     setDest(d);
-    sync(cat, d);
+    sync(dur, d);
   };
 
   const pickFromMap = (d: string) => {
@@ -67,14 +67,23 @@ export function TourExplorer({
 
   const clearQuery = () => {
     setQuery("");
-    sync(cat, dest, "");
+    sync(dur, dest, "");
   };
   // ?q= from the hero search: every word must appear in the name, description, duration or places (accents ignored)
   const byQuery = query ? tours.filter((tour) => matches([tour.name, tour.description, tour.duration, ...tour.placeNames, ...tour.places.map((p) => p.replace(/-/g, " "))].join(" "), query)) : tours;
   const byDest = dest ? byQuery.filter((tour) => tour.places.includes(dest)) : byQuery;
-  const shown = cat === "all" ? byDest : byDest.filter((tour) => tour.category === cat);
-  const count = (c: Cat) => (c === "all" ? byDest.length : byDest.filter((tour) => tour.category === c).length);
-  const options: [Cat, string][] = [["all", t("All", "Tất cả", "전체")], ...VISIBLE_TOUR_CATEGORIES.map((c) => [c, categoryLabels[c][locale]] as [Cat, string])];
+  const fits = (tour: TourCardData, d: DurationFilter) =>
+    d === "all" ? tour.category !== "transfer" : d === "day" || d === "multi" ? tour.category === d : tour.days === Number(d);
+  const shown = byDest.filter((tour) => fits(tour, dur));
+  const count = (d: DurationFilter) => byDest.filter((tour) => fits(tour, d)).length;
+  // one chip per length that exists in the catalog (2D1N … 6D5N), so a chip never leads to an empty list
+  const lengths = [...new Set(tours.map((tour) => tour.days).filter((d): d is number => d != null && d > 1))].sort((a, b) => a - b);
+  const options: [DurationFilter, string][] = [
+    ["all", t("All", "Tất cả", "전체")],
+    ["day", categoryLabels.day[locale]],
+    ["multi", t("Multi-day", "Nhiều ngày", "다일")],
+    ...lengths.map((d) => [String(d) as DurationFilter, nightsLabel(d)[locale]] as [DurationFilter, string]),
+  ];
 
   return (
     <>
@@ -92,9 +101,9 @@ export function TourExplorer({
 
       <div className="gd-filters">
         <div className="gd-wrap">
-          <div className="gd-chips" role="group" aria-label={t("Category", "Danh mục", "카테고리")}>
+          <div className="gd-chips" role="group" aria-label={t("Tour length", "Thời lượng tour", "투어 기간")}>
             {options.map(([id, label]) => (
-              <button key={id} type="button" className="gd-chip" aria-pressed={cat === id} onClick={() => chooseCat(id)}>
+              <button key={id} type="button" className="gd-chip" aria-pressed={dur === id} onClick={() => chooseDur(id)}>
                 {label}
                 <span>{count(id)}</span>
               </button>
@@ -115,7 +124,7 @@ export function TourExplorer({
             )}
           </p>
           {shown.length > 0 ? (
-            <div className={`gd-cards gd-tour-grid${cat === "all" && !dest && !query && shown.length > 3 ? " has-spotlight" : ""}`}>
+            <div className={`gd-cards gd-tour-grid${dur === "all" && !dest && !query && shown.length > 3 ? " has-spotlight" : ""}`}>
               {shown.map((tour, i) => (
                 <GdTourCard key={tour.id} locale={locale} tour={tour} priority={i < 3} />
               ))}

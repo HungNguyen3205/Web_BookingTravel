@@ -6,6 +6,23 @@ export type TourCategory = (typeof TOUR_CATEGORIES)[number];
 /** Categories offered in menus and filters. "transfer" is hidden with the private-car / airport services (owner, 2026-12-07). */
 export const VISIBLE_TOUR_CATEGORIES: readonly TourCategory[] = ["multi", "day"];
 
+/**
+ * Duration filter on /tours and in the header menu: "day" (same-day tours), "multi" (all multi-day) or a day count
+ * ("2" … "6"). Lives in the URL as ?cat=day|multi or ?days=N.
+ */
+export type DurationFilter = "all" | "day" | "multi" | `${number}`;
+export const parseDuration = (cat: unknown, days: unknown): DurationFilter => {
+  if (typeof days === "string" && /^[2-9]$/.test(days)) return days as `${number}`;
+  if (cat === "day" || cat === "multi") return cat;
+  return "all";
+};
+/** "2N1Đ" / "2D1N" / "1박 2일" */
+export const nightsLabel = (days: number): Record<Locale, string> => ({
+  en: `${days}D${days - 1}N`,
+  vi: `${days}N${days - 1}Đ`,
+  ko: `${days - 1}박 ${days}일`,
+});
+
 export const isTourCategory = (v: unknown): v is TourCategory =>
   typeof v === "string" && (TOUR_CATEGORIES as readonly string[]).includes(v);
 

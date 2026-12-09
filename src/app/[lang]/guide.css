@@ -281,6 +281,10 @@ a:hover>.gp .gp-img,.gx-media:hover .gp-img{transform:scale(1.05)}
 .gend-box .gd-lead{margin-inline:auto}
 .gend-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:30px}
 .gx-tours{margin-top:34px}
+.go-sec{position:relative;overflow:hidden;isolation:isolate}
+.go-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.go-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) saturate(1.25);transform:scale(1.15);opacity:.85}
+.go-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,24,48,.62) 0%,rgba(9,24,48,.42) 50%,rgba(9,24,48,.78) 100%)}
 .go-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:10px}
 .go-card{display:flex;flex-direction:column;gap:14px;color:#fff}
 .go-card .gp-title{font-size:clamp(2.4rem,4vw,4rem)}
