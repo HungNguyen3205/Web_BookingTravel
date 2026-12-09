@@ -3,42 +3,63 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { todayInVietnam } from "@/lib/booking";
 import { getCatalog } from "@/lib/catalog";
+import { customerTourById } from "@/lib/customer-tours";
 import { getDestination } from "@/lib/destinations";
+import { getGuideViews, type GuideView } from "@/lib/guides";
+import type { MediaRef } from "@/lib/media-url";
 import { pick, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, YEARS_EXPERIENCE } from "@/lib/market";
 import { brandPromises } from "@/lib/brand";
 import { agencyJsonLd } from "@/lib/seo";
-import { SERVICE_SLUGS, servicePages } from "@/lib/service-pages";
-import { categoryLabels, searchIndex, toCardData } from "@/lib/tour-catalog";
+import { categoryLabels, toCardData } from "@/lib/tour-catalog";
 import { viewHero, viewServices } from "@/lib/views";
 import { GdCta, GdHead } from "./gd/blocks";
 import { ConsultWizard } from "./gd/consult-wizard";
 import { GdTourCard } from "./gd/tour-card";
 import { Icon, type IconName } from "./icons";
-import { LightHero } from "./light-hero";
+import { GuidePhoto } from "./guide/photo";
+import { GuideCinema } from "./guide/cinema";
 import { SiteEffects } from "./site-effects";
 
-const PLACE_SLUGS = ["da-nang", "hoi-an", "ba-na-hills", "hue", "hai-van-pass", "son-tra"];
-const MOSAIC: [string, { en: string; vi: string; ko: string }][] = [
-  ["places/hoi-an-river.jpg", { en: "Hoi An by night", vi: "Hội An về đêm", ko: "호이안의 밤" }],
-  ["places/ba-na-hills.jpg", { en: "Golden Bridge", vi: "Cầu Vàng", ko: "골든브릿지" }],
-  ["places/hue-2.jpg", { en: "Imperial Hue", vi: "Cố đô Huế", ko: "후에 황궁" }],
-  ["places/hai-van-pass-2.jpg", { en: "Hai Van Pass", vi: "Đèo Hải Vân", ko: "하이번 고개" }],
-  ["places/marble-mountains.jpg", { en: "Marble Mountains", vi: "Ngũ Hành Sơn", ko: "오행산" }],
-  ["places/da-nang-2.jpg", { en: "Da Nang coast", vi: "Biển Đà Nẵng", ko: "다낭 해변" }],
-  ["places/my-son.jpg", { en: "My Son Sanctuary", vi: "Thánh địa Mỹ Sơn", ko: "미선 유적" }],
-  ["places/son-tra-2.jpg", { en: "Son Tra Peninsula", vi: "Bán đảo Sơn Trà", ko: "선짜 반도" }],
+/** Destination tiles: tour filter slug → a stop photo from the guides (guide id, stop index). */
+const PLACE_PHOTOS: [string, string, number][] = [
+  ["da-nang", "da-nang", 4],
+  ["hoi-an", "hoi-an", 2],
+  ["ba-na-hills", "da-nang", 0],
+  ["hue", "hue", 0],
+  ["hai-van-pass", "da-nang", 6],
+  ["son-tra", "da-nang", 2],
 ];
+/** "Moments along the road" mosaic: (guide id, stop index); captions are the stop names. */
+const MOSAIC: [string, number][] = [
+  ["hoi-an", 2],
+  ["da-nang", 0],
+  ["hue", 0],
+  ["da-nang", 6],
+  ["da-nang", 3],
+  ["hoi-an", 5],
+  ["quang-binh", 1],
+  ["hue", 4],
+];
+const stopPhoto = (guides: GuideView[], id: string, index: number) => {
+  const spot = guides.find((g) => g.id === id)?.spots[index];
+  return spot?.photo ? { photo: spot.photo, name: spot.name } : null;
+};
 
-/** Home — sky hero (prompt + 3 service cards), about, featured tours, destinations, services, why us, gallery, consult, CTA. */
+/** Home — full-screen cinematic poster hero, intro, about, featured tours, destinations, services, why us, gallery, consult, CTA. */
 export async function Home({ locale }: { locale: Locale }) {
   await connection(); // request-time: fresh "today" for the date picker, catalog from the memory cache
-  const catalog = await getCatalog();
+  const [catalog, guides] = await Promise.all([getCatalog(), getGuideViews(locale)]);
   const { settings, content } = catalog;
   const t = translator(locale);
   const services = viewServices(locale, catalog.services);
   const cards = services.map((s) => toCardData(locale, s));
-  const featured = (cards.some((c) => c.featured) ? cards.filter((c) => c.featured) : cards).slice(0, 6);
+  // Multi-day journeys first, longest to shortest (6D5N → 2D1N), then the day tours in catalog order.
+  const daysOf = (id: string) => customerTourById.get(id)?.days ?? 0;
+  const featured = (cards.some((c) => c.featured) ? cards.filter((c) => c.featured) : cards)
+    .map((c, i) => ({ c, i, d: daysOf(c.id) > 1 ? daysOf(c.id) : 0 }))
+    .sort((a, b) => b.d - a.d || a.i - b.i)
+    .map(({ c }) => c);
   const { hero, description } = viewHero(locale, settings);
   const links = contactLinks(settings);
   const tours = href(locale, "tours");
@@ -81,11 +102,46 @@ export async function Home({ locale }: { locale: Locale }) {
 
   const promises = brandPromises(locale);
 
-  const places = PLACE_SLUGS.map((s) => getDestination(s)).filter((d) => d != null);
+  const places = PLACE_PHOTOS.flatMap(([slug, guide, index]) => {
+    const place = getDestination(slug);
+    const shot = stopPhoto(guides, guide, index);
+    return place && shot ? [{ ...place, photo: shot.photo }] : [];
+  });
+  const mosaic = MOSAIC.map(([guide, index]) => stopPhoto(guides, guide, index)).filter((m): m is { photo: MediaRef; name: string } => m != null);
+  const aboutSmall = stopPhoto(guides, "hoi-an", 0);
+  const placesBg = stopPhoto(guides, "da-nang", 4);
 
   return (
     <div className="gd-page">
-      <LightHero locale={locale} title={hero} lead={description} search={searchIndex(locale, cards, SERVICE_SLUGS.map((slug) => ({ slug, name: servicePages[slug].name[locale], short: servicePages[slug].short[locale], image: servicePages[slug].photos[0] })))} />
+      <GuideCinema
+        locale={locale}
+        consult={consult}
+        items={guides.map((g) => ({
+          id: g.id,
+          name: g.name,
+          tagline: g.tagline,
+          distance: g.distance,
+          cover: g.cover,
+          artHasTitle: g.artHasTitle,
+          spots: g.spots.map((sp) => sp.name),
+          to: href(locale, "destinations", `/${g.id}`),
+        }))}
+      />
+      <section className="gs-intro" id="intro">
+        <div className="gd-wrap">
+          <p className="gd-kicker">{t("Private driver-guide · Central Vietnam", "Tài xế riêng kiêm hướng dẫn viên · Miền Trung", "프라이빗 드라이버 가이드 · 베트남 중부")}</p>
+          <h1 className="gs-h1">{hero}</h1>
+          <p className="gd-lead">{description}</p>
+          <div className="gs-intro-actions">
+            <Link className="gd-btn" href={href(locale, "destinations")}>
+              {t("Discover the destinations", "Khám phá các điểm đến", "여행지 둘러보기")} <Icon name="arrow" />
+            </Link>
+            <Link className="gd-btn is-outline" href={consult}>
+              {t("Plan my trip", "Lên lịch trình miễn phí", "무료 일정 상담")}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* ---------- about ---------- */}
       <section className="gd-sec" id="about">
@@ -93,10 +149,20 @@ export async function Home({ locale }: { locale: Locale }) {
           <div className="gd-about">
             <div className="gd-about-media">
               <div className="gd-img-a">
-                <Image src="/images/places/road-trip.jpg" alt={t("Private car on the Hai Van Pass", "Xe riêng trên đèo Hải Vân", "하이번 고개를 달리는 전용 차량")} fill sizes="(max-width: 1020px) 80vw, 480px" />
+                <Image
+                  src="/images/team/mr-lam-airport.webp"
+                  alt={t("Mr. Lam, team leader of Da Nang Driver-Guide", "Anh Lâm, Team Leader Da Nang Driver-Guide", "다낭 드라이버 가이드 팀장 람")}
+                  fill
+                  sizes="(max-width: 1020px) 80vw, 480px"
+                  style={{ objectFit: "cover", objectPosition: "center 30%" }}
+                />
               </div>
               <div className="gd-img-b">
-                <Image src="/images/places/hoi-an-2.jpg" alt={t("Hoi An Ancient Town", "Phố cổ Hội An", "호이안 올드타운")} fill sizes="(max-width: 1020px) 40vw, 260px" />
+                {aboutSmall ? (
+                  <GuidePhoto photo={aboutSmall.photo} sizes="(max-width: 1020px) 40vw, 260px" className="gd-fill" />
+                ) : (
+                  <Image src="/images/places/hoi-an-2.jpg" alt={t("Hoi An Ancient Town", "Phố cổ Hội An", "호이안 올드타운")} fill sizes="(max-width: 1020px) 40vw, 260px" />
+                )}
               </div>
               <span className="gd-about-badge">
                 <b>{YEARS_EXPERIENCE}+</b>
@@ -169,7 +235,7 @@ export async function Home({ locale }: { locale: Locale }) {
       {/* ---------- destinations ---------- */}
       <section className="gd-places">
         <div className="gd-places-bg" aria-hidden="true">
-          <Image src="/images/places/da-nang.jpg" alt="" fill sizes="100vw" />
+          {placesBg ? <GuidePhoto photo={placesBg.photo} sizes="100vw" className="gd-fill" decorative /> : <Image src="/images/places/da-nang.jpg" alt="" fill sizes="100vw" />}
         </div>
         <div className="gd-wrap">
           <GdHead
@@ -189,7 +255,7 @@ export async function Home({ locale }: { locale: Locale }) {
           <div className="gd-places-grid">
             {places.map((p) => (
               <Link key={p.slug} className="gd-place" href={`${tours}?dest=${p.slug}`}>
-                <Image src={`/images/${p.image}`} alt="" fill sizes="(max-width: 720px) 46vw, (max-width: 1180px) 30vw, 200px" />
+                <GuidePhoto photo={p.photo} sizes="(max-width: 720px) 46vw, (max-width: 1180px) 30vw, 200px" className="gd-fill" decorative />
                 <span className="gd-place-text">
                   <b>{p.name[locale]}</b>
                   <small>
@@ -273,10 +339,10 @@ export async function Home({ locale }: { locale: Locale }) {
             }
           />
           <div className="gd-mosaic">
-            {MOSAIC.map(([src, caption]) => (
-              <figure key={src}>
-                <Image src={`/images/${src}`} alt={caption[locale]} fill sizes="(max-width: 720px) 46vw, 30vw" />
-                <figcaption>{caption[locale]}</figcaption>
+            {mosaic.map((m) => (
+              <figure key={m.photo.id}>
+                <GuidePhoto photo={m.photo} sizes="(max-width: 720px) 46vw, 30vw" className="gd-fill" />
+                <figcaption>{m.name}</figcaption>
               </figure>
             ))}
           </div>

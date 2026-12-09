@@ -13,6 +13,7 @@ const NAV: (NavItem & { module: Module })[] = [
   { href: "/admin/users", label: "Nhân viên", icon: "shield", module: "users" },
   { href: "/admin/finance", label: "Tài chính", icon: "wallet", module: "expenses", group: "more" },
   { href: "/admin/pricing", label: "Bảng giá", icon: "tag", module: "pricing", group: "more" },
+  { href: "/admin/destinations", label: "Điểm đến", icon: "map", module: "content", group: "more" },
   { href: "/admin/content", label: "Nội dung web", icon: "file", module: "content", group: "more" },
   { href: "/admin/settings", label: "Cài đặt web", icon: "settings", module: "settings", group: "more" },
 ];

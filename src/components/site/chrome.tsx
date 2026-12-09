@@ -14,7 +14,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const links = contactLinks(settings);
   const market = marketFor(locale);
-  const contact = settings.contact ?? "Mr. Lam";
+  const contact = !settings.contact || settings.contact === "Mr. Lam" ? t("Mr. Lam", "anh Lâm", "람 기사님") : settings.contact;
   const label: Record<Channel, string> = {
     whatsapp: `WhatsApp · ${settings.phone}`,
     zalo: `Zalo · ${contact}`,

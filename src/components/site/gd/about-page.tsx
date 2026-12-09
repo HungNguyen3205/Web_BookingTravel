@@ -45,7 +45,7 @@ export function AboutPageView({ locale, settings, tourCount }: { locale: Locale;
         </div>
         <div className="gd-wrap sv-hero-grid ab-hero-grid">
           <div className="ab-hero-copy">
-            <nav className="gd-crumbs" aria-label="Breadcrumb">
+            <nav className="gd-crumbs" aria-label={translator(locale)("Breadcrumb", "Đường dẫn trang", "현재 위치")}>
               <span>
                 <Link href={href(locale, "home")}>{t("Home", "Trang chủ", "홈")}</Link>
               </span>
@@ -91,15 +91,19 @@ export function AboutPageView({ locale, settings, tourCount }: { locale: Locale;
               <small>{t("years", "năm", "년")}</small>
             </span>
             <div className="ab-arch">
-              <Image
-                src="/images/team/mr-lam-portrait.webp"
-                alt={t("Mr. Lam by the Dragon Bridge in Da Nang", "Anh Lâm bên cầu Rồng, Đà Nẵng", "다낭 용다리 앞의 람 팀장")}
-                fill
-                sizes="(max-width: 1020px) 78vw, 440px"
-                loading="eager"
-                fetchPriority="high"
-              />
+              <Image src="/images/places/da-nang.jpg" alt="" fill sizes="(max-width: 1020px) 78vw, 440px" loading="eager" />
             </div>
+            {/* Mr. Lam cut out of his photo, standing in front of the arch so his head rises above it */}
+            <Image
+              className="ab-cut"
+              src="/images/team/mr-lam-cutout.webp"
+              alt={t("Mr. Lam, team leader of Da Nang Private Driver-Guide", "Anh Lâm, trưởng nhóm Da Nang Private Driver-Guide", "Da Nang Private Driver-Guide 팀 리더 람")}
+              width={834}
+              height={2230}
+              sizes="(max-width: 1020px) 34vw, 260px"
+              loading="eager"
+              fetchPriority="high"
+            />
             <figcaption>
               <span className="ab-sign">Lâm</span>
               <small>{t("Team Leader · Da Nang Private Driver-Guide", "Team Leader · Da Nang Private Driver-Guide", "팀 리더 · Da Nang Private Driver-Guide")}</small>

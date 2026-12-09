@@ -29,6 +29,13 @@
       "when": 1796550000000,
       "tag": "0003_hide_transfer_services",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796704700852,
+      "tag": "0004_destination_guides",
+      "breakpoints": true
     }
   ]
 }

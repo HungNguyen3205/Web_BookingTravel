@@ -51,7 +51,7 @@ export function ServicePageView({
         </div>
         <div className="gd-wrap sv-hero-grid">
           <div className="sv-hero-copy">
-            <nav className="gd-crumbs" aria-label="Breadcrumb">
+            <nav className="gd-crumbs" aria-label={translator(locale)("Breadcrumb", "Đường dẫn trang", "현재 위치")}>
               <span>
                 <Link href={href(locale, "home")}>{t("Home", "Trang chủ", "홈")}</Link>
               </span>

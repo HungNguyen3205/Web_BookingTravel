@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -242,7 +243,97 @@ export const auditLogs = pgTable(
   (t) => [index("audit_entity_idx").on(t.entity, t.entityId)],
 );
 
+/* ---------- media library & destination guides ---------- */
+/** Raw image bytes. PGlite returns Uint8Array, postgres.js returns Buffer — both are Uint8Array. */
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({ dataType: () => "bytea" });
+
+/**
+ * Website photos live in the database, not in the code repository.
+ * id = first 16 hex chars of the sha256 of the stored image, so a URL never changes meaning (cache forever)
+ * and the same photo uploaded twice is stored once. Served by app/media/[id]/[file]/route.ts.
+ */
+export const media = pgTable("media", {
+  id: text("id").primaryKey(),
+  /** SEO file name used in the URL, e.g. "cau-vang-ba-na" → /media/{id}/cau-vang-ba-na.webp */
+  slug: text("slug").notNull(),
+  mime: text("mime").notNull().default("image/webp"),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  data: bytea("data").notNull(),
+  /** ≤ 760px wide copy for cards, phones and srcset */
+  thumb: bytea("thumb").notNull(),
+  thumbWidth: integer("thumb_width").notNull(),
+  thumbHeight: integer("thumb_height").notNull(),
+  alt: text("alt"),
+  altVi: text("alt_vi"),
+  altKo: text("alt_ko"),
+  /** photographer + licence for photos that need attribution (Wikimedia Commons, etc.) */
+  credit: text("credit"),
+  /** where it came from: original file name or URL */
+  source: text("source"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The four signature destinations (Đà Nẵng, Hội An, Huế, Quảng Bình): home showcase + /destinations/{id} story page. */
+export const destinations = pgTable("destinations", {
+  /** URL slug, e.g. "da-nang" */
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  nameVi: text("name_vi").notNull(),
+  nameKo: text("name_ko"),
+  tagline: text("tagline").notNull(),
+  taglineVi: text("tagline_vi").notNull(),
+  taglineKo: text("tagline_ko"),
+  intro: text("intro").notNull(),
+  introVi: text("intro_vi").notNull(),
+  introKo: text("intro_ko"),
+  /** e.g. "30 km · 45 min from Da Nang" */
+  distance: text("distance"),
+  distanceVi: text("distance_vi"),
+  distanceKo: text("distance_ko"),
+  /** the artistic poster (several landmarks in one picture) */
+  artId: text("art_id").references(() => media.id, { onDelete: "set null" }),
+  /** the poster already has the place name painted in: don't print the name over it */
+  artHasTitle: boolean("art_has_title").notNull().default(false),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  updatedAt: timestamps.updatedAt,
+});
+
+/** The stops of a destination's scroll story, in order. */
+export const destinationSpots = pgTable(
+  "destination_spots",
+  {
+    id: serial("id").primaryKey(),
+    destinationId: text("destination_id")
+      .notNull()
+      .references(() => destinations.id, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+    name: text("name").notNull(),
+    nameVi: text("name_vi").notNull(),
+    nameKo: text("name_ko"),
+    /** short label above the name, e.g. "UNESCO · 1999" or "Best at sunset" */
+    kicker: text("kicker"),
+    kickerVi: text("kicker_vi"),
+    kickerKo: text("kicker_ko"),
+    body: text("body").notNull(),
+    bodyVi: text("body_vi").notNull(),
+    bodyKo: text("body_ko"),
+    mediaId: text("media_id").references(() => media.id, { onDelete: "set null" }),
+    updatedAt: timestamps.updatedAt,
+  },
+  (t) => [uniqueIndex("destination_spots_order_uq").on(t.destinationId, t.sortOrder)],
+);
+
 /* ---------- relations (for db.query.* with joins) ---------- */
+export const destinationsRelations = relations(destinations, ({ one, many }) => ({
+  art: one(media, { fields: [destinations.artId], references: [media.id] }),
+  spots: many(destinationSpots),
+}));
+export const destinationSpotsRelations = relations(destinationSpots, ({ one }) => ({
+  destination: one(destinations, { fields: [destinationSpots.destinationId], references: [destinations.id] }),
+  media: one(media, { fields: [destinationSpots.mediaId], references: [media.id] }),
+}));
 export const servicesRelations = relations(services, ({ many }) => ({
   itinerary: many(itineraryDays),
   bookings: many(bookings),

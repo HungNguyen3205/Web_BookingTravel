@@ -45,6 +45,7 @@ async function GalleryPage({ params }: Pick<PageProps<"/[lang]/gallery">, "param
   return (
     <div className="gd-page">
       <GdPageHero
+        locale={locale}
         image="gallery/g002.webp"
         crumbs={[{ label: t("Home", "Trang chủ", "홈"), href: href(locale, "home") }, { label: t("Gallery", "Thư viện ảnh", "갤러리") }]}
         kicker={t(`${galleryPhotos.length} photos · Real trips`, `${galleryPhotos.length} ảnh · Chuyến đi thật`, `사진 ${galleryPhotos.length}장 · 실제 여행`)}

@@ -66,7 +66,7 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
         initialQuery={typeof query.q === "string" ? query.q.trim().slice(0, 120) : ""}
         intro={
           <>
-            <nav className="gd-crumbs" aria-label="Breadcrumb">
+            <nav className="gd-crumbs" aria-label={translator(locale)("Breadcrumb", "Đường dẫn trang", "현재 위치")}>
               <span>
                 <Link href={href(locale, "home")}>{t("Home", "Trang chủ", "홈")}</Link>
               </span>

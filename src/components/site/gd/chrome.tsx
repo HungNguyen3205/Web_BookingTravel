@@ -14,7 +14,8 @@ export async function GdFooter({ locale }: { locale: Locale }) {
   const { settings } = await getCatalog();
   const t = translator(locale);
   const links = contactLinks(settings);
-  const contact = settings.contact ?? "Mr. Lam";
+  // The owner's name as each language says it (the admin setting is the English form, "Mr. Lam").
+  const contact = !settings.contact || settings.contact === "Mr. Lam" ? t("Mr. Lam", "anh Lâm", "람 기사님") : settings.contact;
   const label: Record<Channel, string> = {
     whatsapp: `WhatsApp · ${settings.phone}`,
     zalo: `Zalo · ${contact}`,
@@ -56,7 +57,9 @@ export async function GdFooter({ locale }: { locale: Locale }) {
             </div>
             <div>
               <h4>{t("Explore", "Khám phá", "둘러보기")}</h4>
-              <Link href={`${href(locale, "home")}#about`}>{t("About us", "Về chúng tôi", "소개")}</Link>
+              <Link href={href(locale, "destinations")}>{t("Destinations", "Điểm đến", "여행지")}</Link>
+              <Link href={href(locale, "team")}>{t("Our team", "Đội ngũ", "우리 팀")}</Link>
+              <Link href={href(locale, "about")}>{t("About Mr. Lam", "Về anh Lâm", "람 팀장 소개")}</Link>
               <Link href={href(locale, "gallery")}>{t("Photo gallery", "Thư viện ảnh", "포토 갤러리")}</Link>
               <Link href={href(locale, "videos")}>{t("Videos", "Video", "영상")}</Link>
               <Link href={href(locale, "consult")}>{t("Free consultation", "Tư vấn miễn phí", "무료 상담")}</Link>

@@ -97,6 +97,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   return (
     <div className="gd-page">
       <GdPageHero
+        locale={locale}
         image={s.image}
         crumbs={[
           { label: t("Home", "Trang chủ", "홈"), href: href(locale, "home") },

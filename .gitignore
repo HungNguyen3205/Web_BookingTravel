@@ -50,3 +50,6 @@ next-env.d.ts
 deploy.log
 /tmp/
 *.log
+
+# destination photo bundles (photos live in the database, never in git)
+*.json.gz

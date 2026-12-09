@@ -12,14 +12,6 @@ export const ogLocales: Record<Locale, string> = { en: "en_US", vi: "vi_VN", ko:
 export const isLocale = (value: string | undefined): value is Locale =>
   !!value && (locales as readonly string[]).includes(value);
 
-/** Best match for an Accept-Language header. */
-export function localeFromHeader(header: string | null | undefined): Locale {
-  const h = header?.toLowerCase() ?? "";
-  if (h.startsWith("vi")) return "vi";
-  if (h.startsWith("ko")) return "ko";
-  return defaultLocale;
-}
-
 /** Inline strings: t("Book now", "Đặt ngay", "지금 예약"). Korean falls back to English when omitted. */
 export type T = (en: string, vi: string, ko?: string) => string;
 export const translator =

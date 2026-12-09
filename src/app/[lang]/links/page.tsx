@@ -73,7 +73,7 @@ async function Links({ params }: Pick<PageProps<"/[lang]/links">, "params">) {
         <p className="bio-sub">
           {contact} · {t("Private driver guide", "Tài xế riêng kiêm HDV", "프라이빗 드라이버 가이드")}
           <br />
-          Da Nang · Hoi An · Hue
+          {t("Da Nang · Hoi An · Hue", "Đà Nẵng · Hội An · Huế", "다낭 · 호이안 · 후에")}
         </p>
         <p className="bio-tags">{t("No deposit · Pay on the last day · Private only", "Không cọc · Trả ngày cuối · Đi riêng", "선금 없음 · 마지막 날 결제 · 단독 투어")}</p>
 

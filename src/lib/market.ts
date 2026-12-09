@@ -30,6 +30,7 @@ export const marketFor = (locale: Locale) => markets[locale];
 /**
  * Pages besides the home landing. `path` is appended to /{locale}.
  * - tours:  /tours — the catalog with category filters; /tours/{id} — one landing per tour (ad traffic)
+ * - destinations: the four destination guides; /destinations/{id} — scroll story of one destination
  * - consult: free guided consultation (5 steps), the end of every "get a quote" path
  * - services: the four services (private car, airport, driver-guide, tickets & hotels); /services/{slug} for each
  * - videos: full-screen vertical video feed (Reels / TikTok style) for social ads
@@ -38,9 +39,11 @@ export const marketFor = (locale: Locale) => markets[locale];
 export const pages = [
   { id: "home", path: "" },
   { id: "tours", path: "/tours" },
+  { id: "destinations", path: "/destinations" },
   { id: "consult", path: "/consult" },
   { id: "services", path: "/services" },
   { id: "about", path: "/about" },
+  { id: "team", path: "/team" },
   { id: "gallery", path: "/gallery" },
   { id: "videos", path: "/videos" },
   { id: "links", path: "/links" },
@@ -74,3 +77,6 @@ export const ADDRESS = "1081 Ngô Quyền, phường An Hải, TP. Đà Nẵng";
 
 /** Years Mr. Lam has led the driver-guide team — the headline selling point. */
 export const YEARS_EXPERIENCE = 15;
+
+/** Team email (shown on the team page). */
+export const EMAIL = "dnprivatedriverguide@gmail.com";

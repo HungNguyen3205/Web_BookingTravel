@@ -106,7 +106,7 @@ export function Stories({ locale }: { locale: Locale }) {
           <p>
             {t(
               "Real moments filmed by Mr. Lam on the road — lantern nights, misty passes and the smiles of travellers from all over the world.",
-              "Những khoảnh khắc thật do Mr. Lam ghi lại trên đường đi — đêm đèn lồng, con đèo mờ sương và nụ cười của du khách khắp thế giới.",
+              "Những khoảnh khắc thật do anh Lâm ghi lại trên đường đi — đêm đèn lồng, con đèo mờ sương và nụ cười của du khách khắp thế giới.",
               "람 기사님이 길 위에서 직접 담은 진짜 순간들 — 등불의 밤, 안개 낀 고개, 그리고 세계 각지 여행자들의 미소.",
             )}
           </p>

@@ -9,6 +9,7 @@ import { Icon } from "../icons";
 
 /** Full-bleed photo banner at the top of inner pages, with breadcrumb. */
 export function GdPageHero({
+  locale,
   image,
   kicker,
   title,
@@ -17,6 +18,7 @@ export function GdPageHero({
   tags,
   children,
 }: {
+  locale: Locale;
   image: string;
   kicker?: string;
   title: ReactNode;
@@ -32,7 +34,7 @@ export function GdPageHero({
       </div>
       <div className="gd-wrap">
         {crumbs && (
-          <div className="gd-crumbs" role="navigation" aria-label="Breadcrumb">
+          <div className="gd-crumbs" role="navigation" aria-label={translator(locale)("Breadcrumb", "Đường dẫn trang", "현재 위치")}>
             {crumbs.map((c, i) => (
               <span key={i}>{c.href ? <Link href={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}</span>
             ))}

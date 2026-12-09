@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { BRAND, isLocale, ogLocales, type Locale } from "./i18n";
 import { ADDRESS, FACEBOOK_URL, siteUrl } from "./market";
 
-/** Per-page metadata with hreflang alternates for every language. `path` is the part after /{locale}. */
+/** Per-page metadata with hreflang alternates for every language. `path` is the part after /{locale}; `image` is under /images/ unless it starts with "/". */
 export function pageMeta(lang: string, path: string, title: string, description: string, image?: string): Metadata {
   const locale: Locale = isLocale(lang) ? lang : "en";
   // pages without their own photo share the Golden Bridge "Đà Nẵng" card (1200×630)
-  const shareImage = image ? { url: `/images/${image}`, alt: title } : { url: "/images/og-da-nang.jpg", width: 1200, height: 630, alt: title };
+  const shareImage = image ? { url: image.startsWith("/") ? image : `/images/${image}`, alt: title } : { url: "/images/og-da-nang.jpg", width: 1200, height: 630, alt: title };
   return {
     title,
     description,
@@ -97,4 +97,39 @@ export function tourJsonLd(
         }
       : {}),
   };
+}
+
+/** A destination guide: the place, its stops as attractions, and the breadcrumb trail. */
+export function guideJsonLd(
+  locale: Locale,
+  guide: { id: string; name: string; intro: string; image: string | null; spots: { name: string; body: string; image: string | null }[] },
+  crumbs: { home: string; list: string },
+) {
+  const url = `${siteUrl}/${locale}/destinations/${guide.id}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "TouristDestination",
+      name: guide.name,
+      description: guide.intro,
+      url,
+      ...(guide.image ? { image: `${siteUrl}${guide.image}` } : {}),
+      containedInPlace: { "@type": "Country", name: "Vietnam" },
+      includesAttraction: guide.spots.map((s) => ({
+        "@type": "TouristAttraction",
+        name: s.name,
+        description: s.body,
+        ...(s.image ? { image: `${siteUrl}${s.image}` } : {}),
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: crumbs.home, item: `${siteUrl}/${locale}` },
+        { "@type": "ListItem", position: 2, name: crumbs.list, item: `${siteUrl}/${locale}/destinations` },
+        { "@type": "ListItem", position: 3, name: guide.name, item: url },
+      ],
+    },
+  ];
 }

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocale, LOCALE_COOKIE, localeFromHeader } from "@/lib/i18n";
+import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/lib/i18n";
 
 const SESSION_COOKIE = "dn_session"; // keep in sync with lib/auth/session.ts
 
@@ -13,9 +13,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // "/" → "/en" | "/vi" | "/ko": saved choice first, then the browser language.
+  // "/" → English by default (owner decision 2026-12-08); a language the visitor picked in the menu is remembered.
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(saved) ? saved : localeFromHeader(request.headers.get("accept-language"));
+  const locale = isLocale(saved) ? saved : defaultLocale;
   return NextResponse.redirect(new URL(`/${locale}`, request.url));
 }
 

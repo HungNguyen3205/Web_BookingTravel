@@ -24,6 +24,7 @@ export function Header({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [tucked, setTucked] = useState(false);
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const burger = useRef<HTMLButtonElement>(null);
@@ -33,11 +34,45 @@ export function Header({ locale }: { locale: Locale }) {
     setOpen(false);
   }
 
+  // Scrolling down tucks the bar away; scrolling up, pausing for a moment, or reaching the top brings it back.
+  // Over a full-screen section marked data-immersive (the destination scroll story) the bar stays tucked.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    let lastY = window.scrollY;
+    let idle = 0;
+    const immersive = () =>
+      [...document.querySelectorAll<HTMLElement>("[data-immersive]")].some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= 1 && r.bottom >= window.innerHeight * 0.6;
+      });
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      window.clearTimeout(idle);
+      if (immersive()) {
+        setTucked(true);
+        lastY = y;
+        return;
+      }
+      // Over a hero marked data-reveal-header the bar is hidden at the very top (CSS) and shows as soon as the
+      // guest scrolls; it is not tucked again until the hero has scrolled away.
+      const hero = document.querySelector<HTMLElement>("[data-reveal-header]");
+      if (hero && hero.getBoundingClientRect().bottom > 0) {
+        setTucked(false);
+        lastY = y;
+        return;
+      }
+      if (y < 140) setTucked(false);
+      else if (y > lastY + 4) setTucked(true);
+      else if (y < lastY - 4) setTucked(false);
+      lastY = y;
+      idle = window.setTimeout(() => setTucked(false), 900);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idle);
+    };
   }, []);
 
   // The open panel scrolls on its own; the page behind it stays put.
@@ -66,6 +101,8 @@ export function Header({ locale }: { locale: Locale }) {
   const gallery = href(locale, "gallery");
   const videos = href(locale, "videos");
   const about = href(locale, "about");
+  const team = href(locale, "team");
+  const destinations = href(locale, "destinations");
 
   // Services menu: one page each (lib/service-pages), plus the overview page.
   const services: Item[] = SERVICE_SLUGS.map((slug) => ({
@@ -81,11 +118,16 @@ export function Header({ locale }: { locale: Locale }) {
 
   const labels = {
     tours: t("Private tours", "Tour riêng", "프라이빗 투어"),
+    destinations: t("Destinations", "Điểm đến", "여행지"),
     services: t("Services", "Dịch vụ", "서비스"),
     about: t("About us", "Về chúng tôi", "회사 소개"),
     library: t("Gallery", "Thư viện", "갤러리"),
     cta: t("Plan my tour", "Thiết kế tour", "맞춤 투어"),
   };
+  const aboutItems: Item[] = [
+    { to: team, label: t("Our team", "Đội ngũ", "우리 팀"), note: t("Professional driver-guides", "Tài xế kiêm HDV chuyên nghiệp", "전문 드라이버 가이드") },
+    { to: about, label: t("Mr. Lam", "Anh Lâm", "람 팀장"), note: t("Your local travel partner", "Người đồng hành địa phương", "현지 여행 파트너") },
+  ];
   const toursActive = pathname.startsWith(tours);
   const libraryActive = pathname === gallery || pathname === videos;
   const servicesActive = pathname.startsWith(href(locale, "services"));
@@ -94,7 +136,7 @@ export function Header({ locale }: { locale: Locale }) {
   const rest = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "");
 
   return (
-    <div role="banner" id="top" className={`dnh${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}>
+    <div role="banner" id="top" className={`dnh${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}${tucked && !open ? " is-tucked" : ""}`}>
       <div className="dnh-bar">
         <Link className="dnh-brand" href={home} aria-label={BRAND}>
           <span className="dnh-logo">
@@ -118,9 +160,14 @@ export function Header({ locale }: { locale: Locale }) {
             ))}
             <MenuLink item={allServices} more />
           </Menu>
-          <Link className="dnh-link" href={about} aria-current={pathname === about ? "page" : undefined}>
-            {labels.about}
+          <Link className="dnh-link" href={destinations} aria-current={pathname.startsWith(destinations) ? "page" : undefined}>
+            {labels.destinations}
           </Link>
+          <Menu label={labels.about} active={pathname === about || pathname === team}>
+            {aboutItems.map((s) => (
+              <MenuLink key={s.to} item={s} current={pathname === s.to} />
+            ))}
+          </Menu>
           <Menu label={labels.library} active={libraryActive}>
             {library.map((s) => (
               <MenuLink key={s.label} item={s} current={pathname === s.to} />
@@ -192,9 +239,18 @@ export function Header({ locale }: { locale: Locale }) {
               </Link>
             ))}
           </div>
-          <Link className="dnh-plink" href={about}>
-            {labels.about}
+          <Link className="dnh-plink" href={destinations}>
+            {labels.destinations}
           </Link>
+          <div className="dnh-pgroup">
+            <span className="dnh-phead">{labels.about}</span>
+            {aboutItems.map((s) => (
+              <Link key={s.to} className="dnh-psub" href={s.to} aria-current={pathname === s.to ? "page" : undefined}>
+                {s.label}
+                {s.note && <small>{s.note}</small>}
+              </Link>
+            ))}
+          </div>
           <div className="dnh-pgroup">
             <span className="dnh-phead">{labels.library}</span>
             {library.map((s) => (

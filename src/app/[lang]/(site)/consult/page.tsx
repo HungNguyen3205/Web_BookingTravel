@@ -58,7 +58,7 @@ async function ConsultPage({ params, searchParams }: Pick<PageProps<"/[lang]/con
             services={services.map((s) => ({ id: s.id, label: s.name }))}
             contact={{ whatsapp: links.whatsapp, zalo: links.zalo, phone: catalog.settings.phone, phoneHref: links.phone }}
             crumbs={
-              <nav className="gd-crumbs cw-crumbs" aria-label="Breadcrumb">
+              <nav className="gd-crumbs cw-crumbs" aria-label={translator(locale)("Breadcrumb", "Đường dẫn trang", "현재 위치")}>
                 <span>
                   <Link href={href(locale, "home")}>{t("Home", "Trang chủ", "홈")}</Link>
                 </span>

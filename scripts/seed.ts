@@ -8,6 +8,7 @@ import { count } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { db, schema } from "../src/db";
 import { defaultItinerary, defaultServices, defaultSettings } from "../src/db/seed-data";
+import { seedGuides } from "../src/db/guide-seed";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/lib/auth/password";
 
 const isEmpty = async (table: PgTable) => (await db.select({ n: count() }).from(table))[0].n === 0;
@@ -23,6 +24,7 @@ const addedIds = new Set(added.map((service) => service.id));
 const newItinerary = defaultItinerary.filter((day) => addedIds.has(day.serviceId));
 if (newItinerary.length) await db.insert(schema.itineraryDays).values(newItinerary).onConflictDoNothing();
 console.log(`✓ ${newItinerary.length} new itinerary days / stops`);
+console.log(`✓ ${await seedGuides(db)} new destination guides (photos: npm run guides:images or the admin photo bundle)`);
 if (await isEmpty(schema.users)) {
   const password = process.env.ADMIN_PASSWORD;
   if (password && password.length >= MIN_PASSWORD_LENGTH) {

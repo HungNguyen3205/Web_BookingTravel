@@ -6,7 +6,6 @@ import { submitBooking, type BookingState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
 import { vehicleForGuests } from "@/lib/trip-planner";
 import { Icon } from "../icons";
-import { Mascot } from "../mascot";
 
 type Option = { id: string; label: string };
 type Draft = { name: string; nationality: string; contact: string; serviceId: string; date: string; guests: number; pickup: string; notes: string };
@@ -209,8 +208,8 @@ export function ConsultWizard({
             <figcaption>{t(...f.label)}</figcaption>
           </figure>
         ))}
-        <div className="cw-mascot">
-          <Mascot />
+        <div className="cw-mascot cw-lam">
+          <Image src="/images/team/mr-lam-airport-cutout.webp" alt="" fill sizes="(max-width: 720px) 70vw, 340px" />
         </div>
         <div className="cw-say" key={`say-${step}-${done}`}>
           <span className="cw-say-ico">👋</span>

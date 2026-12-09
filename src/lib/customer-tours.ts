@@ -125,7 +125,7 @@ export const customerTours: CustomerTour[] = [
   },
   {
     id: "4-day", days: 4, nights: 3, featured: true, sortOrder: 30,
-    badge: text("Best Seller · 4D3N", "Best selling · 4N3Đ", "베스트 · 3박 4일"),
+    badge: text("Best Seller · 4D3N", "Bán chạy · 4N3Đ", "베스트 · 3박 4일"),
     includesNote: text(
       "No joining groups, no rushing — private airport pickup, Ba Na Hills, Coconut Forest, Hoi An lanterns and return transfer with hotel & ticket support on request.",
       "Không ghép đoàn, không vội vã — đón tiễn sân bay riêng, Bà Nà Hills, rừng dừa, phố cổ Hội An; hỗ trợ đặt khách sạn và vé tham quan theo nhu cầu.",

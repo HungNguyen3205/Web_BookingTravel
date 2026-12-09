@@ -1,0 +1,1 @@
+cd ~/danangdriverguide && bash deploy.sh
