@@ -102,11 +102,17 @@ export const services = pgTable(
     type: serviceTypeEnum("type").notNull(),
     name: text("name").notNull(),
     nameVi: text("name_vi").notNull(),
+    /** Korean columns are optional: empty = the built-in translation (lib/customer-tours, lib/ko-content), else English */
+    nameKo: text("name_ko"),
     duration: text("duration"),
     durationVi: text("duration_vi"),
+    durationKo: text("duration_ko"),
     description: text("description"),
     descriptionVi: text("description_vi"),
+    descriptionKo: text("description_ko"),
     image: text("image"),
+    /** length in days: 1 = day tour, 3 = "3N2Đ". null = taken from the built-in itinerary (lib/customer-tours), else a day tour */
+    days: smallint("days"),
     /** null = "personalized quote" */
     price: money("price"),
     active: boolean("active").notNull().default(true),
@@ -127,8 +133,10 @@ export const itineraryDays = pgTable(
     dayNumber: smallint("day_number").notNull(),
     title: text("title").notNull(),
     titleVi: text("title_vi").notNull(),
+    titleKo: text("title_ko"),
     details: text("details").notNull(),
     detailsVi: text("details_vi").notNull(),
+    detailsKo: text("details_ko"),
     image: text("image"),
   },
   (t) => [uniqueIndex("itinerary_service_day_uq").on(t.serviceId, t.dayNumber)],
@@ -273,6 +281,96 @@ export const media = pgTable("media", {
   source: text("source"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Video files uploaded in the admin (vertical clips, a few MB each). Kept apart from the `videos` rows so
+ * listing videos never reads the bytes. Served in ranges by app/media/[id]/[file]/route.ts as /media/{id}/{slug}.mp4.
+ */
+export const videoFiles = pgTable("video_files", {
+  /** first 16 hex chars of the sha256 of the file */
+  id: text("id").primaryKey(),
+  mime: text("mime").notNull().default("video/mp4"),
+  size: integer("size").notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The "Video" reel on the home page and /videos. One of src / youtube / facebook says where the clip plays from. */
+export const videos = pgTable("videos", {
+  id: id(),
+  /** an .mp4: "/videos/x.mp4" (file in /public) or "/media/{id}/{slug}.mp4" (uploaded, in video_files) */
+  src: text("src"),
+  /** YouTube video / Short id */
+  youtube: text("youtube"),
+  /** full URL of a public Facebook video or reel */
+  facebook: text("facebook"),
+  /** cover picture: "/videos/x.jpg" or "/media/{id}/{slug}.webp" */
+  poster: text("poster"),
+  title: text("title").notNull(),
+  titleVi: text("title_vi").notNull(),
+  titleKo: text("title_ko"),
+  place: text("place"),
+  placeVi: text("place_vi"),
+  placeKo: text("place_ko"),
+  /** tour the "Book this" button opens */
+  serviceId: text("service_id").references(() => services.id, { onDelete: "set null" }),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  ...timestamps,
+});
+
+/**
+ * The photo gallery (/gallery, and the guest photos on /about). `src` is "/images/gallery/g001.webp" (the first
+ * set, files in /public) or "/media/{id}/{slug}.webp" (uploaded in Admin → Thư viện ảnh). Width, height and the
+ * tiny blur are stored so the masonry grid is laid out before any picture arrives.
+ */
+export const galleryPhotos = pgTable(
+  "gallery_photos",
+  {
+    id: serial("id").primaryKey(),
+    src: text("src").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    blur: text("blur"),
+    /** places = scenery, guests = trips with our guests, car = private cars & transfers */
+    category: text("category").notNull().default("places"),
+    caption: text("caption"),
+    captionVi: text("caption_vi"),
+    captionKo: text("caption_ko"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("gallery_photos_src_uq").on(t.src)],
+);
+
+/**
+ * Blog posts (/blog, /blog/{slug}). English and Vietnamese are required, Korean falls back to English.
+ * `body` is plain text with a few marks (## heading, - list, **bold**, [text](link), ![caption](photo)) — see lib/post-body.
+ */
+export const posts = pgTable(
+  "posts",
+  {
+    id: id(),
+    /** URL part, e.g. "best-time-to-visit-da-nang" */
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    titleVi: text("title_vi").notNull(),
+    titleKo: text("title_ko"),
+    excerpt: text("excerpt"),
+    excerptVi: text("excerpt_vi"),
+    excerptKo: text("excerpt_ko"),
+    body: text("body").notNull(),
+    bodyVi: text("body_vi").notNull(),
+    bodyKo: text("body_ko"),
+    /** cover photo: "/media/{id}/{slug}.webp" or a file under /public/images */
+    cover: text("cover"),
+    published: boolean("published").notNull().default(false),
+    /** shown date and list order; set the first time the post is published */
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("posts_slug_uq").on(t.slug), index("posts_published_idx").on(t.published, t.publishedAt)],
+);
 
 /** The four signature destinations (Đà Nẵng, Hội An, Huế, Quảng Bình): home showcase + /destinations/{id} story page. */
 export const destinations = pgTable("destinations", {

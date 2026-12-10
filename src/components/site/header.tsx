@@ -101,6 +101,7 @@ export function Header({ locale }: { locale: Locale }) {
   const consult = href(locale, "consult");
   const gallery = href(locale, "gallery");
   const videos = href(locale, "videos");
+  const blog = href(locale, "blog");
   const about = href(locale, "about");
   const team = href(locale, "team");
   const destinations = href(locale, "destinations");
@@ -132,6 +133,7 @@ export function Header({ locale }: { locale: Locale }) {
     services: t("Services", "Dịch vụ", "서비스"),
     about: t("About us", "Về chúng tôi", "회사 소개"),
     library: t("Gallery", "Thư viện", "갤러리"),
+    blog: t("Blog", "Blog", "블로그"),
     cta: t("Plan my tour", "Thiết kế tour", "맞춤 투어"),
   };
   const aboutItems: Item[] = [
@@ -186,6 +188,9 @@ export function Header({ locale }: { locale: Locale }) {
               <MenuLink key={s.label} item={s} current={pathname === s.to} />
             ))}
           </Menu>
+          <Link className="dnh-link" href={blog} aria-current={pathname.startsWith(blog) ? "page" : undefined}>
+            {labels.blog}
+          </Link>
         </nav>
 
         <div className="dnh-actions">
@@ -278,6 +283,9 @@ export function Header({ locale }: { locale: Locale }) {
               </Link>
             ))}
           </div>
+          <Link className="dnh-plink" href={blog}>
+            {labels.blog}
+          </Link>
         </nav>
       </div>
     </div>

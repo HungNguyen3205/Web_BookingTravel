@@ -14,11 +14,20 @@ const serviceInput = z.object({
   type: z.enum(schema.serviceTypeEnum.enumValues),
   name: reqText("Nhập tên tiếng Anh", 120),
   nameVi: reqText("Nhập tên tiếng Việt", 120),
+  nameKo: optText(120),
   duration: optText(60),
   durationVi: optText(60),
+  durationKo: optText(60),
   description: optText(500),
   descriptionVi: optText(500),
-  image: optText(120),
+  descriptionKo: optText(500),
+  image: optText(160),
+  // "" = automatic (built-in itinerary, else a day tour)
+  days: z
+    .string()
+    .optional()
+    .transform((v) => (v ? Number(v) : null))
+    .pipe(z.number().int().min(1).max(30).nullable()),
   price: optMoney,
   active: checkbox,
   featured: checkbox,
@@ -71,11 +80,13 @@ const dayInput = z.object({
   titleVi: reqText("Nhập tiêu đề VI", 120),
   details: reqText("Nhập chi tiết EN", 1000),
   detailsVi: reqText("Nhập chi tiết VI", 1000),
+  titleKo: z.string().trim().max(120).nullish().transform((v) => v || null),
+  detailsKo: z.string().trim().max(1000).nullish().transform((v) => v || null),
   // the editor sends null for "default image"
   image: z
     .string()
     .trim()
-    .max(120)
+    .max(160)
     .nullish()
     .transform((v) => v || null),
 });

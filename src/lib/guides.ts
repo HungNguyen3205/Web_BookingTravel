@@ -1,4 +1,5 @@
 import { asc, eq, inArray } from "drizzle-orm";
+import sharp from "sharp";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/db";
 import { pick, type Locale } from "./i18n";
@@ -39,8 +40,26 @@ export async function getGuides() {
         .where(inArray(media.id, ids))
     : [];
   const byId = new Map(photos.map((p) => [p.id, p]));
+  // Tiny blurred copies (~0.5 KB, inlined in the page) of each guide's cover: the home hero paints them
+  // at once, so the visitor never looks at an empty dark box while the full poster downloads.
+  const coverOf = (d: (typeof dests)[number]) => d.artId ?? spots.find((s) => s.destinationId === d.id && s.mediaId)?.mediaId ?? null;
+  const coverIds = [...new Set(dests.map(coverOf).filter((id): id is string => !!id))];
+  const thumbs = coverIds.length ? await db.select({ id: media.id, thumb: media.thumb }).from(media).where(inArray(media.id, coverIds)) : [];
+  const blurById = new Map(
+    await Promise.all(
+      thumbs.map(async (row) => {
+        try {
+          const tiny = await sharp(new Uint8Array(row.thumb)).resize({ width: 32 }).webp({ quality: 45 }).toBuffer();
+          return [row.id, `data:image/webp;base64,${tiny.toString("base64")}`] as const;
+        } catch {
+          return [row.id, null] as const;
+        }
+      }),
+    ),
+  );
   return dests.map((d) => ({
     ...d,
+    coverBlur: blurById.get(coverOf(d) ?? "") ?? null,
     art: d.artId ? (byId.get(d.artId) ?? null) : null,
     spots: spots.filter((s) => s.destinationId === d.id).map((s) => ({ ...s, photo: s.mediaId ? (byId.get(s.mediaId) ?? null) : null })),
   }));
@@ -74,6 +93,8 @@ export function viewGuide(locale: Locale, g: Awaited<ReturnType<typeof getGuides
     /** true when the poster already shows the name — don't print it over the picture */
     artHasTitle: !!art && g.artHasTitle,
     cover: art ?? spots.find((s) => s.photo)?.photo ?? null,
+    /** data: URI of a tiny blurred copy of the cover, shown until the real picture arrives */
+    coverBlur: g.coverBlur,
     spots,
   };
 }

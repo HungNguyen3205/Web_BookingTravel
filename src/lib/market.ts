@@ -45,6 +45,7 @@ export const pages = [
   { id: "about", path: "/about" },
   { id: "team", path: "/team" },
   { id: "gallery", path: "/gallery" },
+  { id: "blog", path: "/blog" },
   { id: "videos", path: "/videos" },
   { id: "links", path: "/links" },
 ] as const;

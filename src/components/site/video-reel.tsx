@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
-import { videos, type Video } from "@/lib/videos";
+import type { Video } from "@/lib/videos";
 import { Icon } from "./icons";
 
 type L3 = { en: string; vi: string; ko: string };
@@ -30,7 +30,7 @@ const Chevron = ({ dir }: { dir: "left" | "right" }) => (
  * Reels-style video strip: cards autoplay muted while on screen with a progress line;
  * tapping one opens a full-screen player (sound on, ‹ › / swipe / arrow keys, book button).
  */
-export function VideoReel({ locale, heading = true }: { locale: Locale; heading?: boolean }) {
+export function VideoReel({ locale, videos, heading = true }: { locale: Locale; videos: Video[]; heading?: boolean }) {
   const t = translator(locale);
   const label = (o: L3) => t(o.en, o.vi, o.ko);
   const track = useRef<HTMLDivElement>(null);
@@ -142,7 +142,7 @@ function VideoCard({ video: v, index, label, watch, onOpen, onBroken }: { video:
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={v.poster ? "none" : "metadata"}
           onError={onBroken}
           onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
         />
@@ -274,7 +274,7 @@ function Player({ locale, list: videos, index, onIndex, onClose }: { locale: Loc
             {index + 1} / {videos.length} · {t(v.place.en, v.place.vi, v.place.ko)}
           </small>
           <b>{t(v.title.en, v.title.vi, v.title.ko)}</b>
-          <Link className="button small" href={href(locale, "tours", `/${v.book}`)} onClick={onClose}>
+          <Link className="button small" href={href(locale, "tours", v.book ? `/${v.book}` : "")} onClick={onClose}>
             {t("See this trip", "Xem chuyến đi này", "이 투어 보기")} <Icon name="arrow" />
           </Link>
         </div>

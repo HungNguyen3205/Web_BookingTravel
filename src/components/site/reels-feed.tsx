@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
-import { videos, type Video } from "@/lib/videos";
+import type { Video } from "@/lib/videos";
 import { WhatsAppIcon } from "./icons";
 
 type L3 = { en: string; vi: string; ko: string };
@@ -31,7 +31,7 @@ const PlayIcon = () => (
  * Swipe or scroll for the next video; the one on screen plays, the rest pause.
  * `?v=<id>` opens a given video first.
  */
-export function ReelsFeed({ locale, whatsapp, start }: { locale: Locale; whatsapp: string; start?: string }) {
+export function ReelsFeed({ locale, videos, whatsapp, start }: { locale: Locale; videos: Video[]; whatsapp: string; start?: string }) {
   const t = translator(locale);
   const label = (o: L3) => t(o.en, o.vi, o.ko);
   const feed = useRef<HTMLDivElement>(null);
@@ -309,7 +309,7 @@ function Reel({
           </em>
         </span>
         <h2>{label(v.title)}</h2>
-        <Link className="button small" href={href(locale, "tours", `/${v.book}`)}>
+        <Link className="button small" href={href(locale, "tours", v.book ? `/${v.book}` : "")}>
           {t("See this trip", "Xem chuyến đi này", "이 투어 보기")} →
         </Link>
       </div>

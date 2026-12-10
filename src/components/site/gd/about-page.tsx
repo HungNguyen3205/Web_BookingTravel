@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Catalog } from "@/lib/catalog";
 import { brandPromises } from "@/lib/brand";
 import { getDestination } from "@/lib/destinations";
-import { galleryPhotos } from "@/lib/gallery";
+import type { GalleryPhoto } from "@/lib/gallery";
 import { translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, marketFor, YEARS_EXPERIENCE } from "@/lib/market";
 import { SERVICE_SLUGS, serviceNav } from "@/lib/service-nav";
@@ -19,7 +19,7 @@ const PROMISE_ICONS: IconName[] = ["shield", "compass", "sun", "wallet"];
  * four promises, the roads he knows by heart as postcards, a ribbon of real guest photos, services and the office.
  * Every fact here already appears elsewhere on the site.
  */
-export function AboutPageView({ locale, settings, tourCount }: { locale: Locale; settings: Catalog["settings"]; tourCount: number }) {
+export function AboutPageView({ locale, settings, tourCount, gallery }: { locale: Locale; settings: Catalog["settings"]; tourCount: number; gallery: GalleryPhoto[] }) {
   const t = translator(locale);
   const links = contactLinks(settings);
   const chat = marketFor(locale).channels.find((c) => c !== "phone") ?? "whatsapp";
@@ -28,7 +28,7 @@ export function AboutPageView({ locale, settings, tourCount }: { locale: Locale;
   const tours = href(locale, "tours");
   const promises = brandPromises(locale);
   const places = PLACES.map((s) => getDestination(s)).filter((d) => d != null);
-  const guests = galleryPhotos.filter((p) => p.cat === "guests").slice(0, 10);
+  const guests = gallery.filter((p) => p.cat === "guests").slice(0, 10);
   const stats: [string, string, string][] = [
     [String(YEARS_EXPERIENCE), "+", t("Years on these roads", "Năm cầm lái", "년 경력")],
     [String(tourCount), "", t("Private journeys", "Hành trình riêng", "프라이빗 여행")],
@@ -218,7 +218,7 @@ export function AboutPageView({ locale, settings, tourCount }: { locale: Locale;
           <div className="ab-ribbon-track">
             {[...guests, ...guests].map((g, i) => (
               <span key={i} className="ab-ribbon-item" style={{ aspectRatio: `${g.w} / ${g.h}` }}>
-                <Image src={g.src} alt="" fill sizes="280px" placeholder="blur" blurDataURL={g.blur} />
+                <Image src={g.src} alt="" fill sizes="280px" placeholder={g.blur ? "blur" : "empty"} blurDataURL={g.blur ?? undefined} />
               </span>
             ))}
           </div>

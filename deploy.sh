@@ -17,7 +17,9 @@ if [ -z "${DEPLOY_LOGGING:-}" ]; then
 fi
 
 trap 'echo; echo "✗ LỖI ở dòng $LINENO: $BASH_COMMAND — xem deploy.log"; exit 1' ERR
-step() { echo; echo "==> $*"; }
+# Mỗi bước in kèm số giây đã chạy từ đầu, để biết bước nào tốn thời gian.
+START_TS=$(date +%s)
+step() { echo; echo "==> [$(( $(date +%s) - START_TS ))s] $*"; }
 
 echo "===== Deploy $(date '+%F %T') ====="
 
@@ -47,8 +49,17 @@ fi
 step "Lấy code mới từ GitHub"
 git pull --ff-only
 
-step "Cài thư viện (npm ci)"
-npm ci --include=dev --no-audit --no-fund
+# Cài lại toàn bộ thư viện là bước chậm thứ hai sau build. Chỉ cài khi package-lock.json đổi
+# (so với dấu đã ghi ở lần cài trước) hoặc chưa có node_modules. Ép cài lại: FORCE_INSTALL=1 bash deploy.sh
+LOCK_HASH="$(sha1sum package-lock.json | cut -d' ' -f1)"
+LOCK_STAMP="node_modules/.deploy-lock-hash"
+if [ -z "${FORCE_INSTALL:-}" ] && [ -f "$LOCK_STAMP" ] && [ "$(cat "$LOCK_STAMP")" = "$LOCK_HASH" ]; then
+  step "Thư viện không đổi — bỏ qua npm ci"
+else
+  step "Cài thư viện (npm ci)"
+  npm ci --include=dev --no-audit --no-fund
+  echo "$LOCK_HASH" > "$LOCK_STAMP"
+fi
 
 # PGlite chỉ cho một tiến trình mở database: tắt app trước khi build/migrate.
 # Xóa .next luôn để LiteSpeed không tự bật lại app (không còn server.js) trong lúc đang cập nhật.
@@ -62,7 +73,9 @@ BUILD_CPUS="${BUILD_CPUS:-1}" UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--max-old-space
 [ -f .next/standalone/server.js ] && [ -d .next/static ] || { echo "✗ Build không tạo ra .next/standalone hoặc .next/static"; exit 1; }
 
 step "Gom file tĩnh vào bản standalone"
-cp -r public .next/standalone/
+# public nặng ~76 MB (video, ảnh): tạo hard link thay vì chép (tức thì, không tốn thêm dung lượng);
+# nếu hosting không cho hard link thì chép như cũ.
+cp -al public .next/standalone/ 2>/dev/null || { rm -rf .next/standalone/public; cp -r public .next/standalone/; }
 mkdir -p .next/standalone/.next
 cp -r .next/static .next/standalone/.next/
 cp .env .next/standalone/.env

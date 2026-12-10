@@ -36,6 +36,13 @@
       "when": 1796704700852,
       "tag": "0004_destination_guides",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796917402627,
+      "tag": "0005_admin_media_videos_blog",
+      "breakpoints": true
     }
   ]
 }

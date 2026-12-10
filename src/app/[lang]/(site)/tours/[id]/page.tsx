@@ -50,7 +50,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const detail = tourDetails[id];
   const customer = customerTourById.get(id);
   const days = viewDays(locale, catalog.allItinerary.filter((day) => day.serviceId === id));
-  const multiDay = customer != null && customer.days != null && customer.days > 1;
+  const multiDay = card.category === "multi";
   const stops = days.length
     ? days.map((day) => ({ name: day.title, text: day.details, image: day.image as string | undefined }))
     : customer

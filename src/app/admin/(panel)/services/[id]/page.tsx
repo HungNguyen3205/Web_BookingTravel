@@ -16,7 +16,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
   const [[service], days, images] = await Promise.all([
     db.select().from(schema.services).where(eq(schema.services.id, id)),
     db
-      .select({ title: schema.itineraryDays.title, titleVi: schema.itineraryDays.titleVi, details: schema.itineraryDays.details, detailsVi: schema.itineraryDays.detailsVi, image: schema.itineraryDays.image })
+      .select({ title: schema.itineraryDays.title, titleVi: schema.itineraryDays.titleVi, titleKo: schema.itineraryDays.titleKo, details: schema.itineraryDays.details, detailsVi: schema.itineraryDays.detailsVi, detailsKo: schema.itineraryDays.detailsKo, image: schema.itineraryDays.image })
       .from(schema.itineraryDays)
       .where(eq(schema.itineraryDays.serviceId, id))
       .orderBy(asc(schema.itineraryDays.dayNumber)),

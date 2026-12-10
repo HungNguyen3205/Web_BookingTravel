@@ -9,7 +9,7 @@ import { GuidePhoto } from "./photo";
 
 const SLIDE_MS = 7500;
 
-type Item = Pick<GuideView, "id" | "name" | "tagline" | "distance" | "cover" | "artHasTitle"> & { spots: string[]; to: string };
+type Item = Pick<GuideView, "id" | "name" | "tagline" | "distance" | "cover" | "coverBlur" | "artHasTitle"> & { spots: string[]; to: string };
 
 /**
  * Home hero: the four destination posters full screen, one after another — a slow dreamy dissolve
@@ -25,6 +25,18 @@ export function GuideCinema({ locale, items, consult }: { locale: Locale; items:
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const touchX = useRef<number | null>(null);
+  // The other posters sit inside the viewport (only hidden), so "lazy" would not hold them back: they are
+  // added once the page has finished loading, leaving the whole connection to the first poster.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const arm = () => setReady(true);
+    if (document.readyState === "complete") {
+      const timer = window.setTimeout(arm, 0);
+      return () => window.clearTimeout(timer);
+    }
+    window.addEventListener("load", arm, { once: true });
+    return () => window.removeEventListener("load", arm);
+  }, []);
 
   const go = useCallback(
     (next: number) => {
@@ -71,8 +83,9 @@ export function GuideCinema({ locale, items, consult }: { locale: Locale; items:
             key={it.id}
             className={`cine-slide${i === active ? " is-on" : i === previous ? " is-out" : ""}${it.artHasTitle ? " has-art" : ""}`}
             aria-hidden={i !== active}
+            style={it.coverBlur ? { backgroundImage: `url(${it.coverBlur})` } : undefined}
           >
-            {it.cover && (
+            {it.cover && (ready || i === active || i === previous) && (
               <>
                 <GuidePhoto photo={it.cover} sizes="100vw" className="cine-bg" decorative />
                 <GuidePhoto photo={it.cover} sizes="100vw" className="cine-img" eager={i === 0} />

@@ -15,6 +15,8 @@ export type ServiceView = {
   price: number | null;
   featured: boolean;
   badge?: string;
+  /** length in days: set in the admin, else from the built-in itinerary; null = unknown (treated as a day tour) */
+  days: number | null;
 };
 export type DayView = { dayNumber: number; title: string; details: string; image: string };
 
@@ -32,13 +34,15 @@ export function viewService(locale: Locale, s: CatalogService): ServiceView {
   return {
     id: s.id,
     type: s.type,
-    name: pick(locale, s.name, s.nameVi, ko.name),
-    duration: pick(locale, s.duration, s.durationVi, ko.duration),
-    description: pick(locale, s.description, s.descriptionVi, ko.description),
+    // Korean typed in the admin wins; else the built-in translation; else English
+    name: pick(locale, s.name, s.nameVi, s.nameKo || ko.name),
+    duration: pick(locale, s.duration, s.durationVi, s.durationKo || ko.duration),
+    description: pick(locale, s.description, s.descriptionVi, s.descriptionKo || ko.description),
     image: serviceImage(s.id, s.image),
     price: s.price,
     featured: s.featured,
     badge: customer?.badge?.[locale],
+    days: s.days ?? customer?.days ?? null,
   };
 }
 
@@ -54,8 +58,8 @@ export const viewDays = (locale: Locale, days: ItineraryDay[]): DayView[] => day
   const fallback = source?.image ?? serviceImage(d.serviceId, null);
   return {
     dayNumber: d.dayNumber,
-    title: pick(locale, d.title, d.titleVi, ko?.title),
-    details: pick(locale, d.details, d.detailsVi, ko?.details),
+    title: pick(locale, d.title, d.titleVi, d.titleKo || ko?.title),
+    details: pick(locale, d.details, d.detailsVi, d.detailsKo || ko?.details),
     image: d.image || fallback,
   };
 });

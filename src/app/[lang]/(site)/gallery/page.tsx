@@ -5,7 +5,7 @@ import { GdCta, GdPageHero } from "@/components/site/gd/blocks";
 import { Gallery } from "@/components/site/gd/gallery";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
-import { galleryPhotos } from "@/lib/gallery";
+import { getGallery } from "@/lib/gallery-data";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
@@ -38,8 +38,8 @@ async function GalleryPage({ params }: Pick<PageProps<"/[lang]/gallery">, "param
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   await connection();
-  const catalog = await getCatalog();
   const locale: Locale = lang;
+  const [catalog, galleryPhotos] = await Promise.all([getCatalog(), getGallery(locale)]);
   const t = translator(locale);
 
   return (
@@ -60,7 +60,7 @@ async function GalleryPage({ params }: Pick<PageProps<"/[lang]/gallery">, "param
           "골든브릿지의 아침, 등불이 켜진 호이안의 저녁, 코코넛 숲의 바구니배 — 그리고 그 순간을 함께한 고객들.",
         )}
       />
-      <Gallery locale={locale} />
+      <Gallery locale={locale} photos={galleryPhotos} />
       <GdCta locale={locale} settings={catalog.settings} image="gallery/g005.webp" />
       <SiteEffects />
     </div>

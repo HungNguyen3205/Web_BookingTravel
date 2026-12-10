@@ -1,0 +1,117 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { imgPath } from "@/lib/media-url";
+import { Button, Input, Select } from "./ui";
+
+/**
+ * Photo or video picker for admin forms: upload a file (or, for photos, paste a link), and the stored URL
+ * goes into the form — as a hidden input `name` (uncontrolled forms) and/or through `onChange` (editors that
+ * keep their own state). The file is stored at once by /api/admin/upload; the form still has to be saved.
+ */
+export function UploadField({
+  kind,
+  name,
+  value,
+  onChange,
+  label,
+  library,
+  compact = false,
+}: {
+  kind: "image" | "video";
+  name?: string;
+  value: string;
+  onChange: (path: string) => void;
+  /** used for the file name in the URL (image SEO), e.g. the tour name */
+  label?: string;
+  /** image files in /public/images that can be picked instead of uploading */
+  library?: string[];
+  compact?: boolean;
+}) {
+  const file = useRef<HTMLInputElement>(null);
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(picked: File | null, link: string) {
+    if (!picked && !link) return;
+    setBusy(true);
+    setError(null);
+    const data = new FormData();
+    data.set("kind", kind);
+    if (label) data.set("label", label);
+    if (picked) data.set("file", picked);
+    else data.set("url", link);
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: data });
+      const json = await res.json().catch(() => ({ error: res.status === 413 ? "File quá lớn so với giới hạn của máy chủ." : "Lỗi máy chủ." }));
+      if (!res.ok) throw new Error(json.error ?? "Không tải lên được.");
+      onChange(json.path);
+      setUrl("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+      if (file.current) file.current.value = "";
+    }
+  }
+
+  const src = value ? imgPath(value) : "";
+  const box = compact ? "h-20 w-28" : kind === "video" ? "h-48 w-28" : "h-28 w-40";
+  return (
+    <div className="flex flex-wrap items-start gap-4">
+      {name && <input type="hidden" name={name} value={value} />}
+      <div className={`${box} shrink-0 overflow-hidden rounded-2xl border border-line bg-ivory`}>
+        {!src ? (
+          <span className="grid h-full place-items-center px-2 text-center text-xs text-muted">{kind === "video" ? "Chưa có video" : "Chưa có ảnh"}</span>
+        ) : kind === "video" ? (
+          <video src={src} className="h-full w-full object-cover" muted playsInline controls preload="metadata" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- admin preview; may be a database photo
+          <img src={src} alt="" className="h-full w-full object-cover" />
+        )}
+      </div>
+      <div className="flex min-w-56 flex-1 flex-col gap-2">
+        <input
+          ref={file}
+          type="file"
+          className="hidden"
+          accept={kind === "video" ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/avif"}
+          onChange={(e) => send(e.target.files?.[0] ?? null, "")}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
+            {busy ? "Đang tải lên…" : kind === "video" ? (value ? "Đổi video" : "⬆ Tải video lên") : value ? "Đổi ảnh" : "⬆ Tải ảnh lên"}
+          </Button>
+          {value && (
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => onChange("")}>
+              Gỡ
+            </Button>
+          )}
+        </div>
+        {kind === "image" && (
+          <div className="flex gap-2">
+            <Input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…hoặc dán link ảnh (web, Google Drive)" aria-label="Link ảnh" />
+            <Button type="button" variant="ghost" disabled={busy || !url.trim()} onClick={() => send(null, url.trim())}>
+              Lấy
+            </Button>
+          </div>
+        )}
+        {kind === "image" && library && library.length > 0 && (
+          <Select value={library.includes(value) ? value : ""} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="Ảnh có sẵn">
+            <option value="">…hoặc chọn ảnh có sẵn trên website</option>
+            {library.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </Select>
+        )}
+        <p className="text-xs text-muted">
+          {kind === "video" ? "MP4 dọc 9:16, tối đa 60 MB. Video dài: đăng YouTube / Facebook rồi dán link bên dưới." : "JPG, PNG, WebP — tối đa 25 MB, website tự nén và cắt cỡ."}
+        </p>
+        {error && <p className="text-xs text-rose-700">{error}</p>}
+      </div>
+    </div>
+  );
+}

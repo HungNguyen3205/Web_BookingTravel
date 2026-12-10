@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { captionOf, GALLERY_CATEGORIES, galleryPhotos, type GalleryCategory } from "@/lib/gallery";
+import { GALLERY_CATEGORIES, type GalleryCategory, type GalleryPhoto } from "@/lib/gallery";
 import { translator, type Locale } from "@/lib/i18n";
 
 const STEP = 24;
@@ -11,7 +11,7 @@ const STEP = 24;
  * Photo gallery: category chips, a masonry grid (CSS columns, sized from each photo's real ratio so nothing jumps
  * while loading) that reveals photos in batches, and a full-screen viewer with keyboard, button and swipe navigation.
  */
-export function Gallery({ locale }: { locale: Locale }) {
+export function Gallery({ locale, photos: galleryPhotos }: { locale: Locale; photos: GalleryPhoto[] }) {
   const t = translator(locale);
   const [cat, setCat] = useState<GalleryCategory | "all">("all");
   const [shown, setShown] = useState(STEP);
@@ -23,7 +23,7 @@ export function Gallery({ locale }: { locale: Locale }) {
     guests: t("Our guests", "Khoảnh khắc cùng khách", "고객과 함께"),
     car: t("Private cars", "Xe riêng & đưa đón", "전용 차량"),
   };
-  const photos = useMemo(() => (cat === "all" ? galleryPhotos : galleryPhotos.filter((p) => p.cat === cat)), [cat]);
+  const photos = useMemo(() => (cat === "all" ? galleryPhotos : galleryPhotos.filter((p) => p.cat === cat)), [cat, galleryPhotos]);
   const count = (c: GalleryCategory | "all") => (c === "all" ? galleryPhotos.length : galleryPhotos.filter((p) => p.cat === c).length);
   const visible = photos.slice(0, shown);
 
@@ -50,7 +50,7 @@ export function Gallery({ locale }: { locale: Locale }) {
 
         <ul className="gd-gallery" aria-label={labels[cat]}>
           {visible.map((p, i) => {
-            const cap = captionOf(locale, p);
+            const cap = p.cap;
             return (
               <li key={p.src} className="gd-gallery-item">
                 <button
@@ -65,8 +65,8 @@ export function Gallery({ locale }: { locale: Locale }) {
                     width={p.w}
                     height={p.h}
                     sizes="(max-width: 719px) 50vw, (max-width: 1179px) 33vw, 300px"
-                    placeholder="blur"
-                    blurDataURL={p.blur}
+                    placeholder={p.blur ? "blur" : "empty"}
+                    blurDataURL={p.blur ?? undefined}
                   />
                   {cap && <span className="gd-gallery-cap">{cap}</span>}
                 </button>
@@ -90,7 +90,7 @@ export function Gallery({ locale }: { locale: Locale }) {
           index={open}
           total={photos.length}
           photo={photos[open]}
-          caption={captionOf(locale, photos[open]) ?? labels[photos[open].cat]}
+          caption={photos[open].cap ?? labels[photos[open].cat]}
           onClose={() => setOpen(null)}
           onMove={(d) => {
             const next = (open + d + photos.length) % photos.length;
@@ -115,7 +115,7 @@ function Lightbox({
   locale: Locale;
   index: number;
   total: number;
-  photo: (typeof galleryPhotos)[number];
+  photo: GalleryPhoto;
   caption: string;
   onClose: () => void;
   onMove: (delta: number) => void;
@@ -178,8 +178,8 @@ function Lightbox({
           width={photo.w}
           height={photo.h}
           sizes="100vw"
-          placeholder="blur"
-          blurDataURL={photo.blur}
+          placeholder={photo.blur ? "blur" : "empty"}
+          blurDataURL={photo.blur ?? undefined}
           className="gd-lb-img"
         />
         <figcaption>

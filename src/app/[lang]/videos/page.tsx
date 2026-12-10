@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ReelsFeed } from "@/components/site/reels-feed";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
+import { getVideos } from "@/lib/video-data";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { contactLinks } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
@@ -38,10 +39,10 @@ async function Videos({ params, searchParams }: Pick<PageProps<"/[lang]/videos">
   const locale: Locale = lang;
   await connection();
   const { v } = await searchParams;
-  const { settings } = await getCatalog();
+  const [{ settings }, videos] = await Promise.all([getCatalog(), getVideos()]);
   return (
     <main id="main" className="bare">
-      <ReelsFeed locale={locale} whatsapp={contactLinks(settings).whatsapp} start={typeof v === "string" ? v : undefined} />
+      <ReelsFeed locale={locale} videos={videos} whatsapp={contactLinks(settings).whatsapp} start={typeof v === "string" ? v : undefined} />
       <SiteEffects />
     </main>
   );

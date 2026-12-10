@@ -1,8 +1,8 @@
 "use client";
 
-import { imgPath } from "@/lib/media-url";
 import { startTransition, useActionState, useState } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
+import { UploadField } from "@/components/admin/upload-field";
 import { Alert, Button, Card, Field, Input, Select, Textarea } from "@/components/admin/ui";
 import type { ActionState } from "@/lib/admin/action";
 import { deleteService, saveItinerary, saveService } from "./actions";
@@ -12,11 +12,15 @@ export type ServiceValues = {
   type: string;
   name: string;
   nameVi: string;
+  nameKo: string | null;
   duration: string | null;
   durationVi: string | null;
+  durationKo: string | null;
   description: string | null;
   descriptionVi: string | null;
+  descriptionKo: string | null;
   image: string | null;
+  days: number | null;
   price: number | null;
   active: boolean;
   featured: boolean;
@@ -25,6 +29,8 @@ export type ServiceValues = {
 
 export function ServiceForm({ values, images }: { values: ServiceValues; images: string[] }) {
   const [image, setImage] = useState(values.image ?? "");
+  const [days, setDays] = useState(values.days ?? 0);
+  const [name, setName] = useState(values.name);
   return (
     <EntityForm action={saveService} id={values.id} back="/admin/services" bare>
       {(e) => (
@@ -52,53 +58,69 @@ export function ServiceForm({ values, images }: { values: ServiceValues; images:
                 <input type="checkbox" name="active" defaultChecked={values.active} className="h-4 w-4 accent-[#0b1e3a]" />
                 Hiển thị trên website
               </label>
-              <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                <input type="checkbox" name="featured" defaultChecked={values.featured} className="h-4 w-4 accent-[#0b1e3a]" />
-                Hiển thị trong Best selling Tour (chỉ áp dụng cho tour)
-              </label>
             </div>
           </Card>
-          <Card title="Nội dung song ngữ">
+          <Card title="Thẻ gắn trên tour">
             <div className="grid gap-4 p-5 sm:grid-cols-2">
-              <Field label="Tên (EN)" error={e.name}>
-                <Input name="name" defaultValue={values.name} required />
-              </Field>
-              <Field label="Tên (VI)" error={e.nameVi}>
-                <Input name="nameVi" defaultValue={values.nameVi} required />
-              </Field>
-              <Field label="Thời lượng (EN)" error={e.duration}>
-                <Input name="duration" defaultValue={values.duration ?? ""} placeholder="1 day" />
-              </Field>
-              <Field label="Thời lượng (VI)" error={e.durationVi}>
-                <Input name="durationVi" defaultValue={values.durationVi ?? ""} placeholder="1 ngày" />
-              </Field>
-              <Field label="Mô tả ngắn (EN)" error={e.description}>
-                <Textarea name="description" rows={2} defaultValue={values.description ?? ""} />
-              </Field>
-              <Field label="Mô tả ngắn (VI)" error={e.descriptionVi}>
-                <Textarea name="descriptionVi" rows={2} defaultValue={values.descriptionVi ?? ""} />
-              </Field>
-            </div>
-          </Card>
-          <Card title="Ảnh">
-            <div className="flex flex-wrap items-center gap-5 p-5">
-              {image ? (
-                // eslint-disable-next-line @next/next/no-img-element -- small admin preview of a local file
-                <img src={imgPath(image)} alt="" className="h-28 w-28 rounded-2xl border border-line object-cover" />
-              ) : (
-                <div className="grid h-28 w-28 place-items-center rounded-2xl border border-dashed border-line text-xs text-muted">Chưa có ảnh</div>
-              )}
-              <Field label="Tệp ảnh trong /public/images" error={e.image} className="min-w-60 flex-1">
-                <Select name="image" value={image} onChange={(ev) => setImage(ev.target.value)}>
-                  <option value="">— Không có —</option>
-                  {image && !images.includes(image) && <option value={image}>Ảnh đã lưu trong cơ sở dữ liệu</option>}
-                  {images.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
+              <Field
+                label="Số ngày (thẻ 2N1Đ, 3N2Đ, 5N4Đ…)"
+                error={e.days}
+                hint={days > 1 ? `Thẻ hiển thị: ${days}N${days - 1}Đ · ${days}D${days - 1}N · ${days - 1}박 ${days}일 — xếp vào “Tour theo ngày đêm”` : days === 1 ? "Xếp vào “Tour trong ngày”" : "Chưa chọn: lấy theo lịch trình có sẵn, nếu không có thì là tour trong ngày"}
+              >
+                <Select name="days" value={days ? String(days) : ""} onChange={(ev) => setDays(Number(ev.target.value) || 0)}>
+                  <option value="">— Tự động —</option>
+                  <option value="1">Trong ngày</option>
+                  {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                    <option key={n} value={n}>
+                      {n} ngày {n - 1} đêm ({n}N{n - 1}Đ)
                     </option>
                   ))}
                 </Select>
               </Field>
+              <label className="flex items-start gap-2 self-center text-sm">
+                <input type="checkbox" name="featured" defaultChecked={values.featured} className="mt-0.5 h-4 w-4 accent-[#0b1e3a]" />
+                <span>
+                  <b>Best seller</b> — gắn thẻ vàng trên ảnh tour và đưa vào hàng “Tour bán chạy”
+                  <span className="block text-xs text-muted">Trang chủ hiện 2 tour Best seller đầu tiên theo thứ tự hiển thị. Chỉ áp dụng cho tour.</span>
+                </span>
+              </label>
+            </div>
+          </Card>
+          <Card title="Nội dung 3 thứ tiếng">
+            <div className="grid gap-4 p-5 lg:grid-cols-3">
+              <Field label="Tên (English)" error={e.name}>
+                <Input name="name" defaultValue={values.name} required onBlur={(ev) => setName(ev.target.value)} />
+              </Field>
+              <Field label="Tên (Tiếng Việt)" error={e.nameVi}>
+                <Input name="nameVi" defaultValue={values.nameVi} required />
+              </Field>
+              <Field label="Tên (한국어)" error={e.nameKo} hint="Để trống = dùng bản dịch có sẵn, nếu không có thì hiện tiếng Anh">
+                <Input name="nameKo" defaultValue={values.nameKo ?? ""} lang="ko" />
+              </Field>
+              <Field label="Thời lượng (English)" error={e.duration}>
+                <Input name="duration" defaultValue={values.duration ?? ""} placeholder="3 days 2 nights" />
+              </Field>
+              <Field label="Thời lượng (Tiếng Việt)" error={e.durationVi}>
+                <Input name="durationVi" defaultValue={values.durationVi ?? ""} placeholder="3 ngày 2 đêm" />
+              </Field>
+              <Field label="Thời lượng (한국어)" error={e.durationKo}>
+                <Input name="durationKo" defaultValue={values.durationKo ?? ""} placeholder="2박 3일" lang="ko" />
+              </Field>
+              <Field label="Mô tả ngắn (English)" error={e.description}>
+                <Textarea name="description" rows={3} defaultValue={values.description ?? ""} />
+              </Field>
+              <Field label="Mô tả ngắn (Tiếng Việt)" error={e.descriptionVi}>
+                <Textarea name="descriptionVi" rows={3} defaultValue={values.descriptionVi ?? ""} />
+              </Field>
+              <Field label="Mô tả ngắn (한국어)" error={e.descriptionKo}>
+                <Textarea name="descriptionKo" rows={3} defaultValue={values.descriptionKo ?? ""} lang="ko" />
+              </Field>
+            </div>
+          </Card>
+          <Card title="Ảnh đại diện tour">
+            <div className="p-5">
+              <UploadField kind="image" name="image" value={image} onChange={setImage} label={name} library={images} />
+              {e.image && <p className="mt-2 text-xs text-rose-700">{e.image}</p>}
             </div>
           </Card>
         </>
@@ -111,7 +133,7 @@ export function DeleteService({ id, name }: { id: string; name: string }) {
   return <DeleteForm action={deleteService} id={id} what={`dịch vụ “${name}”`} />;
 }
 
-type Day = { title: string; titleVi: string; details: string; detailsVi: string; image: string | null };
+type Day = { title: string; titleVi: string; titleKo: string | null; details: string; detailsVi: string; detailsKo: string | null; image: string | null };
 
 /** Ordered day-by-day editor; saves the whole list at once. */
 export function ItineraryEditor({ serviceId, initial, images }: { serviceId: string; initial: Day[]; images: string[] }) {
@@ -143,29 +165,29 @@ export function ItineraryEditor({ serviceId, initial, images }: { serviceId: str
         {days.map((d, i) => (
           <fieldset key={i} className="rounded-2xl border border-line p-4">
             <legend className="px-2 font-serif text-lg font-semibold">Ngày / chặng {i + 1}</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Tiêu đề (EN)">
+            <div className="grid gap-3 lg:grid-cols-3">
+              <Field label="Tiêu đề (English)">
                 <Input value={d.title} onChange={(e) => update(i, { title: e.target.value })} />
               </Field>
-              <Field label="Tiêu đề (VI)">
+              <Field label="Tiêu đề (Tiếng Việt)">
                 <Input value={d.titleVi} onChange={(e) => update(i, { titleVi: e.target.value })} />
               </Field>
-              <Field label="Chi tiết (EN)">
-                <Textarea rows={2} value={d.details} onChange={(e) => update(i, { details: e.target.value })} />
+              <Field label="Tiêu đề (한국어)">
+                <Input value={d.titleKo ?? ""} onChange={(e) => update(i, { titleKo: e.target.value })} lang="ko" placeholder="Để trống = tiếng Anh" />
               </Field>
-              <Field label="Chi tiết (VI)">
-                <Textarea rows={2} value={d.detailsVi} onChange={(e) => update(i, { detailsVi: e.target.value })} />
+              <Field label="Chi tiết (English)">
+                <Textarea rows={3} value={d.details} onChange={(e) => update(i, { details: e.target.value })} />
               </Field>
-              <Field label="Ảnh">
-                <Select value={d.image ?? ""} onChange={(e) => update(i, { image: e.target.value || null })}>
-                  <option value="">— Mặc định —</option>
-                  {images.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </Select>
+              <Field label="Chi tiết (Tiếng Việt)">
+                <Textarea rows={3} value={d.detailsVi} onChange={(e) => update(i, { detailsVi: e.target.value })} />
               </Field>
+              <Field label="Chi tiết (한국어)">
+                <Textarea rows={3} value={d.detailsKo ?? ""} onChange={(e) => update(i, { detailsKo: e.target.value })} lang="ko" />
+              </Field>
+              <div className="lg:col-span-2">
+                <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">Ảnh của ngày / chặng này</span>
+                <UploadField kind="image" compact value={d.image ?? ""} onChange={(path) => update(i, { image: path || null })} label={d.title} library={images} />
+              </div>
               <div className="flex items-end justify-end gap-2">
                 <Button type="button" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Đưa ngày ${i + 1} lên`}>
                   ↑
@@ -181,7 +203,7 @@ export function ItineraryEditor({ serviceId, initial, images }: { serviceId: str
           </fieldset>
         ))}
         <div className="flex flex-wrap justify-between gap-3">
-          <Button type="button" variant="secondary" onClick={() => setDays((d) => [...d, { title: "", titleVi: "", details: "", detailsVi: "", image: null }])}>
+          <Button type="button" variant="secondary" onClick={() => setDays((d) => [...d, { title: "", titleVi: "", titleKo: null, details: "", detailsVi: "", detailsKo: null, image: null }])}>
             + Thêm ngày
           </Button>
           <Button type="submit" disabled={pending}>

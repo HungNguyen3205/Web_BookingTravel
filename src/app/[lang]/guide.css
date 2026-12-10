@@ -18,8 +18,11 @@
 }
 
 /* ---------------------------------------------------------------- home: full-screen cinematic hero */
-.cine{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#06131f;color:#fff;isolation:isolate}
+/* never a black box while the poster downloads: a soft sky behind, and each slide carries a tiny blurred copy of its poster */
+.cine{position:relative;height:100svh;min-height:560px;overflow:hidden;background:linear-gradient(180deg,#7fa9cf 0%,#b9d3e6 42%,#ecdcc0 100%);color:#fff;isolation:isolate}
 .cine-stage{position:absolute;inset:0}
+.cine-slide{background:center/cover no-repeat}
+.cine-slide.has-art{background-position:50% 0}
 .cine-slide{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;
  transition:opacity 2.2s cubic-bezier(.4,0,.2,1),filter 2.2s cubic-bezier(.4,0,.2,1),visibility 0s 2.2s}
 .cine-slide.is-on{z-index:2;opacity:1;visibility:visible;filter:none;transition:opacity 2.2s cubic-bezier(.4,0,.2,1),filter 2.2s cubic-bezier(.4,0,.2,1)}

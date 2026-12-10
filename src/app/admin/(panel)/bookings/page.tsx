@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookingStatusBadge, PaymentBadge } from "@/components/admin/badges";
+import { BookingStatusBadge } from "@/components/admin/badges";
 import { Button, Card, EmptyState, Input, LinkButton, PageHeader, Select, Table, Td, Th, TravelHero } from "@/components/admin/ui";
 import { serviceImage } from "@/lib/views";
 import { filtersFrom, listBookings, tourBoard } from "@/lib/admin/bookings";
-import { bookingStatus, formatDate, money, sourceLabel } from "@/lib/admin/labels";
+import { bookingStatus, formatDate, money, paymentStatus, sourceLabel } from "@/lib/admin/labels";
 import { requirePage } from "@/lib/auth/dal";
 
 export const metadata: Metadata = { title: "Khách đăng ký" };
+
+const PAY_DOT = { unpaid: "bg-rose-500", partial: "bg-amber-500", paid: "bg-emerald-500" } as const;
 
 export default async function BookingsPage({ searchParams }: PageProps<"/admin/bookings">) {
   await requirePage("bookings");
@@ -74,44 +76,80 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
           <EmptyState>Không có booking nào phù hợp.</EmptyState>
         ) : (
           <Table>
+            <colgroup>
+              <col className="w-[26%]" />
+              <col />
+              <col className="w-[17%]" />
+              <col className="w-[19%]" />
+              <col className="w-[13%]" />
+            </colgroup>
             <thead>
               <tr>
-                <Th>Mã / Khách</Th>
+                <Th className="pl-6">Khách</Th>
                 <Th>Dịch vụ</Th>
                 <Th>Ngày đi</Th>
                 <Th>Trạng thái</Th>
-                <Th className="text-right">Giá</Th>
+                <Th className="pr-6 text-right">Giá</Th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((b) => (
-                <tr key={b.id} className="hover:bg-ivory/50">
-                  <Td>
-                    <Link href={`/admin/bookings/${b.id}`} className="font-mono text-xs font-semibold text-ink underline-offset-2 hover:underline">
-                      {b.id}
-                    </Link>
-                    <p className="mt-1 font-medium">{b.customerName}</p>
-                    <p className="text-xs text-muted">{b.contact}</p>
-                  </Td>
-                  <Td>
-                    <p>{b.serviceName}</p>
-                    <p className="text-xs text-muted">
-                      {b.guests} khách · xe {b.vehicleSeats} chỗ · {sourceLabel(b.source)}
-                    </p>
-                  </Td>
-                  <Td>
-                    <p className="whitespace-nowrap">{formatDate(b.travelDate)}</p>
-                    <p className="text-xs text-muted">{b.pickupTime ?? "Chưa có giờ"}</p>
-                  </Td>
-                  <Td>
-                    <div className="flex flex-col items-start gap-1">
-                      <BookingStatusBadge status={b.status} />
-                      <PaymentBadge status={b.paymentStatus} />
-                    </div>
-                  </Td>
-                  <Td className="whitespace-nowrap text-right tabular-nums">{money(b.amount)}</Td>
-                </tr>
-              ))}
+              {rows.map((b) => {
+                // A quick-consult request carries placeholder guests/car and no price yet: don't show them as facts.
+                const callback = b.source === "callback";
+                const phone = /^[+\d][\d\s.-]{6,}$/.test(b.contact ?? "") ? b.contact : null;
+                return (
+                  <tr key={b.id} className="group relative transition-colors hover:bg-ivory/60 [&:last-child>td]:border-b-0">
+                    <Td className="pl-6 align-middle">
+                      {/* the name is the link; its ::after covers the row, so the whole row opens the booking */}
+                      <Link
+                        href={`/admin/bookings/${b.id}`}
+                        className="text-[15px] font-semibold text-ink underline-offset-2 after:absolute after:inset-0 group-hover:underline"
+                      >
+                        {b.customerName}
+                      </Link>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                        <span className="rounded-md bg-ivory px-1.5 py-0.5 font-mono text-[11px] tracking-tight text-ink/70 ring-1 ring-inset ring-line">{b.id}</span>
+                        {phone ? (
+                          <a href={`tel:${phone.replace(/[^+\d]/g, "")}`} className="relative z-10 tabular-nums hover:text-ink hover:underline">
+                            {phone}
+                          </a>
+                        ) : (
+                          <span className="break-all">{b.contact}</span>
+                        )}
+                      </p>
+                    </Td>
+                    <Td className="align-middle">
+                      <p className="font-medium text-ink">{b.serviceName}</p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {callback ? sourceLabel(b.source) : `${b.guests} khách · xe ${b.vehicleSeats} chỗ · ${sourceLabel(b.source)}`}
+                      </p>
+                    </Td>
+                    <Td className="align-middle">
+                      <p className="whitespace-nowrap tabular-nums">{formatDate(b.travelDate)}</p>
+                      <p className="mt-0.5 text-xs text-muted">{b.pickupTime ?? "Chưa có giờ"}</p>
+                    </Td>
+                    <Td className="align-middle">
+                      {/* one pill for where the booking stands; payment is a quiet line below, and only once there is a price to collect */}
+                      <div className="flex flex-col items-start gap-1.5">
+                        <BookingStatusBadge status={b.status} />
+                        {Number(b.amount ?? 0) > 0 && (
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap pl-1 text-xs text-muted">
+                            <i className={`h-1.5 w-1.5 rounded-full ${PAY_DOT[b.paymentStatus]}`} aria-hidden="true" />
+                            {paymentStatus[b.paymentStatus].label}
+                          </span>
+                        )}
+                      </div>
+                    </Td>
+                    <Td className="whitespace-nowrap pr-6 text-right align-middle">
+                      {Number(b.amount ?? 0) > 0 ? (
+                        <span className="font-semibold tabular-nums text-ink">{money(b.amount)}</span>
+                      ) : (
+                        <span className="text-xs text-muted">Chưa báo giá</span>
+                      )}
+                    </Td>
+                  </tr>
+                );
+              })}
             </tbody>
           </Table>
         )}

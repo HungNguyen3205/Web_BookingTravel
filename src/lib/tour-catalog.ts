@@ -7,9 +7,13 @@ import type { ServiceView } from "./views";
 
 export * from "./tour-categories";
 
-export function categoryOf(s: Pick<ServiceView, "id" | "type">): TourCategory {
+type Timed = Pick<ServiceView, "id" | "type"> & { days?: number | null };
+/** Days set in the admin (already on a ServiceView), else the built-in itinerary. */
+const storedDays = (s: Timed) => s.days ?? customerTourById.get(s.id)?.days ?? null;
+
+export function categoryOf(s: Timed): TourCategory {
   if (s.type === "transfer") return "transfer";
-  const days = customerTourById.get(s.id)?.days ?? null;
+  const days = storedDays(s);
   return days != null && days > 1 ? "multi" : "day";
 }
 
@@ -33,8 +37,8 @@ export const isFilterDestination = (v: unknown): v is (typeof FILTER_DESTINATION
 export type TourCardData = ServiceView & { category: TourCategory; places: string[]; placeNames: string[]; days: number | null };
 
 /** Length in days: from the customer itinerary, else 1 for same-day tours; null for transfers. */
-export function daysOf(s: Pick<ServiceView, "id" | "type">): number | null {
-  const days = customerTourById.get(s.id)?.days;
+export function daysOf(s: Timed): number | null {
+  const days = storedDays(s);
   if (days != null) return days;
   return categoryOf(s) === "day" ? 1 : null;
 }

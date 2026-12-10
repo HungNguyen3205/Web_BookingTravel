@@ -3,9 +3,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { todayInVietnam } from "@/lib/booking";
 import { getCatalog } from "@/lib/catalog";
-import { customerTourById } from "@/lib/customer-tours";
 import { getDestination } from "@/lib/destinations";
 import { getGuideViews, type GuideView } from "@/lib/guides";
+import { getVideos } from "@/lib/video-data";
 import type { MediaRef } from "@/lib/media-url";
 import { pick, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, YEARS_EXPERIENCE } from "@/lib/market";
@@ -51,16 +51,15 @@ const stopPhoto = (guides: GuideView[], id: string, index: number) => {
 /** Home — full-screen cinematic poster hero, intro, about, featured tours, destinations, services, why us, gallery, consult, CTA. */
 export async function Home({ locale }: { locale: Locale }) {
   await connection(); // request-time: fresh "today" for the date picker, catalog from the memory cache
-  const [catalog, guides] = await Promise.all([getCatalog(), getGuideViews(locale)]);
+  const [catalog, guides, videos] = await Promise.all([getCatalog(), getGuideViews(locale), getVideos()]);
   const { settings, content } = catalog;
   const t = translator(locale);
   const services = viewServices(locale, catalog.services);
   const cards = services.map((s) => toCardData(locale, s));
   // Multi-day journeys first, longest to shortest (6D5N → 2D1N), then the day tours in catalog order.
-  const daysOf = (id: string) => customerTourById.get(id)?.days ?? 0;
   const longestFirst = (list: typeof cards) =>
     list
-      .map((c, i) => ({ c, i, d: daysOf(c.id) > 1 ? daysOf(c.id) : 0 }))
+      .map((c, i) => ({ c, i, d: (c.days ?? 0) > 1 ? (c.days ?? 0) : 0 }))
       .sort((a, b) => b.d - a.d || a.i - b.i)
       .map(({ c }) => c);
   // Three rows (owner, 2026-12-09): best sellers on top (only the first 2 starred tours, in admin order), then
@@ -132,6 +131,7 @@ export async function Home({ locale }: { locale: Locale }) {
           tagline: g.tagline,
           distance: g.distance,
           cover: g.cover,
+          coverBlur: g.coverBlur,
           artHasTitle: g.artHasTitle,
           spots: g.spots.map((sp) => sp.name),
           to: href(locale, "destinations", `/${g.id}`),
@@ -253,11 +253,13 @@ export async function Home({ locale }: { locale: Locale }) {
       </section>
 
       {/* ---------- videos ---------- */}
-      <section className="video-sec" id="videos">
-        <div className="section">
-          <VideoReel locale={locale} />
-        </div>
-      </section>
+      {videos.length > 0 && (
+        <section className="video-sec" id="videos">
+          <div className="section">
+            <VideoReel locale={locale} videos={videos} />
+          </div>
+        </section>
+      )}
 
       {/* ---------- destinations ---------- */}
       <section className="gd-places">

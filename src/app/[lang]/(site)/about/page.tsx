@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AboutPageView } from "@/components/site/gd/about-page";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
+import { getGallery } from "@/lib/gallery-data";
 import { isLocale, translator } from "@/lib/i18n";
 import { YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
@@ -36,11 +37,11 @@ async function AboutRoute({ params }: Pick<PageProps<"/[lang]/about">, "params">
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   await connection();
-  const catalog = await getCatalog();
+  const [catalog, gallery] = await Promise.all([getCatalog(), getGallery(lang)]);
   const tourCount = catalog.services.filter((s) => s.type === "tour").length;
   return (
     <>
-      <AboutPageView locale={lang} settings={catalog.settings} tourCount={tourCount} />
+      <AboutPageView locale={lang} settings={catalog.settings} tourCount={tourCount} gallery={gallery} />
       <SiteEffects />
     </>
   );

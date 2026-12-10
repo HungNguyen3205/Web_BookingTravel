@@ -209,8 +209,9 @@ export function ConsultWizard({
             <figcaption>{t(...f.label)}</figcaption>
           </figure>
         ))}
-        <div className="cw-mascot cw-lam">
-          <Image src="/images/team/mr-lam-airport-cutout.webp" alt="" fill sizes="(max-width: 720px) 70vw, 340px" />
+        {/* the illustrated greeter in the brand polo (owner, 2026-12-10: the real photo cut-out looked out of place here) */}
+        <div className="cw-mascot cw-greeter">
+          <Image src="/images/greeter.webp" alt="" fill sizes="(max-width: 720px) 74vw, 340px" />
         </div>
         <div className="cw-say" key={`say-${step}-${done}`}>
           <span className="cw-say-ico">👋</span>

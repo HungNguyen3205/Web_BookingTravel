@@ -37,11 +37,15 @@ export async function getCatalog() {
         type: services.type,
         name: services.name,
         nameVi: services.nameVi,
+        nameKo: services.nameKo,
         duration: services.duration,
         durationVi: services.durationVi,
+        durationKo: services.durationKo,
         description: services.description,
         descriptionVi: services.descriptionVi,
+        descriptionKo: services.descriptionKo,
         image: services.image,
+        days: services.days,
         price: services.price,
         featured: services.featured,
       })
@@ -54,8 +58,10 @@ export async function getCatalog() {
         dayNumber: itineraryDays.dayNumber,
         title: itineraryDays.title,
         titleVi: itineraryDays.titleVi,
+        titleKo: itineraryDays.titleKo,
         details: itineraryDays.details,
         detailsVi: itineraryDays.detailsVi,
+        detailsKo: itineraryDays.detailsKo,
         image: itineraryDays.image,
       })
       .from(itineraryDays)

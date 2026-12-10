@@ -8,6 +8,8 @@ const lowResources = process.env.BUILD_CPUS
   : {};
 
 const nextConfig: NextConfig = {
+  // Optional second dev server beside a running one (each `next dev` locks its own dist dir): NEXT_DIST_DIR=.next-alt
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   // Self-contained build (cPanel/VPS): `node .next/standalone/server.js` (see README → Deploy).
   output: "standalone",
   // Native/WASM database drivers must stay as plain Node requires, not be bundled.

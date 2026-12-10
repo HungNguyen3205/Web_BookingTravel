@@ -56,14 +56,14 @@ test("every route is editable, localized and references existing photos", () => 
 
 const row = (id: string): CatalogService => {
   const value = defaultServices.find((tour) => tour.id === id)!;
-  return { id, type: value.type, name: value.name, nameVi: value.nameVi,
-    duration: value.duration ?? null, durationVi: value.durationVi ?? null,
-    description: value.description ?? null, descriptionVi: value.descriptionVi ?? null,
-    image: value.image ?? null, price: value.price ?? null, featured: value.featured ?? false };
+  return { id, type: value.type, name: value.name, nameVi: value.nameVi, nameKo: null,
+    duration: value.duration ?? null, durationVi: value.durationVi ?? null, durationKo: null,
+    description: value.description ?? null, descriptionVi: value.descriptionVi ?? null, descriptionKo: null,
+    image: value.image ?? null, days: null, price: value.price ?? null, featured: value.featured ?? false };
 };
 const itinerary = (id: string): ItineraryDay[] => defaultItinerary.filter((day) => day.serviceId === id).map((day) => ({
-  serviceId: day.serviceId, dayNumber: day.dayNumber, title: day.title, titleVi: day.titleVi,
-  details: day.details, detailsVi: day.detailsVi, image: day.image ?? null,
+  serviceId: day.serviceId, dayNumber: day.dayNumber, title: day.title, titleVi: day.titleVi, titleKo: null,
+  details: day.details, detailsVi: day.detailsVi, detailsKo: null, image: day.image ?? null,
 }));
 
 test("admin-selected photos override tour defaults, with independent daily photos for each package", () => {
