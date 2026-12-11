@@ -81,20 +81,16 @@ export function PostForm({ values }: { values: PostValues }) {
                 <AlbumField photos={photos} onChange={setPhotos} cover={cover} onCover={setCover} label={title} />
               </div>
             </Card>
-            <Card title="Bài Facebook — hiện y nguyên như trên Facebook">
-              <div className="p-5">
-                <Field
-                  label="Link bài viết Facebook"
-                  error={e.fbUrl}
-                  hint="Trên Facebook: bấm vào ngày giờ của bài (hoặc ⋯ → Nhúng / Sao chép liên kết) rồi dán vào đây. Bài phải ở chế độ Công khai trên Trang. Có link này thì không cần điền gì thêm: tiêu đề để trống sẽ tự đặt theo ngày (nên tự đặt một tiêu đề ngắn cho đẹp)."
-                >
-                  <Input name="fbUrl" type="url" defaultValue={values.fbUrl ?? ""} placeholder="https://www.facebook.com/…/posts/…" />
-                </Field>
-                <p className="mt-2 text-xs text-muted">
-                  Bài Facebook hiện nguyên khung (chữ, ảnh, lượt thích) ngay dưới nội dung. Google không đọc được chữ trong khung này — muốn bài lên Google thì nên dán thêm chữ vào ô Nội dung và tải ảnh vào Album.
-                </p>
-              </div>
-            </Card>
+            {/* only for a post made from a Facebook link (Admin → Blog → "Link Facebook"): written posts have no such field */}
+            {values.fbUrl && (
+              <Card title="Bài Facebook của bài viết này">
+                <div className="p-5">
+                  <Field label="Link bài viết Facebook" error={e.fbUrl} hint="Bài này được tạo từ link Facebook. Đổi link để hiện bài khác; xóa trống ô này để bỏ khung Facebook (khi đó bài cần có nội dung hoặc album ảnh).">
+                    <Input name="fbUrl" type="url" defaultValue={values.fbUrl} placeholder="https://www.facebook.com/…/posts/…" />
+                  </Field>
+                </div>
+              </Card>
+            )}
             <Card title="Ảnh bìa">
               <div className="p-5">
                 <UploadField kind="image" name="cover" value={cover} onChange={setCover} label={title} />
