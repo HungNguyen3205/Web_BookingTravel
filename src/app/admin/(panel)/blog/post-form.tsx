@@ -86,7 +86,7 @@ export function PostForm({ values }: { values: PostValues }) {
                 <Field
                   label="Link bài viết Facebook"
                   error={e.fbUrl}
-                  hint="Trên Facebook: bấm vào ngày giờ của bài (hoặc ⋯ → Nhúng / Sao chép liên kết) rồi dán vào đây. Bài phải ở chế độ Công khai trên Trang. Có link này thì không cần viết nội dung — chỉ cần tiêu đề."
+                  hint="Trên Facebook: bấm vào ngày giờ của bài (hoặc ⋯ → Nhúng / Sao chép liên kết) rồi dán vào đây. Bài phải ở chế độ Công khai trên Trang. Có link này thì không cần điền gì thêm: tiêu đề để trống sẽ tự đặt theo ngày (nên tự đặt một tiêu đề ngắn cho đẹp)."
                 >
                   <Input name="fbUrl" type="url" defaultValue={values.fbUrl ?? ""} placeholder="https://www.facebook.com/…/posts/…" />
                 </Field>

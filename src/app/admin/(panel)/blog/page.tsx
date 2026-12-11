@@ -1,12 +1,12 @@
 import { desc } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Badge, Card, EmptyState, LinkButton, PageHeader, Table, Td, Th } from "@/components/admin/ui";
+import { Alert, Badge, Card, EmptyState, PageHeader, Table, Td, Th } from "@/components/admin/ui";
 import { db, schema } from "@/db";
 import { formatDateTime, formatDay } from "@/lib/admin/labels";
 import { requirePage } from "@/lib/auth/dal";
 import { imgPath } from "@/lib/media-url";
-import { ImportPanel } from "./import-panel";
+import { AddPost } from "./add-post";
 
 export const metadata: Metadata = { title: "Blog" };
 
@@ -22,17 +22,19 @@ export default async function BlogAdmin({ searchParams }: PageProps<"/admin/blog
     <>
       <PageHeader
         title="Blog"
-        description="Bài viết kinh nghiệm du lịch ở trang /blog — viết bằng 3 thứ tiếng, lưu nháp hoặc đăng ngay."
-        actions={<LinkButton href="/admin/blog/new">+ Viết bài mới</LinkButton>}
+        description="Bài viết ở trang /blog. Ba cách thêm bài: viết thủ công, dán link bài Facebook, hoặc gắn file JSON nhiều bài."
       />
       {(sp.saved || sp.deleted) && (
         <div className="mb-6">
           <Alert tone="green">{sp.saved ? "Đã lưu bài viết — website đã được cập nhật." : "Đã xóa bài viết."}</Alert>
         </div>
       )}
-      <Card>
+      <div className="mb-6">
+        <AddPost count={rows.length} />
+      </div>
+      <Card title={`Danh sách bài viết${rows.length ? ` — ${rows.length} bài` : ""}`}>
         {rows.length === 0 ? (
-          <EmptyState>Chưa có bài viết nào. Bấm “+ Viết bài mới” để bắt đầu.</EmptyState>
+          <EmptyState>Chưa có bài viết nào. Chọn một cách thêm bài ở trên để bắt đầu.</EmptyState>
         ) : (
           <Table>
             <thead>
@@ -71,9 +73,6 @@ export default async function BlogAdmin({ searchParams }: PageProps<"/admin/blog
           </Table>
         )}
       </Card>
-      <div className="mt-6">
-        <ImportPanel count={rows.length} />
-      </div>
     </>
   );
 }
