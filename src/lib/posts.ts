@@ -25,7 +25,10 @@ export function viewPost(locale: Locale, p: Row) {
     title: pick(locale, p.title, p.titleVi, p.titleKo),
     excerpt,
     body,
-    cover: p.cover,
+    // no cover picked: the first album photo stands in
+    cover: p.cover || p.photos[0] || null,
+    photos: p.photos,
+    fbUrl: p.fbUrl,
     date: p.publishedAt ?? p.createdAt,
     /** rough reading time, 200 words a minute */
     minutes: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
@@ -43,6 +46,43 @@ function plainStart(body: string) {
     .replace(/\s+/g, " ")
     .trim();
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
+}
+
+/** Admin input → the album: a list of stored photo paths ("/media/…", or a file under /public/images). */
+export function cleanPhotos(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  const ok = input.filter((p): p is string => typeof p === "string" && p.length <= 200 && (/^\/(?!\/)[^\s]+$/.test(p) || /^[\w-]+(\/[\w.-]+)+$/.test(p)));
+  return [...new Set(ok)].slice(0, MAX_POST_PHOTOS);
+}
+export const MAX_POST_PHOTOS = 60;
+
+/**
+ * A pasted Facebook post link → the form the embed understands, or null when it is not a Facebook link.
+ * "Share" links (facebook.com/share/p/…) are short links: follow them once to the post's own address.
+ */
+export async function cleanFbUrl(raw: string | null | undefined): Promise<string | null> {
+  if (!raw?.trim()) return null;
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !/^((www|m|web|mbasic)\.)?facebook\.com$/.test(url.hostname)) return null;
+  url.hostname = "www.facebook.com";
+  if (url.pathname.startsWith("/share/")) {
+    try {
+      const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(8000) });
+      const to = new URL(res.headers.get("location") ?? "", url);
+      if (to.hostname === "www.facebook.com" && !/^\/(login|share|checkpoint)\b/.test(to.pathname)) url = to;
+    } catch {
+      // keep the link as pasted
+    }
+  }
+  // tracking parts are not needed; permalink.php and photo links keep their ids
+  for (const key of [...url.searchParams.keys()]) if (!["story_fbid", "id", "fbid", "set", "v"].includes(key)) url.searchParams.delete(key);
+  url.hash = "";
+  return url.toString().slice(0, 500);
 }
 
 export const postDate = (locale: Locale, d: Date | string) =>

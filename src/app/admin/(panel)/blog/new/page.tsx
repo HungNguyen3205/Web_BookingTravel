@@ -10,7 +10,7 @@ export default async function NewPostPage() {
   return (
     <>
       <PageHeader title="Viết bài mới" />
-      <PostForm values={{ slug: "", title: "", titleVi: "", titleKo: null, excerpt: null, excerptVi: null, excerptKo: null, body: "", bodyVi: "", bodyKo: null, cover: null, published: false }} />
+      <PostForm values={{ slug: "", title: "", titleVi: "", titleKo: null, excerpt: null, excerptVi: null, excerptKo: null, body: "", bodyVi: "", bodyKo: null, cover: null, photos: [], fbUrl: null, published: false }} />
     </>
   );
 }

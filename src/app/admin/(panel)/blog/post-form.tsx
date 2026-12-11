@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
 import { Button, Card, Field, Input, Textarea } from "@/components/admin/ui";
 import { UploadField } from "@/components/admin/upload-field";
+import { imgPath } from "@/lib/media-url";
 import { deletePost, savePost } from "./actions";
 
 export type PostValues = {
@@ -19,6 +20,8 @@ export type PostValues = {
   bodyVi: string;
   bodyKo: string | null;
   cover: string | null;
+  photos: string[];
+  fbUrl: string | null;
   published: boolean;
 };
 
@@ -31,6 +34,7 @@ type Lang = (typeof LANGS)[number];
 
 export function PostForm({ values }: { values: PostValues }) {
   const [cover, setCover] = useState(values.cover ?? "");
+  const [photos, setPhotos] = useState(values.photos);
   const [tab, setTab] = useState<Lang["key"]>("vi");
   const [title, setTitle] = useState(values.title);
   return (
@@ -72,10 +76,29 @@ export function PostForm({ values }: { values: PostValues }) {
                 {tab === "ko" && <p className="mt-3 text-xs text-muted">Chưa viết tiếng Hàn thì trang /ko hiện bản tiếng Anh.</p>}
               </div>
             </Card>
+            <Card title={`Album ảnh${photos.length ? ` — ${photos.length} ảnh` : ""}`}>
+              <div className="p-5">
+                <AlbumField photos={photos} onChange={setPhotos} cover={cover} onCover={setCover} label={title} />
+              </div>
+            </Card>
+            <Card title="Bài Facebook — hiện y nguyên như trên Facebook">
+              <div className="p-5">
+                <Field
+                  label="Link bài viết Facebook"
+                  error={e.fbUrl}
+                  hint="Trên Facebook: bấm vào ngày giờ của bài (hoặc ⋯ → Nhúng / Sao chép liên kết) rồi dán vào đây. Bài phải ở chế độ Công khai trên Trang. Có link này thì không cần viết nội dung — chỉ cần tiêu đề."
+                >
+                  <Input name="fbUrl" type="url" defaultValue={values.fbUrl ?? ""} placeholder="https://www.facebook.com/…/posts/…" />
+                </Field>
+                <p className="mt-2 text-xs text-muted">
+                  Bài Facebook hiện nguyên khung (chữ, ảnh, lượt thích) ngay dưới nội dung. Google không đọc được chữ trong khung này — muốn bài lên Google thì nên dán thêm chữ vào ô Nội dung và tải ảnh vào Album.
+                </p>
+              </div>
+            </Card>
             <Card title="Ảnh bìa">
               <div className="p-5">
                 <UploadField kind="image" name="cover" value={cover} onChange={setCover} label={title} />
-                <p className="mt-2 text-xs text-muted">Ảnh ngang, rộng từ 1600px là đẹp nhất. Hiện ở đầu bài, danh sách blog và khi chia sẻ lên Facebook / Zalo.</p>
+                <p className="mt-2 text-xs text-muted">Ảnh ngang, rộng từ 1600px là đẹp nhất. Hiện ở đầu bài, danh sách blog và khi chia sẻ lên Facebook / Zalo. Để trống = dùng ảnh đầu tiên của album.</p>
               </div>
             </Card>
             <Card title="Đăng bài">
@@ -132,19 +155,14 @@ function BodyEditor({ name, label, initial, error, imageLabel }: { name: string;
       el.setSelectionRange(a + open.length, a + open.length + picked.length);
     });
   }
-  async function addPhoto(picked: File | undefined) {
-    if (!picked) return;
+  async function addPhotos(picked: File[]) {
+    if (!picked.length) return;
     setBusy(true);
     setProblem(null);
-    const data = new FormData();
-    data.set("kind", "image");
-    data.set("file", picked);
-    if (imageLabel) data.set("label", imageLabel);
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: data });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error ?? "Không tải được ảnh.");
-      insert(`![Chú thích ảnh](${json.path})`);
+      const paths: string[] = [];
+      for (const f of picked) paths.push(await uploadPhoto(f, imageLabel));
+      insert(paths.map((p) => `![Chú thích ảnh](${p})`).join("\n\n"));
     } catch (e) {
       setProblem((e as Error).message);
     } finally {
@@ -172,7 +190,7 @@ function BodyEditor({ name, label, initial, error, imageLabel }: { name: string;
         <Button type="button" variant="secondary" onClick={() => insert("> Câu trích dẫn")}>
           Trích dẫn
         </Button>
-        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => addPhoto(e.target.files?.[0])} />
+        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={(e) => addPhotos([...(e.target.files ?? [])])} />
         <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
           {busy ? "Đang tải ảnh…" : "🖼 Chèn ảnh"}
         </Button>
@@ -184,6 +202,99 @@ function BodyEditor({ name, label, initial, error, imageLabel }: { name: string;
         <span className="text-xs text-muted">Mỗi đoạn cách nhau một dòng trống. Ảnh chèn vào nằm trên một dòng riêng; sửa chữ trong [ ] để đổi chú thích ảnh.</span>
       )}
       {problem && <span className="text-xs text-rose-700">{problem}</span>}
+    </div>
+  );
+}
+
+/** Store one picture through /api/admin/upload; answers with its "/media/…" path. */
+async function uploadPhoto(file: File, label: string) {
+  const data = new FormData();
+  data.set("kind", "image");
+  data.set("file", file);
+  if (label) data.set("label", label);
+  const res = await fetch("/api/admin/upload", { method: "POST", body: data });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`${file.name}: ${json.error ?? "không tải được ảnh."}`);
+  return json.path as string;
+}
+
+const MAX_ALBUM = 60;
+
+/** The post's album: pick many photos at once, reorder, remove, or make one the cover. Saved with the form as a JSON list. */
+function AlbumField({ photos, onChange, cover, onCover, label }: { photos: string[]; onChange: (next: string[]) => void; cover: string; onCover: (path: string) => void; label: string }) {
+  const file = useRef<HTMLInputElement>(null);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [problems, setProblems] = useState<string[]>([]);
+
+  async function add(picked: File[]) {
+    if (!picked.length) return;
+    const room = MAX_ALBUM - photos.length;
+    const failed: string[] = picked.length > room ? [`Album tối đa ${MAX_ALBUM} ảnh — bỏ qua ${picked.length - room} ảnh cuối.`] : [];
+    let next = photos;
+    for (const [i, f] of picked.slice(0, room).entries()) {
+      setProgress(`Đang tải ảnh ${i + 1}/${Math.min(picked.length, room)}…`);
+      try {
+        const path = await uploadPhoto(f, label);
+        if (!next.includes(path)) {
+          next = [...next, path];
+          onChange(next);
+        }
+      } catch (e) {
+        failed.push((e as Error).message);
+      }
+    }
+    setProblems(failed);
+    setProgress(null);
+    if (file.current) file.current.value = "";
+  }
+  function move(i: number, by: number) {
+    const next = [...photos];
+    const [p] = next.splice(i, 1);
+    next.splice(i + by, 0, p);
+    onChange(next);
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input type="hidden" name="photos" value={JSON.stringify(photos)} />
+      <input ref={file} type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => add([...(e.target.files ?? [])])} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="secondary" disabled={!!progress || photos.length >= MAX_ALBUM} onClick={() => file.current?.click()}>
+          {progress ?? "⬆ Thêm ảnh (chọn nhiều ảnh một lúc)"}
+        </Button>
+        <span className="text-xs text-muted">Album hiện dưới nội dung bài, giống bài đăng Facebook; khách bấm vào để xem ảnh lớn. Dùng chung cho cả 3 ngôn ngữ.</span>
+      </div>
+      {photos.length > 0 && (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          {photos.map((p, i) => (
+            <li key={p} className="overflow-hidden rounded-xl border border-line bg-ivory">
+              {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail */}
+              <img src={imgPath(p).replace(/^(\/media\/.+)\.webp$/, "$1.sm.webp")} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+              <div className="flex items-center justify-between gap-1 px-1.5 py-1 text-xs">
+                <span className="flex gap-1">
+                  <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="rounded px-1.5 py-0.5 hover:bg-white disabled:opacity-30" aria-label="Chuyển lên trước">
+                    ←
+                  </button>
+                  <button type="button" disabled={i === photos.length - 1} onClick={() => move(i, 1)} className="rounded px-1.5 py-0.5 hover:bg-white disabled:opacity-30" aria-label="Chuyển ra sau">
+                    →
+                  </button>
+                </span>
+                <button type="button" onClick={() => onCover(p)} className={`rounded px-1.5 py-0.5 hover:bg-white ${cover === p ? "font-semibold text-ink" : "text-muted"}`}>
+                  {cover === p ? "★ Bìa" : "Làm bìa"}
+                </button>
+                <button type="button" onClick={() => onChange(photos.filter((x) => x !== p))} className="rounded px-1.5 py-0.5 text-rose-700 hover:bg-white" aria-label="Gỡ ảnh khỏi album">
+                  ✕
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {problems.map((p) => (
+        <span key={p} className="text-xs text-rose-700">
+          {p}
+        </span>
+      ))}
     </div>
   );
 }

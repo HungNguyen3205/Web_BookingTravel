@@ -6,6 +6,7 @@ import { db, schema } from "@/db";
 import { formatDateTime, formatDay } from "@/lib/admin/labels";
 import { requirePage } from "@/lib/auth/dal";
 import { imgPath } from "@/lib/media-url";
+import { ImportPanel } from "./import-panel";
 
 export const metadata: Metadata = { title: "Blog" };
 
@@ -70,6 +71,9 @@ export default async function BlogAdmin({ searchParams }: PageProps<"/admin/blog
           </Table>
         )}
       </Card>
+      <div className="mt-6">
+        <ImportPanel count={rows.length} />
+      </div>
     </>
   );
 }

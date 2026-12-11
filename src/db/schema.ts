@@ -364,6 +364,10 @@ export const posts = pgTable(
     bodyKo: text("body_ko"),
     /** cover photo: "/media/{id}/{slug}.webp" or a file under /public/images */
     cover: text("cover"),
+    /** photo album shown under the text, the same for every language: "/media/{id}/{slug}.webp" paths, in order */
+    photos: jsonb("photos").$type<string[]>().notNull().default([]),
+    /** a public Facebook post shown as it is on Facebook (embedded) under the text */
+    fbUrl: text("fb_url"),
     published: boolean("published").notNull().default(false),
     /** shown date and list order; set the first time the post is published */
     publishedAt: timestamp("published_at", { withTimezone: true }),

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { GdCta, GdPageHero } from "@/components/site/gd/blocks";
 import { Icon } from "@/components/site/icons";
 import { PostBody } from "@/components/site/post-body";
+import { FbPost, PostPhotos } from "@/components/site/post-extras";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, isLocale, translator, type Locale } from "@/lib/i18n";
@@ -52,7 +53,7 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt,
-    image: `${siteUrl}${imgPath(post.cover || FALLBACK_COVER)}`,
+    image: post.photos.length ? post.photos.slice(0, 6).map((p) => `${siteUrl}${imgPath(p)}`) : `${siteUrl}${imgPath(post.cover || FALLBACK_COVER)}`,
     datePublished: new Date(post.date).toISOString(),
     dateModified: new Date(row.updatedAt).toISOString(),
     inLanguage: locale,
@@ -73,7 +74,9 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
       <article className="gd-sec gb-article">
         <div className="gb-narrow">
           {post.excerpt && <p className="gb-standfirst">{post.excerpt}</p>}
-          <PostBody text={post.body} />
+          {post.body && <PostBody text={post.body} />}
+          <PostPhotos locale={locale} photos={post.photos} title={post.title} />
+          {post.fbUrl && <FbPost locale={locale} url={post.fbUrl} />}
           <div className="gb-end">
             <Link className="gd-link" href={blog}>
               <span className="gb-back">

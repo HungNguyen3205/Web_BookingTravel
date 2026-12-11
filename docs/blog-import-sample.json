@@ -1,0 +1,21 @@
+{
+  "posts": [
+    {
+      "slug": "bai-mau-xoa-truoc-khi-nhap",
+      "title": "Sample post — replace with a real title (about 50–60 characters)",
+      "titleVi": "Bài mẫu — thay bằng tiêu đề thật (khoảng 50–60 ký tự)",
+      "titleKo": "",
+      "excerpt": "One or two sentences (up to 160 characters) shown in the blog list and in Google results.",
+      "excerptVi": "Một đến hai câu (tối đa 160 ký tự) hiện ở danh sách blog và trên kết quả Google.",
+      "excerptKo": "",
+      "body": "Opening paragraph that answers the reader's question straight away.\n\n## A section heading\n\nA paragraph with **bold words** and a [link to our tours](/en/tours).\n\n- First point\n- Second point\n\n> A short quote or tip.",
+      "bodyVi": "Đoạn mở đầu trả lời ngay câu hỏi của người đọc.\n\n## Tiêu đề một mục\n\nMột đoạn văn có **chữ đậm** và [link tới các tour](/vi/tours).\n\n- Ý thứ nhất\n- Ý thứ hai\n\n> Một câu trích hoặc mẹo ngắn.",
+      "bodyKo": "",
+      "cover": "places/hoi-an-river.jpg",
+      "photos": [],
+      "fbUrl": "",
+      "published": false,
+      "publishedAt": "2026-12-10"
+    }
+  ]
+}
