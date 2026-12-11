@@ -99,22 +99,33 @@ const FB_LOCALE: Record<Locale, string> = { en: "en_US", vi: "vi_VN", ko: "ko_KR
 
 /**
  * A public Facebook post shown as it is on Facebook. Facebook's script is loaded only on posts that have one,
- * and only when the frame is about to scroll into view; until then (or if it is blocked) a plain link stands in.
+ * and only when the frame is about to scroll into view. If the script does not draw the post within a few seconds
+ * (blocked, or slow), Facebook's plain embed frame is used instead; a link to the post always stays underneath.
  */
 export function FbPost({ locale, url }: { locale: Locale; url: string }) {
   const box = useRef<HTMLDivElement>(null);
+  /** width of the plain frame; null while the script is still given its chance */
+  const [frame, setFrame] = useState<number | null>(null);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const drawn = () => !!el.querySelector("iframe");
+    const plain = () => !drawn() && setFrame(Math.max(320, Math.min(el.clientWidth, 560)));
+    const parse = () => (window as FbWindow).FB?.XFBML.parse(el);
     const load = () => {
-      const w = window as FbWindow;
-      if (w.FB) return w.FB.XFBML.parse(el);
-      if (document.getElementById("fb-sdk")) return; // loading: it parses the whole page when ready
+      timer = setTimeout(plain, 5000);
+      if ((window as FbWindow).FB) return parse();
+      const known = document.getElementById("fb-sdk");
+      if (known) return known.addEventListener("load", parse);
+      if (!document.getElementById("fb-root")) document.body.appendChild(Object.assign(document.createElement("div"), { id: "fb-root" }));
       const s = document.createElement("script");
       s.id = "fb-sdk";
       s.async = true;
       s.crossOrigin = "anonymous";
       s.src = `https://connect.facebook.net/${FB_LOCALE[locale]}/sdk.js#xfbml=1&version=v21.0`;
+      s.addEventListener("load", parse);
+      s.addEventListener("error", plain);
       document.body.appendChild(s);
     };
     const seen = new IntersectionObserver(
@@ -126,16 +137,37 @@ export function FbPost({ locale, url }: { locale: Locale; url: string }) {
       { rootMargin: "600px" },
     );
     seen.observe(el);
-    return () => seen.disconnect();
+    return () => {
+      seen.disconnect();
+      clearTimeout(timer);
+    };
   }, [locale, url]);
 
+  const link = (
+    <a className="gb-fb-link" href={url} target="_blank" rel="noopener">
+      {locale === "vi" ? "Xem bài viết này trên Facebook" : locale === "ko" ? "Facebook에서 이 게시물 보기" : "See this post on Facebook"} ↗
+    </a>
+  );
   return (
     <div ref={box} className="gb-fb">
-      <div className="fb-post" data-href={url} data-width="auto" data-show-text="true">
-        <a className="gb-fb-link" href={url} target="_blank" rel="noopener">
-          {locale === "vi" ? "Xem bài viết này trên Facebook" : locale === "ko" ? "Facebook에서 이 게시물 보기" : "See this post on Facebook"} ↗
-        </a>
-      </div>
+      {frame === null ? (
+        <div className="fb-post" data-href={url} data-width="auto" data-show-text="true">
+          {link}
+        </div>
+      ) : (
+        <div className="gb-fb-frame" style={{ width: frame }}>
+          <iframe
+            src={`https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(url)}&show_text=true&width=${frame}&locale=${FB_LOCALE[locale]}`}
+            width={frame}
+            height={820}
+            title="Facebook"
+            loading="lazy"
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+            allowFullScreen
+          />
+          {link}
+        </div>
+      )}
     </div>
   );
 }

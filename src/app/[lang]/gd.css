@@ -1227,11 +1227,13 @@ body:has(.dnh.is-open) .travel-concierge{visibility:hidden}
 
 /* brand */
 .dnh-brand{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto;color:inherit;text-decoration:none}
-.dnh-logo{flex:none;display:block;height:50px;aspect-ratio:480/291;border-radius:11px;overflow:hidden;background:#fff;
+.dnh-logo{flex:none;display:block;height:44px;aspect-ratio:480/291;border-radius:11px;overflow:hidden;background:#fff;
  box-shadow:0 0 0 1px rgba(16,35,63,.08)}
 .dnh-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .dnh-name{display:flex;flex-direction:column;gap:3px;min-width:0}
-.dnh-title{font-family:var(--gd-serif);font-size:22px;font-weight:600;line-height:1.1;letter-spacing:-.005em;color:var(--dnh-navy);white-space:nowrap}
+/* the name breaks into two lines ("Da Nang Private" / "Driver-Guide") when the menu needs the room — it never runs under the menu */
+.dnh-title{font-family:var(--gd-serif);font-size:22px;font-weight:600;line-height:1.1;letter-spacing:-.005em;color:var(--dnh-navy)}
+.dnh-title>span{display:inline-block;white-space:nowrap}
 .dnh-name small{font-size:9.5px;font-weight:700;letter-spacing:.2em;line-height:1;color:var(--dnh-gold);white-space:nowrap}
 
 /* nav (desktop) */
@@ -1285,8 +1287,10 @@ body:has(.dnh.is-open) .travel-concierge{visibility:hidden}
 
 /* 1180–1339: same layout, a little tighter */
 @media (max-width:1339px) and (min-width:1180px){
- .dnh-title{font-size:19px}
- .dnh-logo{height:46px}
+ .dnh-title{font-size:17.5px}
+ .dnh-logo{height:38px;border-radius:9px}
+ .dnh-brand{gap:10px}
+ .dnh-name small{font-size:8.5px;letter-spacing:.16em}
  .dnh .dnh-link{font-size:15px}
  .dnh-nav{gap:22px}
  .dnh-cta{padding:0 18px}
@@ -2586,6 +2590,8 @@ body:has(.cw-sec.is-hero) .travel-concierge{display:none}
 .gb-fb{display:flex;justify-content:center;margin-top:2em;min-height:60px}
 .gb-fb .fb-post{width:100%;max-width:560px}
 .gb-fb .fb-post>span,.gb-fb .fb-post iframe{max-width:100%}
+.gb-fb-frame{display:flex;flex-direction:column;gap:12px;max-width:100%}
+.gb-fb-frame iframe{display:block;max-width:100%;border:1px solid var(--gd-line);border-radius:14px;background:#fff}
 .gb-fb-link{display:block;padding:18px 22px;border:1px solid var(--gd-line);border-radius:14px;background:var(--gd-paper);color:var(--gd-navy);font-weight:600;text-align:center;text-decoration:none}
 .gb-fb-link:hover{border-color:var(--gd-gold)}
 .gb-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-top:48px;padding-top:28px;border-top:1px solid var(--gd-line)}
