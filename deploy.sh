@@ -31,6 +31,7 @@ node -v && npm -v
 [ -f .env ] || { echo "✗ Thiếu file .env trong $APP_DIR"; exit 1; }
 
 # Database: PostgreSQL nếu .env có DATABASE_URL, ngược lại PGlite (lưu trong thư mục PGLITE_DIR).
+PGLITE_DIR=""
 if grep -qE '^DATABASE_URL=.+' .env; then
   echo "Database: PostgreSQL (DATABASE_URL)"
 else
@@ -66,10 +67,32 @@ fi
 step "Tạm dừng website"
 rm -rf .next
 pkill -u "$(id -u)" -f "lsnode:${APP_DIR}" 2>/dev/null || true
-sleep 2
+# Chờ app tắt hẳn (tối đa 30 giây) rồi mới đụng tới database.
+for _ in $(seq 1 30); do
+  pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" >/dev/null 2>&1 || break
+  sleep 1
+done
+if pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" >/dev/null 2>&1; then
+  echo "✗ App vẫn đang chạy và giữ database — dừng deploy để không làm hỏng dữ liệu. Thử lại sau ít phút."
+  exit 1
+fi
+
+# PGlite hỏng nếu hai tiến trình cùng mở một thư mục (đã xảy ra 11/12/2026: build mở database cùng lúc).
+# Vì vậy: (1) sao lưu database trước mỗi lần deploy, giữ 5 bản mới nhất; (2) build đọc một BẢN SAO, không đụng bản thật.
+BUILD_DB=""
+if [ -n "$PGLITE_DIR" ] && [ -d "$PGLITE_DIR" ]; then
+  step "Sao lưu database"
+  cp -a "$PGLITE_DIR" "${PGLITE_DIR}-auto-$(date +%Y%m%d-%H%M%S)"
+  ls -1d "${PGLITE_DIR}"-auto-* | sort | head -n -5 | while read -r old; do rm -rf "$old"; done
+  BUILD_DB="${PGLITE_DIR}-build"
+  rm -rf "$BUILD_DB"
+  cp -a "$PGLITE_DIR" "$BUILD_DB"
+fi
 
 step "Build (có thể mất vài phút)"
-BUILD_CPUS="${BUILD_CPUS:-1}" UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-2048} --v8-pool-size=2" npx next build --webpack
+# Biến môi trường có sẵn được ưu tiên hơn .env, nên build dùng bản sao database.
+${BUILD_DB:+env PGLITE_DIR="$BUILD_DB"} env BUILD_CPUS="${BUILD_CPUS:-1}" UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--max-old-space-size=${BUILD_MEMORY_MB:-2048} --v8-pool-size=2" npx next build --webpack
+[ -z "$BUILD_DB" ] || rm -rf "$BUILD_DB"
 [ -f .next/standalone/server.js ] && [ -d .next/static ] || { echo "✗ Build không tạo ra .next/standalone hoặc .next/static"; exit 1; }
 
 step "Gom file tĩnh vào bản standalone"
