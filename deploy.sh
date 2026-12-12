@@ -77,11 +77,13 @@ rm -rf .next
 # Tắt mọi tiến trình đang mở database. Tên tiến trình của app trên hosting không phải lúc nào cũng là "lsnode:<thư mục>",
 # nên lấy thêm số tiến trình ghi trong file khóa của database (src/db/dir-lock.ts) — đó chắc chắn là kẻ đang giữ nó.
 # (Trước 12/12/2026 bước này không tắt được app: migrate chạy song song với app và database hỏng hai lần.)
-db_holder() { [ -n "$PGLITE_DIR" ] && [ -f "$PGLITE_DIR.lock" ] && cut -d' ' -f1 "$PGLITE_DIR.lock" 2>/dev/null; }
+db_holder() { if [ -n "$PGLITE_DIR" ] && [ -f "$PGLITE_DIR.lock" ]; then cut -d' ' -f1 "$PGLITE_DIR.lock" 2>/dev/null || true; fi; }
+# Không tìm thấy gì cũng là kết quả bình thường: luôn trả về 0 (deploy chạy với set -e / pipefail).
 app_pids() {
-  pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" 2>/dev/null
-  local h; h="$(db_holder)"
-  [ -n "$h" ] && [ "$h" != "$$" ] && kill -0 "$h" 2>/dev/null && echo "$h"
+  pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" 2>/dev/null || true
+  local h; h="$(db_holder || true)"
+  if [ -n "$h" ] && [ "$h" != "$$" ] && kill -0 "$h" 2>/dev/null; then echo "$h"; fi
+  return 0
 }
 stop_app() {
   local pids; pids="$(app_pids | sort -u)"
@@ -90,7 +92,7 @@ stop_app() {
   kill $pids 2>/dev/null || true
   for _ in $(seq 1 30); do [ -z "$(app_pids)" ] && return 0; sleep 1; done
   pids="$(app_pids | sort -u)"
-  [ -n "$pids" ] && { echo "App không tự tắt sau 30 giây — buộc tắt: $(echo $pids)"; kill -9 $pids 2>/dev/null || true; sleep 2; }
+  if [ -n "$pids" ]; then echo "App không tự tắt sau 30 giây — buộc tắt: $(echo $pids)"; kill -9 $pids 2>/dev/null || true; sleep 2; fi
   [ -z "$(app_pids)" ] || { echo "✗ Không tắt được app đang giữ database — dừng deploy để không làm hỏng dữ liệu."; exit 1; }
 }
 stop_app
