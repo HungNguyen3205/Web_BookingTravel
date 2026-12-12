@@ -64,6 +64,13 @@
       "when": 1797064612725,
       "tag": "0008_tour_program",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797067516095,
+      "tag": "0009_customer_tour_programs",
+      "breakpoints": true
     }
   ]
 }
