@@ -9,9 +9,12 @@
  *
  * PGlite: stop `npm run dev` first (one process at a time).
  */
+import { closeDb } from "../src/db";
 import { importPhotos } from "../src/lib/photo-import";
 
 const { stored, missing } = await importPhotos(process.argv.slice(2));
 console.log(`\n✓ ${stored} photos stored in the database`);
 if (missing.length) console.log(`! Not found:\n  - ${missing.join("\n  - ")}`);
+// PGlite must be closed before exiting, or its data directory is left half-written
+await closeDb();
 process.exit(0);
