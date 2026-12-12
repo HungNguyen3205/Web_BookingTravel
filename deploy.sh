@@ -74,16 +74,26 @@ fi
 # Xóa .next luôn để LiteSpeed không tự bật lại app (không còn server.js) trong lúc đang cập nhật.
 step "Tạm dừng website"
 rm -rf .next
-pkill -u "$(id -u)" -f "lsnode:${APP_DIR}" 2>/dev/null || true
-# Chờ app tắt hẳn (tối đa 30 giây) rồi mới đụng tới database.
-for _ in $(seq 1 30); do
-  pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" >/dev/null 2>&1 || break
-  sleep 1
-done
-if pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" >/dev/null 2>&1; then
-  echo "✗ App vẫn đang chạy và giữ database — dừng deploy để không làm hỏng dữ liệu. Thử lại sau ít phút."
-  exit 1
-fi
+# Tắt mọi tiến trình đang mở database. Tên tiến trình của app trên hosting không phải lúc nào cũng là "lsnode:<thư mục>",
+# nên lấy thêm số tiến trình ghi trong file khóa của database (src/db/dir-lock.ts) — đó chắc chắn là kẻ đang giữ nó.
+# (Trước 12/12/2026 bước này không tắt được app: migrate chạy song song với app và database hỏng hai lần.)
+db_holder() { [ -n "$PGLITE_DIR" ] && [ -f "$PGLITE_DIR.lock" ] && cut -d' ' -f1 "$PGLITE_DIR.lock" 2>/dev/null; }
+app_pids() {
+  pgrep -u "$(id -u)" -f "lsnode:${APP_DIR}" 2>/dev/null
+  local h; h="$(db_holder)"
+  [ -n "$h" ] && [ "$h" != "$$" ] && kill -0 "$h" 2>/dev/null && echo "$h"
+}
+stop_app() {
+  local pids; pids="$(app_pids | sort -u)"
+  [ -z "$pids" ] && return 0
+  echo "Tắt app đang giữ database: $(echo $pids)"
+  kill $pids 2>/dev/null || true
+  for _ in $(seq 1 30); do [ -z "$(app_pids)" ] && return 0; sleep 1; done
+  pids="$(app_pids | sort -u)"
+  [ -n "$pids" ] && { echo "App không tự tắt sau 30 giây — buộc tắt: $(echo $pids)"; kill -9 $pids 2>/dev/null || true; sleep 2; }
+  [ -z "$(app_pids)" ] || { echo "✗ Không tắt được app đang giữ database — dừng deploy để không làm hỏng dữ liệu."; exit 1; }
+}
+stop_app
 
 # PGlite hỏng nếu hai tiến trình cùng mở một thư mục (đã xảy ra 11/12/2026: build mở database cùng lúc).
 # Vì vậy: (1) sao lưu database trước mỗi lần deploy, giữ 5 bản mới nhất; (2) build đọc một BẢN SAO, không đụng bản thật.
@@ -113,6 +123,7 @@ cp .env .next/standalone/.env
 mv .next/standalone .next/standalone.ready   # chưa cho app chạy khi database đang cập nhật
 
 step "Cập nhật database"
+stop_app   # LiteSpeed có thể đã bật lại app trong lúc build
 npm run db:migrate
 npm run db:seed
 if [ -n "$PGLITE_DIR" ]; then
