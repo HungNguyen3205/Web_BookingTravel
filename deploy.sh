@@ -48,7 +48,15 @@ else
 fi
 
 step "Lấy code mới từ GitHub"
+SELF_BEFORE="$(sha1sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)"
 git pull --ff-only
+# Bash đọc script dần dần: nếu lần pull vừa rồi sửa chính deploy.sh thì chạy lại bản mới từ đầu,
+# thay vì tiếp tục đọc một file đã bị thay giữa chừng.
+if [ -z "${DEPLOY_REEXEC:-}" ] && [ "$(sha1sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)" != "$SELF_BEFORE" ]; then
+  echo "deploy.sh vừa được cập nhật — chạy lại bản mới"
+  export DEPLOY_REEXEC=1
+  exec bash "${BASH_SOURCE[0]}" "$@"
+fi
 
 # Cài lại toàn bộ thư viện là bước chậm thứ hai sau build. Chỉ cài khi package-lock.json đổi
 # (so với dấu đã ghi ở lần cài trước) hoặc chưa có node_modules. Ép cài lại: FORCE_INSTALL=1 bash deploy.sh
