@@ -107,9 +107,18 @@ mv .next/standalone .next/standalone.ready   # chưa cho app chạy khi database
 step "Cập nhật database"
 npm run db:migrate
 npm run db:seed
+if [ -n "$PGLITE_DIR" ]; then
+  # Mở lại database một lần, đọc hết mọi bảng: chỉ bật web khi chắc chắn database mở được.
+  node scripts/pglite-rescue.mjs --open "$PGLITE_DIR" | grep -q '^RESCUE_OK' || { echo "✗ Database không mở được sau khi cập nhật — web vẫn tắt. Khôi phục từ ${PGLITE_DIR}-auto-* (bản mới nhất vừa sao lưu)."; exit 1; }
+  echo "✓ Database mở được, đủ dữ liệu"
+fi
 
 step "Khởi động lại app"
+# Nếu còn sót một thư mục .next/standalone (LiteSpeed thử bật app trong lúc cập nhật), mv sẽ đưa bản mới VÀO BÊN TRONG nó
+# và web hỏng (MODULE_NOT_FOUND, 2026-12-12): xóa trước rồi mới đổi tên.
+rm -rf .next/standalone
 mv .next/standalone.ready .next/standalone
+[ -f .next/standalone/server.js ] || { echo "✗ Thiếu .next/standalone/server.js"; exit 1; }
 mkdir -p tmp && touch tmp/restart.txt
 
 echo
