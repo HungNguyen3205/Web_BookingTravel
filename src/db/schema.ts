@@ -1,4 +1,5 @@
 import { relations, sql } from "drizzle-orm";
+import type { TourProgram } from "../lib/tour-program";
 import {
   bigint,
   boolean,
@@ -117,6 +118,8 @@ export const services = pgTable(
     price: money("price"),
     active: boolean("active").notNull().default(true),
     featured: boolean("featured").notNull().default(false),
+    /** hour-by-hour programme, included / not included, children prices, flyer images — see lib/tour-program */
+    program: jsonb("program").$type<TourProgram>(),
     sortOrder: integer("sort_order").notNull().default(0),
     ...timestamps,
   },
@@ -279,6 +282,8 @@ export const media = pgTable("media", {
   credit: text("credit"),
   /** where it came from: original file name or URL */
   source: text("source"),
+  /** Admin → Kho ảnh & video: lower-case labels used to find a photo fast, e.g. {"biển","hội an"} */
+  tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -292,6 +297,12 @@ export const videoFiles = pgTable("video_files", {
   mime: text("mime").notNull().default("video/mp4"),
   size: integer("size").notNull(),
   data: bytea("data").notNull(),
+  /** shown in Admin → Kho ảnh & video (the original file name, editable) */
+  name: text("name"),
+  /** file name in the URL: /media/{id}/{slug}.mp4 */
+  slug: text("slug"),
+  /** same lower-case labels as media.tags */
+  tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

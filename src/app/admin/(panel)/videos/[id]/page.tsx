@@ -16,7 +16,7 @@ export default async function VideoPage({ params }: PageProps<"/admin/videos/[id
   const tours = await db.select({ id: schema.services.id, name: schema.services.nameVi }).from(schema.services).where(eq(schema.services.type, "tour")).orderBy(asc(schema.services.sortOrder));
   return (
     <>
-      <PageHeader title={video.titleVi} description="Sửa video" actions={<DeleteVideo id={video.id} name={video.titleVi} />} />
+      <PageHeader title={video.titleVi || "Video chưa có tiêu đề"} description="Sửa video" actions={<DeleteVideo id={video.id} name={video.titleVi || "này"} />} />
       <VideoForm tours={tours} values={video} />
     </>
   );

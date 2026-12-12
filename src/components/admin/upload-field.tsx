@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import { imgPath } from "@/lib/media-url";
+import { LibraryPickerButton } from "./media-library";
 import { Button, Input, Select } from "./ui";
 
 /**
- * Photo or video picker for admin forms: upload a file (or, for photos, paste a link), and the stored URL
+ * Photo or video picker for admin forms: pick one from Kho ảnh & video, upload a file (or, for photos, paste a link), and the stored URL
  * goes into the form — as a hidden input `name` (uncontrolled forms) and/or through `onChange` (editors that
  * keep their own state). The file is stored at once by /api/admin/upload; the form still has to be saved.
  */
@@ -83,6 +84,7 @@ export function UploadField({
           <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
             {busy ? "Đang tải lên…" : kind === "video" ? (value ? "Đổi video" : "⬆ Tải video lên") : value ? "Đổi ảnh" : "⬆ Tải ảnh lên"}
           </Button>
+          <LibraryPickerButton accept={kind} uploadLabel={label} disabled={busy} onPick={([path]) => onChange(path)} />
           {value && (
             <Button type="button" variant="ghost" disabled={busy} onClick={() => onChange("")}>
               Gỡ

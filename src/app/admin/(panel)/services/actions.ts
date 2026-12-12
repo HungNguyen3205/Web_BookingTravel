@@ -5,15 +5,17 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { checkbox, guard, optMoney, optText, reqText, type ActionState } from "@/lib/admin/action";
+import { checkbox, guard, optMoney, optText, type ActionState } from "@/lib/admin/action";
 import { fieldErrors } from "@/lib/admin/bookings";
 import { audit } from "@/lib/auth/dal";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { slugify } from "@/lib/media-url";
 
 const serviceInput = z.object({
   type: z.enum(schema.serviceTypeEnum.enumValues),
-  name: reqText("Nhập tên tiếng Anh", 120),
-  nameVi: reqText("Nhập tên tiếng Việt", 120),
+  // one name is enough: the other language falls back to it
+  name: optText(120),
+  nameVi: optText(120),
   nameKo: optText(120),
   duration: optText(60),
   durationVi: optText(60),
@@ -32,7 +34,14 @@ const serviceInput = z.object({
   active: checkbox,
   featured: checkbox,
   sortOrder: z.coerce.number().int().min(0).max(9999),
-}).transform((value) => ({ ...value, featured: value.type === "tour" && value.featured }));
+})
+  .refine((v) => v.name || v.nameVi, { message: "Nhập tên tour", path: ["nameVi"] })
+  .transform((value) => ({
+    ...value,
+    name: value.name || value.nameVi || "",
+    nameVi: value.nameVi || value.name || "",
+    featured: value.type === "tour" && value.featured,
+  }));
 const slug = z
   .string()
   .trim()
@@ -51,11 +60,23 @@ export async function saveService(_prev: ActionState, form: FormData): Promise<A
     const updated = await db.update(schema.services).set(parsed.data).where(eq(schema.services.id, existingId)).returning({ id: schema.services.id });
     if (!updated.length) return { message: "Dịch vụ không tồn tại." };
   } else {
-    const s = slug.safeParse(form.get("slug") ?? "");
-    if (!s.success) return { errors: { slug: s.error.issues[0].message } };
-    id = s.data;
-    const [{ n }] = await db.select({ n: count() }).from(schema.services).where(eq(schema.services.id, id));
-    if (n) return { errors: { slug: "Mã này đã được dùng" } };
+    const typed = String(form.get("slug") ?? "").trim();
+    if (typed) {
+      const s = slug.safeParse(typed);
+      if (!s.success) return { errors: { slug: s.error.issues[0].message } };
+      id = s.data;
+      const [{ n }] = await db.select({ n: count() }).from(schema.services).where(eq(schema.services.id, id));
+      if (n) return { errors: { slug: "Mã này đã được dùng" } };
+    } else {
+      // no code typed: make one from the name, numbered if taken
+      const base = slugify(parsed.data.name).slice(0, 36).replace(/-+$/, "") || "tour";
+      id = base;
+      for (let i = 2; ; i++) {
+        const [{ n }] = await db.select({ n: count() }).from(schema.services).where(eq(schema.services.id, id));
+        if (!n) break;
+        id = `${base}-${i}`;
+      }
+    }
     await db.insert(schema.services).values({ id, ...parsed.data });
   }
   updateTag(CATALOG_TAG); // public site shows the change immediately
@@ -75,11 +96,13 @@ export async function deleteService(_prev: ActionState, form: FormData): Promise
   redirect("/admin/services?deleted=1");
 }
 
+const dayText = (max: number) => z.string().trim().max(max).nullish().transform((v) => v || "");
+// one language is enough for a day: the other falls back to it
 const dayInput = z.object({
-  title: reqText("Nhập tiêu đề EN", 120),
-  titleVi: reqText("Nhập tiêu đề VI", 120),
-  details: reqText("Nhập chi tiết EN", 1000),
-  detailsVi: reqText("Nhập chi tiết VI", 1000),
+  title: dayText(120),
+  titleVi: dayText(120),
+  details: dayText(1000),
+  detailsVi: dayText(1000),
   titleKo: z.string().trim().max(120).nullish().transform((v) => v || null),
   detailsKo: z.string().trim().max(1000).nullish().transform((v) => v || null),
   // the editor sends null for "default image"
@@ -89,7 +112,9 @@ const dayInput = z.object({
     .max(160)
     .nullish()
     .transform((v) => v || null),
-});
+})
+  .refine((d) => d.title || d.titleVi, { message: "Nhập tiêu đề" })
+  .transform((d) => ({ ...d, title: d.title || d.titleVi, titleVi: d.titleVi || d.title, details: d.details || d.detailsVi, detailsVi: d.detailsVi || d.details }));
 
 /** Replace a service's whole itinerary (the editor always sends the full ordered list). */
 export async function saveItinerary(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -149,4 +174,39 @@ export async function removeService(id: string): Promise<ActionState> {
   await audit(auth.user.id, "delete", "service", id);
   refresh();
   return { ok: true, message: "Đã xóa tour." };
+}
+
+const programText = z.object({
+  tagline: z.string().trim().max(200).optional().default(""),
+  schedule: z.array(z.object({ time: z.string().trim().max(40), text: z.string().trim().min(1).max(2000) })).max(40),
+  included: z.array(z.string().trim().min(1).max(300)).max(40),
+  activities: z.array(z.string().trim().min(1).max(600)).max(40),
+  notIncluded: z.string().trim().max(1000),
+  children: z.array(z.string().trim().min(1).max(300)).max(10),
+});
+const mediaPath = z.string().regex(/^\/media\/[0-9a-f]{16}\/[\w.-]+$/, "Ảnh không hợp lệ");
+const programInput = z.object({
+  minGuests: z.number().int().min(1).max(50).nullable().optional(),
+  en: programText.nullable().optional(),
+  vi: programText.nullable().optional(),
+  ko: programText.nullable().optional(),
+  flyers: z.object({ en: mediaPath.nullable().optional(), vi: mediaPath.nullable().optional() }).optional(),
+  photos: z.array(mediaPath).max(40).optional(),
+});
+
+/** Admin → Tour → "Chương trình tour": hour-by-hour programme, included / not included, children, photos. */
+export async function saveProgram(serviceId: string, program: unknown): Promise<ActionState> {
+  const auth = await guard("services");
+  if (!auth.user) return { message: auth.error };
+  const parsed = programInput.safeParse(program);
+  if (!parsed.success) return { message: `Dữ liệu chưa hợp lệ: ${parsed.error.issues[0]?.message ?? ""}` };
+  const data = parsed.data;
+  const empty = (p?: { schedule: unknown[] } | null) => !p || p.schedule.length === 0;
+  const value = empty(data.en) && empty(data.vi) && empty(data.ko) && !data.photos?.length && !data.flyers?.en && !data.flyers?.vi ? null : data;
+  const done = await db.update(schema.services).set({ program: value }).where(eq(schema.services.id, serviceId)).returning({ id: schema.services.id });
+  if (!done.length) return { message: "Tour không tồn tại." };
+  updateTag(CATALOG_TAG);
+  await audit(auth.user.id, "program", "service", serviceId, { steps: data.vi?.schedule.length ?? data.en?.schedule.length ?? 0 });
+  refresh();
+  return { ok: true, message: value ? "Đã lưu chương trình tour — website đã cập nhật." : "Đã xoá chương trình tour." };
 }

@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
+import { LibraryPickerButton } from "@/components/admin/media-library";
 import { Alert, Button, Card, Field, Input, Textarea } from "@/components/admin/ui";
+import { mediaIdOf } from "@/lib/library-tags";
 import { addSpot, deleteSpot, saveDestination, saveSpot } from "./actions";
 
 /** EN / VI / KO inputs side by side for one text. */
@@ -94,18 +96,19 @@ export function PhotoSlot({ target, id, src, label }: { target: "art" | "spot"; 
   const [busy, setBusy] = useState(false);
   const [, startTransition] = useTransition();
 
-  async function submit(form: HTMLFormElement) {
+  async function submit(form: HTMLFormElement | null, fromLibrary?: string) {
     setBusy(true);
     setError(null);
     setDone(false);
-    const data = new FormData(form);
+    const data = form ? new FormData(form) : new FormData();
+    if (fromLibrary) data.set("mediaId", fromLibrary);
     data.set("target", target);
     data.set("id", id);
     try {
       const res = await fetch("/api/admin/guides/photo", { method: "POST", body: data });
       const json = await res.json().catch(() => ({ error: "Lỗi máy chủ." }));
       if (!res.ok) throw new Error(json.error ?? "Không đổi được ảnh.");
-      form.reset();
+      form?.reset();
       setDone(true);
       startTransition(() => router.refresh());
     } catch (e) {
@@ -131,9 +134,20 @@ export function PhotoSlot({ target, id, src, label }: { target: "art" | "spot"; 
         <Input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
         <Input name="url" type="url" placeholder="…hoặc dán link ảnh (web, Google Drive)" />
         <Input name="credit" placeholder="Nguồn ảnh (nếu cần ghi), vd: Tên tác giả · CC BY 2.0" />
-        <Button type="submit" variant="ghost" disabled={busy}>
-          {busy ? "Đang xử lý ảnh…" : "Đổi ảnh"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" variant="ghost" disabled={busy}>
+            {busy ? "Đang xử lý ảnh…" : "Đổi ảnh"}
+          </Button>
+          <LibraryPickerButton
+            accept="image"
+            disabled={busy}
+            onPick={([path]) => {
+              const picked = mediaIdOf(path);
+              if (picked) submit(null, picked);
+              else setError("Chỉ chọn được ảnh đã lưu trong kho.");
+            }}
+          />
+        </div>
         {error && <Alert>{error}</Alert>}
         {done && <Alert tone="green">Đã đổi ảnh, website đã cập nhật.</Alert>}
       </form>

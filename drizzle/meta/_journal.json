@@ -50,6 +50,20 @@
       "when": 1796954729923,
       "tag": "0006_post_photos_fb",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797048074558,
+      "tag": "0007_media_library_tags",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797064612725,
+      "tag": "0008_tour_program",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,8 @@ import { downloadImage, MAX_UPLOAD_BYTES, saveMedia } from "@/lib/media";
 
 /**
  * Admin → Điểm đến: replace the poster of a destination or the photo of one stop,
- * from an uploaded file or a link (website, Google Drive shared "anyone with the link").
+ * from an uploaded file, a link (website, Google Drive shared "anyone with the link") or a photo already in
+ * Kho ảnh & video (`mediaId`). The replaced photo stays in the library (it may be used elsewhere).
  * A route handler (not a Server Action) so photos of several MB fit; it is outside /admin so the
  * proxy does not buffer it, and it checks the signed-in user itself.
  */
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
   const id = String(form.get("id") ?? "");
   const file = form.get("file");
   const url = String(form.get("url") ?? "").trim();
+  const picked = String(form.get("mediaId") ?? "");
 
   let label: { slug: string; alt: string; altVi: string; altKo: string | null } | null = null;
   if (target === "art") {
@@ -39,44 +41,36 @@ export async function POST(request: Request) {
   }
   if (!label) return Response.json({ error: "Không tìm thấy mục cần đổi ảnh." }, { status: 404 });
 
-  let bytes: Uint8Array;
-  let source: string;
-  try {
-    if (file instanceof File && file.size > 0) {
-      if (file.size > MAX_UPLOAD_BYTES) throw new Error("Ảnh quá lớn (tối đa 25 MB).");
-      bytes = new Uint8Array(await file.arrayBuffer());
-      source = file.name;
-    } else if (url) {
-      bytes = await downloadImage(url);
-      source = url;
-    } else throw new Error("Chọn một file ảnh hoặc dán link ảnh.");
-  } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 400 });
-  }
-
   let mediaId: string;
-  try {
-    mediaId = await saveMedia(bytes, { ...label, credit: String(form.get("credit") ?? "").trim() || null, source });
-  } catch {
-    return Response.json({ error: "File này không đọc được như một ảnh (hỗ trợ JPG, PNG, WebP, AVIF)." }, { status: 400 });
+  let source: string;
+  if (/^[0-9a-f]{16}$/.test(picked)) {
+    const [row] = await db.select({ id: schema.media.id }).from(schema.media).where(eq(schema.media.id, picked)).limit(1);
+    if (!row) return Response.json({ error: "Ảnh này không còn trong kho." }, { status: 404 });
+    mediaId = row.id;
+    source = "library";
+  } else {
+    let bytes: Uint8Array;
+    try {
+      if (file instanceof File && file.size > 0) {
+        if (file.size > MAX_UPLOAD_BYTES) throw new Error("Ảnh quá lớn (tối đa 25 MB).");
+        bytes = new Uint8Array(await file.arrayBuffer());
+        source = file.name;
+      } else if (url) {
+        bytes = await downloadImage(url);
+        source = url;
+      } else throw new Error("Chọn một file ảnh, dán link ảnh hoặc chọn từ kho.");
+    } catch (e) {
+      return Response.json({ error: (e as Error).message }, { status: 400 });
+    }
+    try {
+      mediaId = await saveMedia(bytes, { ...label, credit: String(form.get("credit") ?? "").trim() || null, source });
+    } catch {
+      return Response.json({ error: "File này không đọc được như một ảnh (hỗ trợ JPG, PNG, WebP, AVIF)." }, { status: 400 });
+    }
   }
 
-  let previous: string | null = null;
-  if (target === "art") {
-    const [d] = await db.select({ artId: schema.destinations.artId }).from(schema.destinations).where(eq(schema.destinations.id, id));
-    previous = d?.artId ?? null;
-    await db.update(schema.destinations).set({ artId: mediaId }).where(eq(schema.destinations.id, id));
-  } else {
-    const [s] = await db.select({ mediaId: schema.destinationSpots.mediaId }).from(schema.destinationSpots).where(eq(schema.destinationSpots.id, Number(id)));
-    previous = s?.mediaId ?? null;
-    await db.update(schema.destinationSpots).set({ mediaId }).where(eq(schema.destinationSpots.id, Number(id)));
-  }
-  // drop the replaced photo when nothing else shows it
-  if (previous && previous !== mediaId) {
-    const [art] = await db.select({ id: schema.destinations.id }).from(schema.destinations).where(eq(schema.destinations.artId, previous)).limit(1);
-    const [spot] = await db.select({ id: schema.destinationSpots.id }).from(schema.destinationSpots).where(eq(schema.destinationSpots.mediaId, previous)).limit(1);
-    if (!art && !spot) await db.delete(schema.media).where(eq(schema.media.id, previous));
-  }
+  if (target === "art") await db.update(schema.destinations).set({ artId: mediaId }).where(eq(schema.destinations.id, id));
+  else await db.update(schema.destinationSpots).set({ mediaId }).where(eq(schema.destinationSpots.id, Number(id)));
 
   revalidateTag(GUIDES_TAG, { expire: 0 });
   await audit(user.id, "update", target === "art" ? "destination_art" : "destination_spot_photo", id, { mediaId, source });

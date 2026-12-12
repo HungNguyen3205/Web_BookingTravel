@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { db, schema } from "@/db";
 import { AuthError, audit, getCurrentUser } from "@/lib/auth/dal";
 import { can } from "@/lib/auth/permissions";
+import { addTags } from "@/lib/admin/library";
 import { downloadImage, MAX_UPLOAD_BYTES, saveMedia } from "@/lib/media";
 import { slugify } from "@/lib/media-url";
 
@@ -15,7 +16,8 @@ const VIDEO_TYPES: Record<string, string> = { "video/mp4": "mp4", "video/webm": 
  *   kind=image → table media        → { path: "/media/{id}/{slug}.webp" }   (file or a link: website, Google Drive)
  *   kind=video → table video_files  → { path: "/media/{id}/{slug}.mp4" }
  * A route handler (not a Server Action) so files of many MB fit; outside /admin so the proxy does not buffer it.
- * Nothing is attached here: the form that called it saves the path.
+ * Nothing is attached here: the form that called it saves the path. Every upload is also kept in
+ * Admin → Kho ảnh & video; `tags` ("biển, hội an") labels it there. The answer carries { kind, id } too.
  */
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -31,6 +33,7 @@ export async function POST(request: Request) {
   const file = form.get("file");
   const url = String(form.get("url") ?? "").trim();
   const label = String(form.get("label") ?? "").trim().slice(0, 120);
+  const tags = String(form.get("tags") ?? "");
   const picked = file instanceof File && file.size > 0 ? file : null;
 
   if (kind === "video") {
@@ -40,10 +43,15 @@ export async function POST(request: Request) {
     if (picked.size > MAX_VIDEO_BYTES) return Response.json({ error: "Video quá lớn (tối đa 60 MB). Video dài hãy đăng lên YouTube / Facebook rồi dán link." }, { status: 400 });
     const bytes = new Uint8Array(await picked.arrayBuffer());
     const id = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
-    await db.insert(schema.videoFiles).values({ id, mime: picked.type, size: bytes.byteLength, data: bytes }).onConflictDoNothing();
-    const path = `/media/${id}/${slugify(label || picked.name.replace(/\.[^.]+$/, ""))}.${ext}`;
+    const slug = slugify(label || picked.name.replace(/\.[^.]+$/, ""));
+    await db
+      .insert(schema.videoFiles)
+      .values({ id, mime: picked.type, size: bytes.byteLength, data: bytes, name: label || picked.name, slug })
+      .onConflictDoNothing();
+    await addTags("video", [id], tags);
+    const path = `/media/${id}/${slug}.${ext}`;
     await audit(user!.id, "upload", "video_file", id, { source: picked.name, size: bytes.byteLength });
-    return Response.json({ ok: true, path });
+    return Response.json({ ok: true, path, kind: "video", id });
   }
 
   if (kind !== "image") return Response.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
@@ -68,6 +76,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "File này không đọc được như một ảnh (hỗ trợ JPG, PNG, WebP, AVIF)." }, { status: 400 });
   }
+  await addTags("image", [id], tags);
   await audit(user!.id, "upload", "media", id, { source });
-  return Response.json({ ok: true, path: `/media/${id}/${slug}.webp` });
+  return Response.json({ ok: true, path: `/media/${id}/${slug}.webp`, kind: "image", id });
 }

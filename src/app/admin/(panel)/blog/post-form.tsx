@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
 import { Button, Card, Field, Input, Textarea } from "@/components/admin/ui";
+import { LibraryPickerButton } from "@/components/admin/media-library";
 import { UploadField } from "@/components/admin/upload-field";
 import { imgPath } from "@/lib/media-url";
 import { deletePost, savePost } from "./actions";
@@ -27,7 +28,7 @@ export type PostValues = {
 
 const LANGS = [
   { key: "vi", label: "Tiếng Việt", title: "titleVi", excerpt: "excerptVi", body: "bodyVi", required: true },
-  { key: "en", label: "English", title: "title", excerpt: "excerpt", body: "body", required: true },
+  { key: "en", label: "English", title: "title", excerpt: "excerpt", body: "body", required: false },
   { key: "ko", label: "한국어", title: "titleKo", excerpt: "excerptKo", body: "bodyKo", required: false },
 ] as const;
 type Lang = (typeof LANGS)[number];
@@ -43,7 +44,7 @@ export function PostForm({ values }: { values: PostValues }) {
         const bad = (l: Lang) => !!(e[l.title] || e[l.excerpt] || e[l.body]);
         return (
           <>
-            <Card title="Nội dung bài viết — 3 thứ tiếng">
+            <Card title="Nội dung bài viết">
               <div className="p-5">
                 <div className="mb-5 flex flex-wrap gap-2" role="tablist">
                   {LANGS.map((l) => (
@@ -73,7 +74,7 @@ export function PostForm({ values }: { values: PostValues }) {
                     <BodyEditor name={l.body} label={`Nội dung (${l.label})`} initial={values[l.body] ?? ""} error={e[l.body]} imageLabel={title} />
                   </div>
                 ))}
-                {tab === "ko" && <p className="mt-3 text-xs text-muted">Chưa viết tiếng Hàn thì trang /ko hiện bản tiếng Anh.</p>}
+                {tab !== "vi" && <p className="mt-3 text-xs text-muted">Để trống = trang {tab === "en" ? "tiếng Anh hiện bản tiếng Việt" : "/ko hiện bản tiếng Anh"}.</p>}
               </div>
             </Card>
             <Card title={`Album ảnh${photos.length ? ` — ${photos.length} ảnh` : ""}`}>
@@ -190,6 +191,7 @@ function BodyEditor({ name, label, initial, error, imageLabel }: { name: string;
         <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
           {busy ? "Đang tải ảnh…" : "🖼 Chèn ảnh"}
         </Button>
+        <LibraryPickerButton accept="image" multiple label="📚 Chèn ảnh từ kho" onPick={(paths) => insert(paths.map((p) => `![Chú thích ảnh](${p})`).join("\n\n"))} />
       </div>
       <Textarea ref={area} name={name} rows={18} value={text} onChange={(e) => setText(e.target.value)} className="font-mono text-[13px] leading-relaxed" />
       {error ? (
@@ -258,6 +260,13 @@ function AlbumField({ photos, onChange, cover, onCover, label }: { photos: strin
         <Button type="button" variant="secondary" disabled={!!progress || photos.length >= MAX_ALBUM} onClick={() => file.current?.click()}>
           {progress ?? "⬆ Thêm ảnh (chọn nhiều ảnh một lúc)"}
         </Button>
+        <LibraryPickerButton
+          accept="image"
+          multiple
+          uploadLabel={label}
+          disabled={!!progress || photos.length >= MAX_ALBUM}
+          onPick={(paths) => onChange([...photos, ...paths.filter((p) => !photos.includes(p))].slice(0, MAX_ALBUM))}
+        />
         <span className="text-xs text-muted">Album hiện dưới nội dung bài, giống bài đăng Facebook; khách bấm vào để xem ảnh lớn. Dùng chung cho cả 3 ngôn ngữ.</span>
       </div>
       {photos.length > 0 && (

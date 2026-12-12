@@ -1,5 +1,5 @@
 /** Apply pending migrations from ./drizzle — works for PGlite (local) and PostgreSQL (VPS). */
-import { db } from "../src/db";
+import { closeDb, db } from "../src/db";
 
 const folder = { migrationsFolder: "./drizzle" };
 
@@ -12,4 +12,6 @@ if (process.env.DATABASE_URL) {
   await migrate(db as any, folder);
 }
 console.log("✓ Migrations applied");
+// PGlite must be closed before exiting, or its data directory is left half-written
+await closeDb();
 process.exit(0);

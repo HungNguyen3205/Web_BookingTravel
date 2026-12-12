@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
-import { Alert, Button, Field, Input, Select, Textarea } from "@/components/admin/ui";
+import { Alert, Button, Field, Input, More, Select, Textarea } from "@/components/admin/ui";
 import type { ActionState } from "@/lib/admin/action";
 import { addPayment, deleteExpense, deletePayment, saveExpense } from "./actions";
 
@@ -16,26 +16,28 @@ export function ExpenseForm({ values, categories }: { values: ExpenseValues; cat
           <Field label="Nội dung" error={e.name} className="sm:col-span-2">
             <Input name="name" defaultValue={values.name} required placeholder="Đổ xăng chuyến Huế" />
           </Field>
-          <Field label="Hạng mục" error={e.category}>
-            <Input name="category" list="expense-categories" defaultValue={values.category ?? ""} />
-            <datalist id="expense-categories">
-              {categories.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </Field>
           <Field label="Số tiền (VND)" error={e.amount}>
             <Input name="amount" type="number" min={0} step={1000} inputMode="numeric" defaultValue={values.amount || ""} required />
           </Field>
           <Field label="Ngày chi" error={e.spentOn}>
             <Input name="spentOn" type="date" defaultValue={values.spentOn} required />
           </Field>
-          <Field label="Mã booking (nếu có)" error={e.bookingId} hint="Gắn chi phí vào chuyến cụ thể">
-            <Input name="bookingId" defaultValue={values.bookingId ?? ""} placeholder="DN-…" className="uppercase" />
-          </Field>
-          <Field label="Ghi chú" error={e.notes} className="sm:col-span-2">
-            <Textarea name="notes" rows={3} defaultValue={values.notes ?? ""} />
-          </Field>
+          <More columns={2} open={["category", "bookingId", "notes"].some((k) => e[k])} filled={[values.category, values.bookingId, values.notes].filter(Boolean).length}>
+            <Field label="Hạng mục" error={e.category}>
+              <Input name="category" list="expense-categories" defaultValue={values.category ?? ""} />
+              <datalist id="expense-categories">
+                {categories.map((c) => (
+                  <option key={c} value={c} />
+                ))}
+              </datalist>
+            </Field>
+            <Field label="Mã booking (nếu có)" error={e.bookingId} hint="Gắn chi phí vào chuyến cụ thể">
+              <Input name="bookingId" defaultValue={values.bookingId ?? ""} placeholder="DN-…" className="uppercase" />
+            </Field>
+            <Field label="Ghi chú" error={e.notes} className="sm:col-span-2">
+              <Textarea name="notes" rows={3} defaultValue={values.notes ?? ""} />
+            </Field>
+          </More>
         </>
       )}
     </EntityForm>

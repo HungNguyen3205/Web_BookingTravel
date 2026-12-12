@@ -31,7 +31,7 @@ export const adminBookingInput = z
       .transform((v) => v || null),
     guests: z.coerce.number().int().min(1, "Ít nhất 1 khách").max(60, "Tối đa 60 khách"),
     vehicleSeats: z.coerce.number().int().min(2).max(60),
-    pickup: z.string().trim().min(1, "Nhập điểm đón").max(250),
+    pickup: z.string().trim().max(250).optional().default(""),
     destination: optionalText(250),
     notes: optionalText(2000),
     source: z.enum(Object.keys(bookingSources) as [keyof typeof bookingSources, ...(keyof typeof bookingSources)[]]),
@@ -39,6 +39,8 @@ export const adminBookingInput = z
     paymentStatus: z.enum(schema.paymentStatusEnum.enumValues),
     amount: z.coerce.number().int("Số tiền phải là số nguyên").min(0, "Không được âm"),
   })
+  // The vehicle is a folded-away detail: when it is too small for the party, take the smallest one that fits.
+  .transform((b) => (b.guests <= b.vehicleSeats - 1 ? b : { ...b, vehicleSeats: [4, 7, 16, 29, 45].find((n) => n - 1 >= b.guests) ?? 61 }))
   .refine((b) => b.guests <= b.vehicleSeats - 1, { message: "Loại xe không đủ chỗ cho số khách", path: ["vehicleSeats"] });
 export type AdminBookingInput = z.infer<typeof adminBookingInput>;
 

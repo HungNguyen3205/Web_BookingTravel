@@ -133,7 +133,7 @@ function VideoCard({ video: v, index, label, watch, onOpen, onBroken }: { video:
   }, []);
 
   return (
-    <button type="button" className="vcard" style={{ "--i": index } as React.CSSProperties} onClick={onOpen} aria-label={`${watch}: ${label(v.title)}`}>
+    <button type="button" className="vcard" style={{ "--i": index } as React.CSSProperties} onClick={onOpen} aria-label={label(v.title) ? `${watch}: ${label(v.title)}` : `${watch} ${index + 1}`}>
       {v.src ? (
         <video
           ref={ref}
@@ -161,7 +161,7 @@ function VideoCard({ video: v, index, label, watch, onOpen, onBroken }: { video:
       <span className="vcard-play">
         <PlayIcon />
       </span>
-      <span className="vcard-title">{label(v.title)}</span>
+      {label(v.title) && <span className="vcard-title">{label(v.title)}</span>}
       <span className="vcard-bar">
         <i style={{ transform: `scaleX(${progress})` }} />
       </span>
@@ -273,7 +273,7 @@ function Player({ locale, list: videos, index, onIndex, onClose }: { locale: Loc
           <small>
             {index + 1} / {videos.length} · {t(v.place.en, v.place.vi, v.place.ko)}
           </small>
-          <b>{t(v.title.en, v.title.vi, v.title.ko)}</b>
+          {t(v.title.en, v.title.vi, v.title.ko) && <b>{t(v.title.en, v.title.vi, v.title.ko)}</b>}
           <Link className="button small" href={href(locale, "tours", v.book ? `/${v.book}` : "")} onClick={onClose}>
             {t("See this trip", "Xem chuyến đi này", "이 투어 보기")} <Icon name="arrow" />
           </Link>

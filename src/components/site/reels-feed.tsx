@@ -127,7 +127,7 @@ export function ReelsFeed({ locale, videos, whatsapp, start }: { locale: Locale;
                 </span>
                 <span>
                   <small>{label(v.place)}</small>
-                  <b>{label(v.title)}</b>
+                  {label(v.title) && <b>{label(v.title)}</b>}
                 </span>
               </button>
             </li>
@@ -308,7 +308,7 @@ function Reel({
             {index + 1}/{total}
           </em>
         </span>
-        <h2>{label(v.title)}</h2>
+        {label(v.title) && <h2>{label(v.title)}</h2>}
         <Link className="button small" href={href(locale, "tours", v.book ? `/${v.book}` : "")}>
           {t("See this trip", "Xem chuyến đi này", "이 투어 보기")} →
         </Link>

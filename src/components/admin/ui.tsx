@@ -97,6 +97,36 @@ export function Field({ label, error, hint, className, children }: { label: stri
     </label>
   );
 }
+/**
+ * Optional fields, folded away so a form shows only what matters. Spans the whole form grid.
+ * `open` when one of the folded fields has an error; `filled` counts the folded fields that hold a value, shown in the label.
+ */
+export function More({
+  label = "Thêm chi tiết (không bắt buộc)",
+  open,
+  filled = 0,
+  columns = 2,
+  children,
+}: {
+  label?: string;
+  open?: boolean;
+  filled?: number;
+  columns?: 1 | 2 | 3;
+  children: ReactNode;
+}) {
+  const grid = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3" }[columns];
+  return (
+    <details open={open} className="group col-span-full rounded-xl border border-dashed border-line">
+      <summary className="flex cursor-pointer select-none items-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:text-ink">
+        <span className="transition-transform group-open:rotate-90">▸</span>
+        {label}
+        {filled > 0 && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-xs text-ink">đã điền {filled}</span>}
+      </summary>
+      <div className={cx("grid gap-4 border-t border-dashed border-line p-4", grid)}>{children}</div>
+    </details>
+  );
+}
+
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cx(control, className)} {...props} />;
 }

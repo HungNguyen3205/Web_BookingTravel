@@ -45,14 +45,22 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
   if (parsed.data.fbUrl && !fbUrl) return { errors: { fbUrl: "Đây không phải link bài viết Facebook (https://www.facebook.com/…)" }, message: "Link Facebook chưa đúng." };
   let { title, titleVi } = parsed.data;
   if (!photos.length && !fbUrl) {
-    // a written article: both languages are needed
-    const errors = {
-      ...(title ? {} : { title: "Nhập tiêu đề tiếng Anh" }),
-      ...(titleVi ? {} : { titleVi: "Nhập tiêu đề tiếng Việt" }),
-      ...(parsed.data.body ? {} : { body: "Nhập nội dung tiếng Anh" }),
-      ...(parsed.data.bodyVi ? {} : { bodyVi: "Nhập nội dung tiếng Việt" }),
-    };
-    if (Object.keys(errors).length) return { errors, message: "Bài viết cần tiêu đề và nội dung tiếng Việt + tiếng Anh — hoặc chỉ cần dán link bài Facebook / thêm album ảnh." };
+    // a written article: one language is enough, the other shows the same text until it is written
+    const hasVi = titleVi && parsed.data.bodyVi;
+    const hasEn = title && parsed.data.body;
+    if (!hasVi && !hasEn) {
+      const errors = {
+        ...(titleVi ? {} : { titleVi: "Nhập tiêu đề" }),
+        ...(parsed.data.bodyVi ? {} : { bodyVi: "Nhập nội dung" }),
+      };
+      return { errors, message: "Bài viết cần tiêu đề và nội dung (một thứ tiếng là đủ) — hoặc chỉ cần dán link bài Facebook / thêm album ảnh." };
+    }
+    title ||= titleVi;
+    titleVi ||= title;
+    parsed.data.body ||= parsed.data.bodyVi;
+    parsed.data.bodyVi ||= parsed.data.body;
+    parsed.data.excerpt ||= parsed.data.excerptVi;
+    parsed.data.excerptVi ||= parsed.data.excerpt;
   } else {
     // a Facebook post or an album needs nothing else: one title serves both languages, none = named by today's date
     const day = (locale: string, month: "2-digit" | "short") => new Date().toLocaleDateString(locale, { timeZone: "Asia/Ho_Chi_Minh", day: "numeric", month, year: "numeric" });

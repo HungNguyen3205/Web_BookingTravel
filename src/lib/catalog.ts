@@ -48,6 +48,7 @@ export async function getCatalog() {
         days: services.days,
         price: services.price,
         featured: services.featured,
+        program: services.program,
       })
       .from(services)
       .where(eq(services.active, true))

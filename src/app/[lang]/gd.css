@@ -2600,3 +2600,26 @@ body:has(.cw-sec.is-hero) .travel-concierge{display:none}
 @media (max-width:860px){ .gb-card.is-lead{grid-template-columns:1fr} .gb-card.is-lead .gb-cover{aspect-ratio:16/10;min-height:0} }
 @media (max-width:720px){ .gb-grid{grid-template-columns:1fr} .gb-body{font-size:16.5px} }
 @media (prefers-reduced-motion:reduce){ .gb-card,.gb-cover img,.gb-album img{transition:none} }
+
+/* tour programme from the owner's flyers (lib/tour-program) */
+.gd-plan-tagline{margin:-4px 0 18px;color:var(--gd-gold);font-weight:600;letter-spacing:.04em}
+.gd-timeline.is-hours::before{left:55px}
+.gd-timeline.is-hours li{grid-template-columns:112px 1fr;gap:18px;padding-bottom:22px}
+.gd-tl-time{position:relative;z-index:1;align-self:start;justify-self:start;padding:6px 10px;border-radius:999px;background:var(--gd-paper);border:1px solid var(--gd-gold-2);font:600 13px/1.2 var(--gd-sans,inherit);color:var(--gd-navy);white-space:nowrap}
+.gd-timeline.is-hours p{margin:4px 0 0;color:var(--gd-ink);font-size:15px;line-height:1.7}
+.gd-checks{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.gd-checks li{position:relative;padding-left:30px;line-height:1.55}
+.gd-checks li::before{content:"✓";position:absolute;left:0;top:1px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gd-navy);color:var(--gd-gold-2);font-size:11px}
+.gd-plan-note{margin:0 0 14px;padding:16px 18px;background:var(--gd-paper);border:1px solid var(--gd-line);border-radius:var(--gd-r);line-height:1.7}
+.gd-plan-note ul{margin:6px 0 0;padding-left:20px}
+.gd-plan-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.gd-plan-flyer,.gd-plan-photo{position:relative;display:block;border-radius:var(--gd-r);overflow:hidden;background:var(--gd-paper);border:1px solid var(--gd-line)}
+.gd-plan-flyer{aspect-ratio:1587/2245;grid-row:span 2}
+.gd-plan-photo{aspect-ratio:4/3}
+.gd-plan-flyer img,.gd-plan-photo img{object-fit:cover}
+.gd-plan-flyer span{position:absolute;left:8px;right:8px;bottom:8px;padding:6px 10px;border-radius:999px;background:rgba(11,30,58,.82);color:#fff;font-size:12px;text-align:center}
+@media (max-width:720px){
+  .gd-timeline.is-hours li{grid-template-columns:1fr;gap:6px}
+  .gd-timeline.is-hours::before{display:none}
+  .gd-checks{grid-template-columns:1fr}
+}

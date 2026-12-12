@@ -6,7 +6,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { db, schema } from "../src/db";
+import { closeDb, db, schema } from "../src/db";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/lib/auth/password";
 
 const [username = "admin", given] = process.argv.slice(2);
@@ -29,4 +29,6 @@ else {
   console.log(`✓ Created admin "${username}"`);
 }
 if (!given) console.log(`  Password: ${password}`);
+// PGlite must be closed before exiting, or its data directory is left half-written
+await closeDb();
 process.exit(0);

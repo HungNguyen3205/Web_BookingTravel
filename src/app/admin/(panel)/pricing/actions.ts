@@ -24,8 +24,7 @@ const pricingInput = z
     amount: moneyInt,
     currency: z.enum(schema.currencyEnum.enumValues),
     notes: optText(2000),
-  })
-  .refine((p) => p.serviceId || p.route, { message: "Chọn dịch vụ hoặc nhập tuyến", path: ["route"] });
+  });
 
 export async function savePricing(_prev: ActionState, form: FormData): Promise<ActionState> {
   const auth = await guard("pricing");

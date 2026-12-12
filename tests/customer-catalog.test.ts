@@ -59,7 +59,7 @@ const row = (id: string): CatalogService => {
   return { id, type: value.type, name: value.name, nameVi: value.nameVi, nameKo: null,
     duration: value.duration ?? null, durationVi: value.durationVi ?? null, durationKo: null,
     description: value.description ?? null, descriptionVi: value.descriptionVi ?? null, descriptionKo: null,
-    image: value.image ?? null, days: null, price: value.price ?? null, featured: value.featured ?? false };
+    image: value.image ?? null, days: null, price: value.price ?? null, featured: value.featured ?? false, program: null };
 };
 const itinerary = (id: string): ItineraryDay[] => defaultItinerary.filter((day) => day.serviceId === id).map((day) => ({
   serviceId: day.serviceId, dayNumber: day.dayNumber, title: day.title, titleVi: day.titleVi, titleKo: null,

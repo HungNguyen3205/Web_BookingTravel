@@ -6,7 +6,7 @@
  */
 import { count } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
-import { db, schema } from "../src/db";
+import { closeDb, db, schema } from "../src/db";
 import { defaultItinerary, defaultServices, defaultSettings } from "../src/db/seed-data";
 import { seedGuides } from "../src/db/guide-seed";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/lib/auth/password";
@@ -39,4 +39,6 @@ if (await isEmpty(schema.users)) {
   }
 }
 console.log("Seed done");
+// PGlite must be closed before exiting, or its data directory is left half-written
+await closeDb();
 process.exit(0);

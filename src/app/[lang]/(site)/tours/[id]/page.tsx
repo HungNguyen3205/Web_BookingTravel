@@ -15,6 +15,7 @@ import { contactLinks, href, marketFor, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta, tourJsonLd } from "@/lib/seo";
 import { categoryLabels, contactPrice, toCardData } from "@/lib/tour-catalog";
 import { tourDetails } from "@/lib/tour-details";
+import { programFlyer, programText } from "@/lib/tour-program";
 import { l3, viewDays, viewService, viewServices } from "@/lib/views";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[id]">) {
@@ -50,8 +51,16 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const detail = tourDetails[id];
   const customer = customerTourById.get(id);
   const days = viewDays(locale, catalog.allItinerary.filter((day) => day.serviceId === id));
+  // the owner's printed programme (hour by hour, included, not included, children) wins over the generic copy
+  const program = row.program;
+  const plan = programText(program, locale);
+  const flyer = programFlyer(program, locale);
+  const photos = program?.photos ?? [];
+  const minGuests = program?.minGuests ?? null;
   const multiDay = card.category === "multi";
-  const stops = days.length
+  const stops = plan
+    ? plan.schedule.map((step) => ({ name: step.time, text: step.text, image: undefined as string | undefined }))
+    : days.length
     ? days.map((day) => ({ name: day.title, text: day.details, image: day.image as string | undefined }))
     : customer
       ? []
@@ -59,7 +68,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const matchesCustomerCopy = customer != null && s.name === l3(locale, customer.name) && s.description === l3(locale, customer.description);
   const overview = detail && (!customer || matchesCustomerCopy) ? l3(locale, detail.overview) : s.description;
   const includesNote = matchesCustomerCopy && customer.includesNote ? l3(locale, customer.includesNote) : null;
-  const whyChoose = matchesCustomerCopy ? customer.whyChoose : [];
+  const whyChoose = matchesCustomerCopy && !plan ? customer.whyChoose : [];
   const storyQuote = matchesCustomerCopy ? customer.quote : null;
   const related = viewServices(locale, catalog.services)
     .filter((o) => o.id !== id && o.type === s.type)
@@ -79,7 +88,12 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
     [t("Duration", "Thời lượng", "소요 시간"), s.duration],
     [t("Format", "Hình thức", "형태"), t("100% private", "100% đi riêng", "100% 단독")],
     [t("Vehicle", "Phương tiện", "차량"), t("4 · 7 · 16 seats", "Xe 4 · 7 · 16 chỗ", "4 · 7 · 16인승")],
-    [t("Departure", "Khởi hành", "출발"), t("Any day, hotel pickup", "Hằng ngày, đón tại khách sạn", "매일, 호텔 픽업")],
+    [
+      t("Departure", "Khởi hành", "출발"),
+      minGuests
+        ? t(`Daily · from ${minGuests} guest${minGuests > 1 ? "s" : ""}`, `Hằng ngày · từ ${minGuests} khách`, `매일 · ${minGuests}인부터`)
+        : t("Any day, hotel pickup", "Hằng ngày, đón tại khách sạn", "매일, 호텔 픽업"),
+    ],
   ];
   const rail: [string, string][] = [
     [t("Category", "Loại hình", "유형"), categoryLabels[card.category][locale]],
@@ -91,7 +105,8 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const anchors: [string, string][] = [
     ["#tong-quan", t("Overview", "Tổng quan", "소개")],
     ...(stops.length > 0 ? [["#lich-trinh", t("Itinerary", "Xem lịch trình", "일정")] as [string, string]] : []),
-    ...(whyChoose.length > 0 ? [["#dich-vu", t("What's included", "Dịch vụ chi tiết", "포함 사항")] as [string, string]] : []),
+    ...(whyChoose.length > 0 || (plan && plan.included.length > 0) ? [["#dich-vu", t("What's included", "Dịch vụ chi tiết", "포함 사항")] as [string, string]] : []),
+    ...(flyer || photos.length ? [["#hinh-anh", t("Photos", "Hình ảnh", "사진")] as [string, string]] : []),
     ...(related.length > 0 ? [["#goi-y", t("Similar tours", "Tour cùng mục", "비슷한 투어")] as [string, string]] : []),
   ];
 
@@ -164,7 +179,20 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
               )}
             </div>
 
-            {stops.length > 0 && (
+            {plan ? (
+              <div className="gd-block" id="lich-trinh">
+                <h2>{t("Programme of the day", "Lịch trình trong ngày", "당일 일정")}</h2>
+                {plan.tagline && <p className="gd-plan-tagline">{plan.tagline}</p>}
+                <ol className="gd-timeline is-hours">
+                  {plan.schedule.map((step, i) => (
+                    <li key={i}>
+                      <span className="gd-tl-time">{step.time || "•"}</span>
+                      <p>{step.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : stops.length > 0 && (
               <div className="gd-block" id="lich-trinh">
                 <h2>{multiDay ? t("Day by day", "Lịch trình từng ngày", "일자별 일정") : s.type === "tour" ? t("Your route", "Lộ trình trải nghiệm", "상세 코스") : t("How it works", "Cách thức", "이용 방법")}</h2>
                 <ol className="gd-timeline">
@@ -198,6 +226,72 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                         <p>{l3(locale, item.body)}</p>
                       </div>
                     </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {plan && (plan.included.length > 0 || plan.activities.length > 0) && (
+              <div className="gd-block" id="dich-vu">
+                {plan.activities.length > 0 && (
+                  <>
+                    <h2>{t("Activities", "Các hoạt động", "체험 활동")}</h2>
+                    <ul className="gd-checks">
+                      {plan.activities.map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {plan.included.length > 0 && (
+                  <>
+                    <h2>{t("What's included", "Dịch vụ bao gồm", "포함 사항")}</h2>
+                    <ul className="gd-checks">
+                      {plan.included.map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+
+            {plan && (plan.notIncluded || plan.children.length > 0) && (
+              <div className="gd-block">
+                <h2>{t("Good to know", "Ghi chú", "참고 사항")}</h2>
+                {plan.notIncluded && (
+                  <p className="gd-plan-note">
+                    <b>{t("Not included: ", "Không bao gồm: ", "불포함: ")}</b>
+                    {plan.notIncluded.replace(/^(Không bao gồm|Not included)\s*:\s*/i, "")}
+                  </p>
+                )}
+                {plan.children.length > 0 && (
+                  <div className="gd-plan-note">
+                    <b>{t("Children", "Trẻ em", "어린이")}</b>
+                    <ul>
+                      {plan.children.map((c, i) => (
+                        <li key={i}>{c}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {(flyer || photos.length > 0) && (
+              <div className="gd-block" id="hinh-anh">
+                <h2>{t("Photos & printable programme", "Hình ảnh & lịch trình dạng ảnh", "사진 · 일정표")}</h2>
+                <div className="gd-plan-photos">
+                  {flyer && (
+                    <a className="gd-plan-flyer" href={imgPath(flyer)} target="_blank" rel="noopener" title={t("Open the programme to save or share", "Mở ảnh lịch trình để lưu hoặc gửi Zalo", "일정표 열기")}>
+                      <Image src={imgPath(flyer)} alt={`${s.name} — ${t("programme", "lịch trình", "일정표")}`} fill sizes="(max-width: 720px) 60vw, 260px" />
+                      <span>{t("Programme · tap to enlarge", "Lịch trình · bấm để xem lớn", "일정표 · 눌러서 크게 보기")}</span>
+                    </a>
+                  )}
+                  {photos.map((p, i) => (
+                    <a key={p} className="gd-plan-photo" href={imgPath(p)} target="_blank" rel="noopener">
+                      <Image src={imgPath(p)} alt={`${s.name} ${i + 1}`} fill sizes="(max-width: 720px) 45vw, 260px" />
+                    </a>
                   ))}
                 </div>
               </div>

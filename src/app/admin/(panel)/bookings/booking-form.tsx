@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
-import { Alert, Button, Card, Field, Input, LinkButton, Select, Textarea } from "@/components/admin/ui";
+import { Alert, Button, Card, Field, Input, LinkButton, More, Select, Textarea } from "@/components/admin/ui";
 import type { BookingOptions } from "@/lib/admin/bookings";
 import { bookingSources, bookingStatus, paymentStatus } from "@/lib/admin/labels";
 import { saveBooking, type FormState } from "./actions";
@@ -30,6 +30,7 @@ const SEAT_PRESETS = [4, 7, 16, 29, 45];
 export function BookingForm({ values, options }: { values: BookingFormValues; options: BookingOptions }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveBooking, {});
   const e = state.errors ?? {};
+  const hiddenError = ["pickupTime", "pickup", "destination", "vehicleSeats", "nationality", "source", ...(values.id ? [] : ["status", "paymentStatus"])].some((k) => e[k]);
   const seats = SEAT_PRESETS.includes(values.vehicleSeats) ? SEAT_PRESETS : [...SEAT_PRESETS, values.vehicleSeats].sort((a, b) => a - b);
 
   return (
@@ -46,23 +47,15 @@ export function BookingForm({ values, options }: { values: BookingFormValues; op
       {values.id && <input type="hidden" name="id" value={values.id} />}
       {state.message && <Alert tone={state.ok ? "green" : "red"}>{state.message}</Alert>}
 
-      <Card title="Khách hàng">
+      <Card>
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Họ tên" error={e.customerName}>
+          <Field label="Tên khách" error={e.customerName}>
             <Input name="customerName" defaultValue={values.customerName} required />
           </Field>
-          <Field label="Email / WhatsApp / SĐT" error={e.contact} hint="Dùng để gom booking theo khách hàng">
+          <Field label="WhatsApp / SĐT / Email" error={e.contact}>
             <Input name="contact" defaultValue={values.contact} required />
           </Field>
-          <Field label="Quốc tịch" error={e.nationality}>
-            <Input name="nationality" defaultValue={values.nationality ?? ""} />
-          </Field>
-        </div>
-      </Card>
-
-      <Card title="Chuyến đi">
-        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Dịch vụ" error={e.serviceId} className="sm:col-span-2 lg:col-span-1">
+          <Field label="Dịch vụ" error={e.serviceId}>
             <Select name="serviceId" defaultValue={values.serviceId} required>
               <option value="">Chọn dịch vụ</option>
               {options.services.map((s) => (
@@ -76,65 +69,60 @@ export function BookingForm({ values, options }: { values: BookingFormValues; op
           <Field label="Ngày đi" error={e.travelDate}>
             <Input name="travelDate" type="date" defaultValue={values.travelDate} required />
           </Field>
-          <Field label="Giờ đón" error={e.pickupTime}>
-            <Input name="pickupTime" type="time" defaultValue={values.pickupTime ?? ""} />
-          </Field>
           <Field label="Số khách" error={e.guests}>
             <Input name="guests" type="number" min={1} max={60} defaultValue={values.guests} required />
           </Field>
-          <Field label="Loại xe yêu cầu" error={e.vehicleSeats}>
-            <Select name="vehicleSeats" defaultValue={values.vehicleSeats}>
-              {seats.map((n) => (
-                <option key={n} value={n}>
-                  {`${n} chỗ`}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Nguồn" error={e.source}>
-            <Select name="source" defaultValue={values.source}>
-              {Object.entries(bookingSources).map(([k, label]) => (
-                <option key={k} value={k}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Điểm đón" error={e.pickup}>
-            <Input name="pickup" defaultValue={values.pickup} required />
-          </Field>
-          <Field label="Điểm đến" error={e.destination}>
-            <Input name="destination" defaultValue={values.destination ?? ""} />
-          </Field>
-          <Field label="Ghi chú" error={e.notes} className="sm:col-span-2 lg:col-span-3">
-            <Textarea name="notes" rows={3} defaultValue={values.notes ?? ""} />
-          </Field>
-        </div>
-      </Card>
-
-      <Card title="Trạng thái & thanh toán">
-        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Trạng thái" error={e.status}>
-            <Select name="status" defaultValue={values.status}>
-              {Object.entries(bookingStatus).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
           <Field label="Giá chốt (VND)" error={e.amount}>
-            <Input name="amount" type="number" min={0} step={1000} inputMode="numeric" defaultValue={values.amount} />
+            <Input name="amount" type="number" min={0} step={1000} inputMode="numeric" defaultValue={values.amount || ""} placeholder="0" />
           </Field>
-          <Field label="Thanh toán" error={e.paymentStatus}>
-            <Select name="paymentStatus" defaultValue={values.paymentStatus}>
-              {Object.entries(paymentStatus).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v.label}
-                </option>
-              ))}
-            </Select>
+          {values.id && (
+            <>
+              <StatusSelect value={values.status} error={e.status} />
+              <PaymentSelect value={values.paymentStatus} error={e.paymentStatus} />
+            </>
+          )}
+          <Field label="Ghi chú" error={e.notes} className="sm:col-span-2 lg:col-span-3">
+            <Textarea name="notes" rows={2} defaultValue={values.notes ?? ""} placeholder="Yêu cầu của khách, điểm đón, giờ đón…" />
           </Field>
+
+          <More columns={3} open={hiddenError} filled={[values.pickupTime, values.pickup, values.destination, values.nationality].filter(Boolean).length}>
+            <Field label="Giờ đón" error={e.pickupTime}>
+              <Input name="pickupTime" type="time" defaultValue={values.pickupTime ?? ""} />
+            </Field>
+            <Field label="Điểm đón" error={e.pickup}>
+              <Input name="pickup" defaultValue={values.pickup} />
+            </Field>
+            <Field label="Điểm đến" error={e.destination}>
+              <Input name="destination" defaultValue={values.destination ?? ""} />
+            </Field>
+            <Field label="Loại xe" error={e.vehicleSeats} hint="Tự chọn xe vừa đủ nếu ít chỗ hơn số khách">
+              <Select name="vehicleSeats" defaultValue={values.vehicleSeats}>
+                {seats.map((n) => (
+                  <option key={n} value={n}>
+                    {`${n} chỗ`}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Quốc tịch" error={e.nationality}>
+              <Input name="nationality" defaultValue={values.nationality ?? ""} />
+            </Field>
+            <Field label="Nguồn" error={e.source}>
+              <Select name="source" defaultValue={values.source}>
+                {Object.entries(bookingSources).map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {!values.id && (
+              <>
+                <StatusSelect value={values.status} error={e.status} />
+                <PaymentSelect value={values.paymentStatus} error={e.paymentStatus} />
+              </>
+            )}
+          </More>
         </div>
       </Card>
 
@@ -147,5 +135,33 @@ export function BookingForm({ values, options }: { values: BookingFormValues; op
         </Button>
       </div>
     </form>
+  );
+}
+
+function StatusSelect({ value, error }: { value: string; error?: string }) {
+  return (
+    <Field label="Trạng thái" error={error}>
+      <Select name="status" defaultValue={value}>
+        {Object.entries(bookingStatus).map(([k, v]) => (
+          <option key={k} value={k}>
+            {v.label}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  );
+}
+
+function PaymentSelect({ value, error }: { value: string; error?: string }) {
+  return (
+    <Field label="Thanh toán" error={error}>
+      <Select name="paymentStatus" defaultValue={value}>
+        {Object.entries(paymentStatus).map(([k, v]) => (
+          <option key={k} value={k}>
+            {v.label}
+          </option>
+        ))}
+      </Select>
+    </Field>
   );
 }
