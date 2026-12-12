@@ -1,3 +1,4 @@
+import { inArray } from "drizzle-orm";
 import { imgPath } from "@/lib/media-url";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { GdCta, GdFaq, GdPageHero } from "@/components/site/gd/blocks";
+import { db, schema } from "@/db";
 import { RailCallback } from "@/components/site/gd/rail-callback";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
@@ -15,7 +17,7 @@ import { contactLinks, href, marketFor, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta, tourJsonLd } from "@/lib/seo";
 import { categoryLabels, contactPrice, toCardData } from "@/lib/tour-catalog";
 import { tourDetails } from "@/lib/tour-details";
-import { programFlyer, programText } from "@/lib/tour-program";
+import { programText } from "@/lib/tour-program";
 import { l3, viewDays, viewService, viewServices } from "@/lib/views";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[id]">) {
@@ -54,8 +56,11 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   // the owner's printed programme (hour by hour, included, not included, children) wins over the generic copy
   const program = row.program;
   const plan = programText(program, locale);
-  const flyer = programFlyer(program, locale);
-  const photos = program?.photos ?? [];
+  // a flyer or album photo is shown only once it is in the media library (flyers are set ahead of their upload)
+  const flyers = locale === "vi" ? [program?.flyers?.vi, program?.flyers?.en] : [program?.flyers?.en, program?.flyers?.vi];
+  const present = await mediaPresent([...flyers, ...(program?.photos ?? [])]);
+  const flyer = flyers.find((p) => p && present(p)) ?? null;
+  const photos = (program?.photos ?? []).filter(present);
   const minGuests = program?.minGuests ?? null;
   const multiDay = card.category === "multi";
   const stops = plan
@@ -398,4 +403,15 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
       <SiteEffects />
     </div>
   );
+}
+
+/** Which of these image paths are usable: a path outside the media library always is, a /media/{id}/… one once that photo exists. */
+async function mediaPresent(paths: (string | null | undefined)[]) {
+  const idOf = (p: string) => p.match(/^\/media\/([0-9a-f]{16})\//)?.[1];
+  const ids = [...new Set(paths.flatMap((p) => (p && idOf(p) ? [idOf(p)!] : [])))];
+  const found = new Set(ids.length ? (await db.select({ id: schema.media.id }).from(schema.media).where(inArray(schema.media.id, ids))).map((r) => r.id) : []);
+  return (p: string) => {
+    const id = idOf(p);
+    return !id || found.has(id);
+  };
 }
