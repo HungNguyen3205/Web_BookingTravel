@@ -1,0 +1,2 @@
+ALTER TABLE "destinations" ADD COLUMN "art_mobile_id" text;--> statement-breakpoint
+ALTER TABLE "destinations" ADD CONSTRAINT "destinations_art_mobile_id_media_id_fk" FOREIGN KEY ("art_mobile_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;

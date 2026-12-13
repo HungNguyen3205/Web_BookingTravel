@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { GuideView } from "@/lib/guides";
 import { translator, type Locale } from "@/lib/i18n";
+import { mediaSrcSet } from "@/lib/media-url";
 import { Icon } from "../icons";
 import { GuidePhoto } from "./photo";
 
 const SLIDE_MS = 7500;
 
-type Item = Pick<GuideView, "id" | "name" | "tagline" | "distance" | "cover" | "coverBlur" | "artHasTitle"> & { spots: string[]; to: string };
+type Item = Pick<GuideView, "id" | "name" | "tagline" | "distance" | "cover" | "coverMobile" | "coverBlur" | "artHasTitle"> & { spots: string[]; to: string };
 
 /**
  * Home hero: the four destination posters full screen, one after another — a slow dreamy dissolve
  * (fade + soft blur) and a gentle zoom, the caption rising in after each change. Destination tabs at the
  * bottom right (with a progress line) let the visitor pick one; swipe on phones. Pauses while hovered,
  * while a tab has focus and while the browser tab is hidden. No motion for prefers-reduced-motion.
- * Phones (portrait): the whole poster sits on a blurred copy of itself, so the painted name is never cut.
+ * Phones (portrait): the portrait poster (9:16) when the destination has one, full width from the top, its foot
+ * melting into navy; otherwise the whole landscape poster sits on a blurred copy of itself, so the painted name is never cut.
  */
 export function GuideCinema({ locale, items, consult }: { locale: Locale; items: Item[]; consult: string }) {
   const t = translator(locale);
@@ -81,14 +83,28 @@ export function GuideCinema({ locale, items, consult }: { locale: Locale; items:
         {items.map((it, i) => (
           <figure
             key={it.id}
-            className={`cine-slide${i === active ? " is-on" : i === previous ? " is-out" : ""}${it.artHasTitle ? " has-art" : ""}`}
+            className={`cine-slide${i === active ? " is-on" : i === previous ? " is-out" : ""}${it.artHasTitle ? " has-art" : ""}${it.coverMobile ? " has-mobile" : ""}`}
             aria-hidden={i !== active}
-            style={it.coverBlur ? { backgroundImage: `url(${it.coverBlur})` } : undefined}
+            style={{
+              ...(it.coverBlur ? { backgroundImage: `url(${it.coverBlur})` } : {}),
+              // the portrait poster is drawn at its own ratio, so nothing of its painted name is cropped
+              ...(it.coverMobile ? { "--mobile-ar": `${it.coverMobile.width} / ${it.coverMobile.height}` } : {}),
+            } as CSSProperties}
           >
             {it.cover && (ready || i === active || i === previous) && (
               <>
-                <GuidePhoto photo={it.cover} sizes="100vw" className="cine-bg" decorative />
-                <GuidePhoto photo={it.cover} sizes="100vw" className="cine-img" eager={i === 0} />
+                {it.coverMobile ? (
+                  // art direction: portrait screens download only the portrait poster
+                  <picture>
+                    <source media="(max-aspect-ratio: 1/1)" srcSet={mediaSrcSet(it.coverMobile)} sizes="100vw" />
+                    <GuidePhoto photo={it.cover} sizes="100vw" className="cine-img" eager={i === 0} />
+                  </picture>
+                ) : (
+                  <>
+                    <GuidePhoto photo={it.cover} sizes="100vw" className="cine-bg" decorative />
+                    <GuidePhoto photo={it.cover} sizes="100vw" className="cine-img" eager={i === 0} />
+                  </>
+                )}
               </>
             )}
             {!it.artHasTitle && (

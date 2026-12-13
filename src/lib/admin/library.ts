@@ -165,7 +165,7 @@ export async function usageOf(id: string): Promise<string[]> {
       .from(s.posts)
       .where(or(has(s.posts.cover, s.posts.body, s.posts.bodyVi, s.posts.bodyKo), ilike(sql`${s.posts.photos}::text`, like))),
     db.select({ id: s.galleryPhotos.id }).from(s.galleryPhotos).where(has(s.galleryPhotos.src)),
-    db.select({ name: s.destinations.nameVi }).from(s.destinations).where(eq(s.destinations.artId, id)),
+    db.select({ name: s.destinations.nameVi }).from(s.destinations).where(or(eq(s.destinations.artId, id), eq(s.destinations.artMobileId, id))),
     db
       .select({
         name: s.destinationSpots.nameVi,

@@ -131,6 +131,7 @@ export async function Home({ locale }: { locale: Locale }) {
           tagline: g.tagline,
           distance: g.distance,
           cover: g.cover,
+          coverMobile: g.coverMobile,
           coverBlur: g.coverBlur,
           artHasTitle: g.artHasTitle,
           spots: g.spots.map((sp) => sp.name),

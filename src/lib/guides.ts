@@ -9,7 +9,7 @@ export const GUIDES_TAG = "guides";
 
 /**
  * The destination guides and their stops, with photo metadata (never the bytes).
- * Cached in server memory; admin edits call updateTag(GUIDES_TAG) so the site changes at once.
+ * Cached in server memory (portrait posters included); admin edits call updateTag(GUIDES_TAG) so the site changes at once.
  */
 export async function getGuides() {
   "use cache";
@@ -21,7 +21,7 @@ export async function getGuides() {
     db.select().from(destinations).where(eq(destinations.active, true)).orderBy(asc(destinations.sortOrder), asc(destinations.name)),
     db.select().from(destinationSpots).orderBy(asc(destinationSpots.destinationId), asc(destinationSpots.sortOrder)),
   ]);
-  const ids = [...new Set([...dests.map((d) => d.artId), ...spots.map((s) => s.mediaId)].filter((id): id is string => !!id))];
+  const ids = [...new Set([...dests.flatMap((d) => [d.artId, d.artMobileId]), ...spots.map((s) => s.mediaId)].filter((id): id is string => !!id))];
   const photos = ids.length
     ? await db
         .select({
@@ -61,6 +61,7 @@ export async function getGuides() {
     ...d,
     coverBlur: blurById.get(coverOf(d) ?? "") ?? null,
     art: d.artId ? (byId.get(d.artId) ?? null) : null,
+    artMobile: d.artMobileId ? (byId.get(d.artMobileId) ?? null) : null,
     spots: spots.filter((s) => s.destinationId === d.id).map((s) => ({ ...s, photo: s.mediaId ? (byId.get(s.mediaId) ?? null) : null })),
   }));
 }
@@ -93,6 +94,8 @@ export function viewGuide(locale: Locale, g: Awaited<ReturnType<typeof getGuides
     /** true when the poster already shows the name — don't print it over the picture */
     artHasTitle: !!art && g.artHasTitle,
     cover: art ?? spots.find((s) => s.photo)?.photo ?? null,
+    /** portrait poster for phones (9:16), or null: phones then show the landscape cover */
+    coverMobile: photoFor(locale, g.artMobile, name),
     /** data: URI of a tiny blurred copy of the cover, shown until the real picture arrives */
     coverBlur: g.coverBlur,
     spots,

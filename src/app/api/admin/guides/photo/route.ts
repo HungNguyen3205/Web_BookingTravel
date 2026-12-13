@@ -6,7 +6,7 @@ import { GUIDES_TAG } from "@/lib/guides";
 import { downloadImage, MAX_UPLOAD_BYTES, saveMedia } from "@/lib/media";
 
 /**
- * Admin → Điểm đến: replace the poster of a destination or the photo of one stop,
+ * Admin → Điểm đến: replace the poster of a destination (landscape, or the portrait one for phones) or the photo of one stop,
  * from an uploaded file, a link (website, Google Drive shared "anyone with the link") or a photo already in
  * Kho ảnh & video (`mediaId`). The replaced photo stays in the library (it may be used elsewhere).
  * A route handler (not a Server Action) so photos of several MB fit; it is outside /admin so the
@@ -28,9 +28,9 @@ export async function POST(request: Request) {
   const picked = String(form.get("mediaId") ?? "");
 
   let label: { slug: string; alt: string; altVi: string; altKo: string | null } | null = null;
-  if (target === "art") {
+  if (target === "art" || target === "art-mobile") {
     const [d] = await db.select().from(schema.destinations).where(eq(schema.destinations.id, id));
-    if (d) label = { slug: `${d.id}-art`, alt: `${d.name} — ${d.tagline}`, altVi: `${d.nameVi} — ${d.taglineVi}`, altKo: d.nameKo && d.taglineKo ? `${d.nameKo} — ${d.taglineKo}` : null };
+    if (d) label = { slug: `${d.id}-${target}`, alt: `${d.name} — ${d.tagline}`, altVi: `${d.nameVi} — ${d.taglineVi}`, altKo: d.nameKo && d.taglineKo ? `${d.nameKo} — ${d.taglineKo}` : null };
   } else if (target === "spot") {
     const [s] = await db
       .select({ s: schema.destinationSpots, d: schema.destinations })
@@ -70,9 +70,10 @@ export async function POST(request: Request) {
   }
 
   if (target === "art") await db.update(schema.destinations).set({ artId: mediaId }).where(eq(schema.destinations.id, id));
+  else if (target === "art-mobile") await db.update(schema.destinations).set({ artMobileId: mediaId }).where(eq(schema.destinations.id, id));
   else await db.update(schema.destinationSpots).set({ mediaId }).where(eq(schema.destinationSpots.id, Number(id)));
 
   revalidateTag(GUIDES_TAG, { expire: 0 });
-  await audit(user.id, "update", target === "art" ? "destination_art" : "destination_spot_photo", id, { mediaId, source });
+  await audit(user.id, "update", target === "art" ? "destination_art" : target === "art-mobile" ? "destination_art_mobile" : "destination_spot_photo", id, { mediaId, source });
   return Response.json({ ok: true, mediaId });
 }

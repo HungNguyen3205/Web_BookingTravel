@@ -85,6 +85,13 @@
       "when": 1797071741280,
       "tag": "0011_flyer_names",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797154696055,
+      "tag": "0012_destination_art_mobile",
+      "breakpoints": true
     }
   ]
 }

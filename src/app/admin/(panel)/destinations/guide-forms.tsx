@@ -89,7 +89,7 @@ export function DeleteSpot({ id, name }: { id: string; name: string }) {
 }
 
 /** Change a photo: upload a file or paste a link (website / Google Drive). */
-export function PhotoSlot({ target, id, src, label }: { target: "art" | "spot"; id: string; src: string | null; label: string }) {
+export function PhotoSlot({ target, id, src, label }: { target: "art" | "art-mobile" | "spot"; id: string; src: string | null; label: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -120,7 +120,7 @@ export function PhotoSlot({ target, id, src, label }: { target: "art" | "spot"; 
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100">
+      <div className={`relative overflow-hidden rounded-xl bg-slate-100 ${target === "art-mobile" ? "mx-auto aspect-[9/16] w-1/2" : "aspect-[4/3]"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src ? <img src={src} alt={label} className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-sm text-muted">Chưa có ảnh</span>}
       </div>

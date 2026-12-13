@@ -17,12 +17,12 @@ export default async function DestinationEdit({ params, searchParams }: PageProp
   const [dest] = await db.select().from(schema.destinations).where(eq(schema.destinations.id, id));
   if (!dest) notFound();
   const spots = await db.select().from(schema.destinationSpots).where(eq(schema.destinationSpots.destinationId, id)).orderBy(asc(schema.destinationSpots.sortOrder));
-  const ids = [dest.artId, ...spots.map((s) => s.mediaId)].filter((x): x is string => !!x);
+  const ids = [dest.artId, dest.artMobileId, ...spots.map((s) => s.mediaId)].filter((x): x is string => !!x);
   const slugs = new Map(
     (ids.length ? await db.select({ id: schema.media.id, slug: schema.media.slug }).from(schema.media).where(inArray(schema.media.id, ids)) : []).map((m) => [m.id, m.slug]),
   );
   const src = (mid: string | null) => (mid && slugs.get(mid) ? mediaSrc({ id: mid, slug: slugs.get(mid)! }, "sm") : null);
-  const { artId, artHasTitle, active, sortOrder, updatedAt: _u, ...text } = dest; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { artId, artMobileId, artHasTitle, active, sortOrder, updatedAt: _u, ...text } = dest; // eslint-disable-line @typescript-eslint/no-unused-vars
 
   return (
     <div className="flex flex-col gap-6">
@@ -44,6 +44,14 @@ export default async function DestinationEdit({ params, searchParams }: PageProp
           <div className="p-5">
             <PhotoSlot target="art" id={id} src={src(artId)} label={dest.nameVi} />
             <p className="mt-3 text-xs text-muted">Nên dùng ảnh ngang 4:3, rộng ≥ 2000px. Chưa có ảnh thì website dùng ảnh địa danh đầu tiên và in tên điểm đến lên ảnh.</p>
+          </div>
+        </Card>
+        <Card title="Ảnh dọc cho điện thoại (trang chủ)">
+          <div className="p-5">
+            <PhotoSlot target="art-mobile" id={id} src={src(artMobileId)} label={`${dest.nameVi} · điện thoại`} />
+            <p className="mt-3 text-xs text-muted">
+              Ảnh dọc 9:16 (1080 × 1920px): tên địa danh ở khoảng ⅓ phía trên, phần dưới tối dần sang xanh navy để đặt chữ. Có ảnh này thì điện thoại hiện ảnh phủ kín màn hình; chưa có thì dùng ảnh ngang ở trên.
+            </p>
           </div>
         </Card>
         <DestinationForm values={text} artHasTitle={artHasTitle} active={active} sortOrder={sortOrder} />

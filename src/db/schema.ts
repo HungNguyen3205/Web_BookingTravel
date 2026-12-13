@@ -408,6 +408,8 @@ export const destinations = pgTable("destinations", {
   artId: text("art_id").references(() => media.id, { onDelete: "set null" }),
   /** the poster already has the place name painted in: don't print the name over it */
   artHasTitle: boolean("art_has_title").notNull().default(false),
+  /** portrait (9:16) version of the poster for phones: fills the home hero instead of the landscape poster */
+  artMobileId: text("art_mobile_id").references(() => media.id, { onDelete: "set null" }),
   active: boolean("active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
   updatedAt: timestamps.updatedAt,

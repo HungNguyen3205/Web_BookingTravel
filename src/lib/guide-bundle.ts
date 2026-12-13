@@ -9,7 +9,8 @@ import { seedGuides } from "@/db/guide-seed";
  * without putting a single image in the code repository: one .json.gz file, uploaded once in the admin.
  */
 type BundleMedia = Omit<typeof schema.media.$inferSelect, "data" | "thumb" | "createdAt"> & { data: string; thumb: string };
-type BundleLink = { destination: string; spot: number | null; mediaId: string; artHasTitle?: boolean };
+/** spot null = the destination's poster; `mobile` = its portrait poster for phones */
+type BundleLink = { destination: string; spot: number | null; mediaId: string; artHasTitle?: boolean; mobile?: boolean };
 /** a tour whose photo is a database photo (services.image = /media/{id}/{slug}.webp) */
 type TourLink = { service: string; mediaId: string };
 type Bundle = { version: 1; media: BundleMedia[]; links: BundleLink[]; tours?: TourLink[] };
@@ -17,10 +18,13 @@ type Bundle = { version: 1; media: BundleMedia[]; links: BundleLink[]; tours?: T
 const mediaIdOf = (image: string | null) => image?.match(/^\/media\/([0-9a-f]{16})\//)?.[1];
 
 export async function exportGuideBundle(): Promise<Uint8Array> {
-  const dests = await db.select({ id: schema.destinations.id, artId: schema.destinations.artId, artHasTitle: schema.destinations.artHasTitle }).from(schema.destinations);
+  const dests = await db
+    .select({ id: schema.destinations.id, artId: schema.destinations.artId, artMobileId: schema.destinations.artMobileId, artHasTitle: schema.destinations.artHasTitle })
+    .from(schema.destinations);
   const spots = await db.select({ destination: schema.destinationSpots.destinationId, spot: schema.destinationSpots.sortOrder, mediaId: schema.destinationSpots.mediaId }).from(schema.destinationSpots);
   const links: BundleLink[] = [
     ...dests.filter((d) => d.artId).map((d) => ({ destination: d.id, spot: null, mediaId: d.artId!, artHasTitle: d.artHasTitle })),
+    ...dests.filter((d) => d.artMobileId).map((d) => ({ destination: d.id, spot: null, mediaId: d.artMobileId!, mobile: true })),
     ...spots.filter((s) => s.mediaId).map((s) => ({ destination: s.destination, spot: s.spot, mediaId: s.mediaId! })),
   ];
   const tours: TourLink[] = (await db.select({ id: schema.services.id, image: schema.services.image }).from(schema.services)).flatMap((t) => {
@@ -61,7 +65,15 @@ export async function importGuideBundle(gz: Uint8Array, { overwrite = false } = 
   }
   let attached = 0;
   for (const l of bundle.links) {
-    if (l.spot === null) {
+    if (l.spot === null && l.mobile) {
+      const base = eq(schema.destinations.id, l.destination);
+      const r = await db
+        .update(schema.destinations)
+        .set({ artMobileId: l.mediaId })
+        .where(overwrite ? base : and(base, isNull(schema.destinations.artMobileId)))
+        .returning({ id: schema.destinations.id });
+      attached += r.length;
+    } else if (l.spot === null) {
       const where = overwrite ? eq(schema.destinations.id, l.destination) : and(eq(schema.destinations.id, l.destination), isNull(schema.destinations.artId));
       const r = await db
         .update(schema.destinations)
