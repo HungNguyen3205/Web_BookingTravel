@@ -2053,7 +2053,32 @@ html[lang=ko] .gd-post-foot b{font-family:var(--font-kr),sans-serif;font-size:cl
 .travel-concierge .greeting-dismiss{right:10px;top:50%;width:22px;height:22px;margin-top:-11px;font-size:16px}
 .greeting-tag{display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a6420}
 .greeting-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.2)}
+/* contact icons (Zalo · Call · WhatsApp · Facebook) stacked above the launcher, clear of the character's head */
+.concierge-contacts{--cc-size:44px;position:absolute;right:calc(var(--concierge-size) / 2 - var(--cc-size) / 2);bottom:calc(var(--concierge-size) * 1.5 + 14px);
+ display:flex;flex-direction:column;gap:10px;animation:msc-pop .45s ease-out both}
+.concierge-contacts a{position:relative;box-sizing:border-box;padding:0;display:grid;place-items:center;width:var(--cc-size);height:var(--cc-size);border-radius:50%;border:2px solid #fff;color:#fff;text-decoration:none;
+ box-shadow:0 10px 22px -10px rgba(6,16,32,.55);transition:transform .2s}
+.concierge-contacts a:hover{transform:scale(1.08)}
+.concierge-contacts a:focus-visible{outline:2px solid #e5c273;outline-offset:3px}
+.concierge-contacts svg{width:22px;height:22px;fill:currentColor}
+.concierge-contacts .ico{fill:none;stroke-width:2}
+.concierge-contacts .is-zalo{background:#0068ff}
+.concierge-contacts .is-zalo b{font-size:11.5px;font-weight:800;letter-spacing:-.02em}
+.concierge-contacts .is-call{background:#10233F;color:#e5c273}
+.concierge-contacts .is-wa{background:#25d366}
+.concierge-contacts .is-fb{background:#1877f2}
+/* label pill to the left, on hover / keyboard focus */
+.concierge-contacts a>span{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(6px,-50%);padding:6px 11px;border-radius:999px;background:#10233F;color:#fff;
+ font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.concierge-contacts a:hover>span,.concierge-contacts a:focus-visible>span{opacity:1;transform:translate(0,-50%)}
+@media (max-width:720px),(max-height:500px){
+ .concierge-contacts{--cc-size:42px;gap:8px;bottom:calc(var(--concierge-size) * 1.5 + 10px)}
+ .concierge-contacts svg{width:20px;height:20px}
+ .concierge-contacts .is-zalo b{font-size:10.5px}
+ .concierge-contacts a>span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
+}
 @media (prefers-reduced-motion:reduce){
+ .concierge-contacts{animation:none}
  .msc *,.msc{animation:none!important}
  .travel-concierge .concierge-chat-mark{animation:none}
 }

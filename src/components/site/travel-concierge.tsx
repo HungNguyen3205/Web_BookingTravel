@@ -4,7 +4,7 @@ import { useActionState, useEffect, useId, useRef, useState, type FormEvent } fr
 import { submitCallback, type CallbackState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
 import { OPEN_PLANNER_EVENT } from "@/lib/trip-planner";
-import { Icon, WhatsAppIcon } from "./icons";
+import { FacebookIcon, Icon, WhatsAppIcon } from "./icons";
 import { Mascot } from "./mascot";
 import { QrCards, type QrCodes } from "./qr-cards";
 
@@ -14,6 +14,7 @@ type Props = {
   zalo: string;
   phone: string;
   phoneDisplay: string;
+  facebook: string;
   /** server-rendered QR codes for the thank-you screen */
   qr?: QrCodes;
 };
@@ -31,7 +32,7 @@ const phoneOk = (value: string) => {
  * Floating "quick consult" helper: the greeter character opens a small card with just a name and a phone
  * number. The request is saved as a new booking request (source "callback") for staff to call back.
  */
-export function TravelConcierge({ locale, whatsapp, zalo, phone, phoneDisplay, qr }: Props) {
+export function TravelConcierge({ locale, whatsapp, zalo, phone, phoneDisplay, facebook, qr }: Props) {
   const t = translator(locale);
   const titleId = useId();
   const [open, setOpen] = useState(false);
@@ -355,6 +356,29 @@ export function TravelConcierge({ locale, whatsapp, zalo, phone, phoneDisplay, q
             )}
           </section>
         </>
+      ) : null}
+
+      {!open && !minimized ? (
+        <div className="concierge-contacts" role="group" aria-label={t("Contact us", "Liên hệ", "문의")}>
+          <a href={zalo} target="_blank" rel="noopener noreferrer" className="is-zalo">
+            <b aria-hidden="true">Zalo</b>
+            <span>Zalo</span>
+          </a>
+          <a href={phone} className="is-call">
+            <Icon name="phone" />
+            <span>
+              {t("Call", "Gọi", "전화")} · {phoneDisplay}
+            </span>
+          </a>
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="is-wa">
+            <WhatsAppIcon />
+            <span>WhatsApp</span>
+          </a>
+          <a href={facebook} target="_blank" rel="noopener noreferrer" className="is-fb">
+            <FacebookIcon />
+            <span>Facebook</span>
+          </a>
+        </div>
       ) : null}
 
       <div className="concierge-launcher-row">

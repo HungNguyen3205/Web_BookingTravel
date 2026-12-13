@@ -77,6 +77,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         zalo={links.zalo}
         phone={links.phone}
         phoneDisplay={settings.phone}
+        facebook={FACEBOOK_URL}
         qr={{
           zalo: <BrandQr url={links.zalo} brand="zalo" label="Zalo QR" />,
           whatsapp: <BrandQr url={links.whatsapp} brand="whatsapp" label="WhatsApp QR" />,
