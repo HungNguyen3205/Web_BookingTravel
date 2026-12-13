@@ -128,6 +128,16 @@ cp -al public .next/standalone/ 2>/dev/null || { rm -rf .next/standalone/public;
 mkdir -p .next/standalone/.next
 cp -r .next/static .next/standalone/.next/
 cp .env .next/standalone/.env
+# Ảnh đã nén sẵn (/_next/image) để NGOÀI thư mục app, nối vào bằng symlink: trước đây mỗi lần deploy xóa hết,
+# khách đầu tiên phải chờ server 1 CPU nén lại từng ảnh (4–11 giây/ảnh).
+if [ -z "${IMAGE_CACHE_DIR:-}" ] && [ -n "$PGLITE_DIR" ]; then
+  IMAGE_CACHE="$(dirname "$PGLITE_DIR")/next-image-cache"
+else
+  IMAGE_CACHE="${IMAGE_CACHE_DIR:-$HOME/.next-image-cache}"
+fi
+mkdir -p "$IMAGE_CACHE" .next/standalone/.next/cache
+rm -rf .next/standalone/.next/cache/images
+ln -s "$IMAGE_CACHE" .next/standalone/.next/cache/images
 mv .next/standalone .next/standalone.ready   # chưa cho app chạy khi database đang cập nhật
 
 step "Cập nhật database"

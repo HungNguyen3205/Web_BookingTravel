@@ -1,6 +1,7 @@
 import "server-only";
 import { desc, eq, ilike, inArray, or, sql, type AnyColumn } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { dropCached } from "@/lib/media-cache";
 import { normalizeTags } from "@/lib/library-tags";
 
 /**
@@ -195,7 +196,9 @@ export async function deleteItems(kind: LibraryKind, ids: string[]) {
     // the public gallery rows only point at the photo: drop them with it so /gallery has no empty frames
     for (const id of ids) await db.delete(schema.galleryPhotos).where(ilike(schema.galleryPhotos.src, `/media/${id}/%`));
     await db.delete(schema.media).where(inArray(schema.media.id, ids));
+    await dropCached(ids.flatMap((id) => [`${id}.lg.webp`, `${id}.sm.webp`]));
   } else {
     await db.delete(schema.videoFiles).where(inArray(schema.videoFiles.id, ids));
+    await dropCached(ids.map((id) => `${id}.video`));
   }
 }

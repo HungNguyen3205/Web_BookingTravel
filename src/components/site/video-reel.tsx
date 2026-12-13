@@ -122,22 +122,32 @@ export function VideoReel({ locale, videos, heading = true }: { locale: Locale; 
 function VideoCard({ video: v, index, label, watch, onOpen, onBroken }: { video: Video; index: number; label: (o: L3) => string; watch: string; onOpen: () => void; onBroken: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [progress, setProgress] = useState(0);
+  // The clip is only attached once its card comes near the screen: the home page lists ~20 clips, and asking the
+  // server for all of them at load made the first visit slow.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "300px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
 
   // play muted while most of the card is visible
   useEffect(() => {
     const el = ref.current;
-    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !near || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const io = new IntersectionObserver(([e]) => (e.intersectionRatio >= 0.6 ? el.play().catch(() => {}) : el.pause()), { threshold: [0, 0.6] });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [near]);
 
   return (
     <button type="button" className="vcard" style={{ "--i": index } as React.CSSProperties} onClick={onOpen} aria-label={label(v.title) ? `${watch}: ${label(v.title)}` : `${watch} ${index + 1}`}>
       {v.src ? (
         <video
           ref={ref}
-          src={v.src}
+          src={near ? v.src : undefined}
           poster={v.poster}
           muted
           loop
