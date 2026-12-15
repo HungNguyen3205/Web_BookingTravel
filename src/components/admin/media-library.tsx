@@ -233,7 +233,7 @@ export function MediaLibrary({
       }}
     >
       {/* upload */}
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-dashed border-line bg-ivory/50 p-4">
+      <div className="grid gap-4 rounded-2xl border border-dashed border-line bg-ivory/50 p-4 sm:p-5 lg:grid-cols-[minmax(240px,0.8fr)_minmax(0,1.2fr)] lg:items-stretch">
         <input
           ref={fileInput}
           type="file"
@@ -242,17 +242,19 @@ export function MediaLibrary({
           accept={accept === "image" ? IMAGE_TYPES : accept === "video" && mode === "pick" ? VIDEO_TYPES : `${IMAGE_TYPES},${VIDEO_TYPES}`}
           onChange={(e) => upload([...(e.target.files ?? [])])}
         />
-        <Button type="button" disabled={!!progress} onClick={() => fileInput.current?.click()}>
-          {progress ?? "⬆ Tải lên từ máy"}
-        </Button>
-        <div className="min-w-64 flex-1">
+        <div className="flex flex-col justify-center gap-3 rounded-xl border border-line bg-white/80 p-4 sm:p-5">
+          <Button type="button" className="w-full justify-center sm:w-fit" disabled={!!progress} onClick={() => fileInput.current?.click()}>
+            {progress ?? "⬆ Tải lên từ máy"}
+          </Button>
+          <p className="text-xs leading-relaxed text-muted">
+            Chọn nhiều file một lúc, hoặc kéo thả vào đây. Ảnh JPG / PNG / WebP tối đa 25 MB (tự nén)
+            {accept !== "image" ? "; video MP4 / WebM tối đa 60 MB" : ""}.
+          </p>
+        </div>
+        <div className="min-w-0 rounded-xl border border-line bg-white/60 p-4 sm:p-5">
           <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-muted">Gắn thẻ cho file tải lên</span>
           <TagInput value={uploadTags} onChange={setUploadTags} suggestions={allTags} placeholder="vd: hội an, biển, khách — Enter để thêm" />
         </div>
-        <p className="basis-full text-xs text-muted">
-          Chọn nhiều file một lúc, hoặc kéo thả vào đây. Ảnh JPG / PNG / WebP tối đa 25 MB (tự nén)
-          {accept !== "image" ? "; video MP4 / WebM tối đa 60 MB" : ""}.
-        </p>
       </div>
       {msg && <Alert tone={msg.ok ? "green" : "amber"}>{msg.text}</Alert>}
 
