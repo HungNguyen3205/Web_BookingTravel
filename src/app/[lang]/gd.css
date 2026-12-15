@@ -312,7 +312,7 @@ html[lang=ko] .gd-door h3{text-transform:none}
 .gd-place:nth-child(even){transform:translateY(34px)}
 
 /* ---------- services (6 tiles) ---------- */
-.gd-services{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--gd-line);border:1px solid var(--gd-line)}
+.gd-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gd-line);border:1px solid var(--gd-line)}
 .gd-service{position:relative;display:flex;flex-direction:column;gap:14px;padding:clamp(28px,3vw,40px);background:var(--gd-paper);transition:background .4s,color .4s}
 .gd-service:hover{background:var(--gd-navy);color:#fff}
 .gd-service-ico{display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--gd-gold-2);border-radius:50%;color:var(--gd-gold)}

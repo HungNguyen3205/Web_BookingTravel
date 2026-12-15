@@ -30,18 +30,28 @@ export type ServiceValues = {
 export function ServiceForm({ values, images }: { values: ServiceValues; images: string[] }) {
   const [image, setImage] = useState(values.image ?? "");
   const [days, setDays] = useState(values.days ?? 0);
-  const [name, setName] = useState(values.name);
+  const [name, setName] = useState(values.nameVi);
   return (
     <EntityForm action={saveService} id={values.id} back="/admin/services" bare>
       {(e) => (
         <>
+          <input type="hidden" name="name" value={values.name} />
+          <input type="hidden" name="nameKo" value={values.nameKo ?? ""} />
+          <input type="hidden" name="duration" value={values.duration ?? ""} />
+          <input type="hidden" name="durationKo" value={values.durationKo ?? ""} />
+          <input type="hidden" name="description" value={values.description ?? ""} />
+          <input type="hidden" name="descriptionKo" value={values.descriptionKo ?? ""} />
           <Card>
             <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-              <Field label="Tên tour (Tiếng Việt)" error={e.nameVi} className="sm:col-span-2">
-                <Input name="nameVi" defaultValue={values.nameVi} required />
+              <Field label="Tên tour" error={e.nameVi} className="col-span-full">
+                <Input name="nameVi" defaultValue={values.nameVi} onBlur={(ev) => setName(ev.target.value)} required />
               </Field>
-              <Field label="Tên (English)" error={e.name} hint="Để trống = dùng tên tiếng Việt" className="sm:col-span-2">
-                <Input name="name" defaultValue={values.name} onBlur={(ev) => setName(ev.target.value)} />
+              <p className="col-span-full text-sm text-muted">Chỉ nhập tiếng Việt; website tự dịch sang tiếng Anh và tiếng Hàn khi khách mở tour.</p>
+              <Field label="Mô tả ngắn" error={e.descriptionVi} className="sm:col-span-2">
+                <Textarea name="descriptionVi" rows={3} defaultValue={values.descriptionVi ?? ""} />
+              </Field>
+              <Field label="Thời lượng" error={e.durationVi} className="sm:col-span-2">
+                <Input name="durationVi" defaultValue={values.durationVi ?? ""} placeholder="Cả ngày / 3 ngày 2 đêm" />
               </Field>
               <Field label="Giá (VND)" error={e.price} hint="Để trống = “Báo giá theo yêu cầu”">
                 <Input name="price" type="number" min={0} step={1000} inputMode="numeric" defaultValue={values.price ?? ""} />
@@ -72,31 +82,10 @@ export function ServiceForm({ values, images }: { values: ServiceValues; images:
               </div>
               <More
                 columns={3}
-                label="Mô tả, thời lượng, tiếng Hàn… (không bắt buộc)"
-                open={["slug", "type", "sortOrder", "nameKo", "duration", "durationVi", "durationKo", "description", "descriptionVi", "descriptionKo"].some((k) => e[k])}
-                filled={[values.nameKo, values.duration, values.durationVi, values.durationKo, values.description, values.descriptionVi, values.descriptionKo].filter(Boolean).length}
+                label="Tùy chọn nâng cao"
+                open={["slug", "type", "sortOrder"].some((k) => e[k])}
+                filled={0}
               >
-                <Field label="Mô tả ngắn (Tiếng Việt)" error={e.descriptionVi}>
-                  <Textarea name="descriptionVi" rows={3} defaultValue={values.descriptionVi ?? ""} />
-                </Field>
-                <Field label="Mô tả ngắn (English)" error={e.description}>
-                  <Textarea name="description" rows={3} defaultValue={values.description ?? ""} />
-                </Field>
-                <Field label="Mô tả ngắn (한국어)" error={e.descriptionKo}>
-                  <Textarea name="descriptionKo" rows={3} defaultValue={values.descriptionKo ?? ""} lang="ko" />
-                </Field>
-                <Field label="Thời lượng (Tiếng Việt)" error={e.durationVi}>
-                  <Input name="durationVi" defaultValue={values.durationVi ?? ""} placeholder="Cả ngày / 3 ngày 2 đêm" />
-                </Field>
-                <Field label="Thời lượng (English)" error={e.duration}>
-                  <Input name="duration" defaultValue={values.duration ?? ""} placeholder="Full day" />
-                </Field>
-                <Field label="Thời lượng (한국어)" error={e.durationKo}>
-                  <Input name="durationKo" defaultValue={values.durationKo ?? ""} lang="ko" />
-                </Field>
-                <Field label="Tên (한국어)" error={e.nameKo} hint="Để trống = tiếng Anh">
-                  <Input name="nameKo" defaultValue={values.nameKo ?? ""} lang="ko" />
-                </Field>
                 <Field label="Loại" error={e.type}>
                   <Select name="type" defaultValue={values.type}>
                     <option value="tour">Tour</option>
@@ -163,20 +152,6 @@ export function ItineraryEditor({ serviceId, initial, images }: { serviceId: str
               <Field label="Chi tiết" className="lg:col-span-3">
                 <Textarea rows={3} value={d.detailsVi} onChange={(e) => update(i, { detailsVi: e.target.value })} />
               </Field>
-              <More columns={2} label="English / 한국어 (để trống = dùng tiếng Việt)" filled={[d.title !== d.titleVi && d.title, d.titleKo, d.details !== d.detailsVi && d.details, d.detailsKo].filter(Boolean).length}>
-                <Field label="Tiêu đề (English)">
-                  <Input value={d.title} onChange={(e) => update(i, { title: e.target.value })} />
-                </Field>
-                <Field label="Tiêu đề (한국어)">
-                  <Input value={d.titleKo ?? ""} onChange={(e) => update(i, { titleKo: e.target.value })} lang="ko" />
-                </Field>
-                <Field label="Chi tiết (English)">
-                  <Textarea rows={3} value={d.details} onChange={(e) => update(i, { details: e.target.value })} />
-                </Field>
-                <Field label="Chi tiết (한국어)">
-                  <Textarea rows={3} value={d.detailsKo ?? ""} onChange={(e) => update(i, { detailsKo: e.target.value })} lang="ko" />
-                </Field>
-              </More>
               <div className="lg:col-span-2">
                 <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">Ảnh của ngày / chặng này</span>
                 <UploadField kind="image" compact value={d.image ?? ""} onChange={(path) => update(i, { image: path || null })} label={d.title} library={images} />

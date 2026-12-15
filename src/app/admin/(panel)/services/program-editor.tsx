@@ -9,11 +9,6 @@ import { emptyProgramText, linesToList, scheduleToText, textToSchedule, type Pro
 import { saveProgram } from "./actions";
 
 type Lang = "vi" | "en" | "ko";
-const LANGS: [Lang, string][] = [
-  ["vi", "Tiếng Việt"],
-  ["en", "English"],
-  ["ko", "한국어"],
-];
 /** what the text boxes hold for one language */
 type Draft = { tagline: string; schedule: string; included: string; activities: string; notIncluded: string; children: string };
 const toDraft = (p?: ProgramText | null): Draft => {
@@ -38,15 +33,14 @@ const fromDraft = (d: Draft): ProgramText | null => {
  * included, not included, children prices — per language, plus the tour's photo album. Saved on its own.
  */
 export function ProgramEditor({ serviceId, initial, label }: { serviceId: string; initial: TourProgram | null; label: string }) {
-  const [lang, setLang] = useState<Lang>("vi");
   const [drafts, setDrafts] = useState<Record<Lang, Draft>>({ vi: toDraft(initial?.vi), en: toDraft(initial?.en), ko: toDraft(initial?.ko) });
   const [minGuests, setMinGuests] = useState(initial?.minGuests ? String(initial.minGuests) : "");
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [flyers, setFlyers] = useState({ vi: initial?.flyers?.vi ?? "", en: initial?.flyers?.en ?? "" });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
-  const d = drafts[lang];
-  const set = (patch: Partial<Draft>) => setDrafts({ ...drafts, [lang]: { ...d, ...patch } });
+  const d = drafts.vi;
+  const set = (patch: Partial<Draft>) => setDrafts({ ...drafts, vi: { ...d, ...patch } });
 
   function save() {
     const program: TourProgram = {
@@ -67,24 +61,9 @@ export function ProgramEditor({ serviceId, initial, label }: { serviceId: string
     <Card title="Chương trình tour — lịch trình theo giờ, bao gồm, trẻ em, hình ảnh">
       <div className="flex flex-col gap-5 p-5">
         <p className="text-xs text-muted">
-          Có lịch trình theo giờ thì trang tour hiện phần này thay cho “Lộ trình” chung. Ngôn ngữ nào để trống sẽ hiện bản tiếng Anh, không có thì tiếng Việt.
+          Chỉ nhập tiếng Việt. Website tự dịch chương trình sang tiếng Anh và tiếng Hàn khi khách mở tour.
         </p>
         <div className="flex flex-wrap items-end gap-4">
-          <div className="inline-flex rounded-xl border border-line bg-white p-1" role="tablist">
-            {LANGS.map(([k, name]) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={lang === k}
-                onClick={() => setLang(k)}
-                className={`rounded-lg px-3 py-1.5 text-sm ${lang === k ? "bg-night font-medium text-white" : "text-muted hover:text-ink"}`}
-              >
-                {name}
-                {textToSchedule(drafts[k].schedule).length > 0 ? " ✓" : ""}
-              </button>
-            ))}
-          </div>
           <Field label="Khởi hành từ (số khách)" className="w-48">
             <Input type="number" min={1} max={50} value={minGuests} onChange={(e) => setMinGuests(e.target.value)} placeholder="vd: 1" />
           </Field>
@@ -92,22 +71,22 @@ export function ProgramEditor({ serviceId, initial, label }: { serviceId: string
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Lịch trình theo giờ" hint="Mỗi dòng: giờ | nội dung — vd: 07:30 - 08:30 | Xe đón khách tại khách sạn… Dòng không có “|” được nối vào bước trước." className="lg:col-span-2">
-            <Textarea rows={10} value={d.schedule} onChange={(e) => set({ schedule: e.target.value })} lang={lang} className="font-mono text-[13px]" />
+            <Textarea rows={10} value={d.schedule} onChange={(e) => set({ schedule: e.target.value })} lang="vi" className="font-mono text-[13px]" />
           </Field>
           <Field label="Dòng phụ dưới tiêu đề (không bắt buộc)">
-            <Input value={d.tagline} onChange={(e) => set({ tagline: e.target.value })} lang={lang} placeholder="vd: Khởi hành muộn – Nhóm nhỏ – Không mua sắm" />
+            <Input value={d.tagline} onChange={(e) => set({ tagline: e.target.value })} lang="vi" placeholder="vd: Khởi hành muộn – Nhóm nhỏ – Không mua sắm" />
           </Field>
           <Field label="Không bao gồm">
-            <Textarea rows={2} value={d.notIncluded} onChange={(e) => set({ notIncluded: e.target.value })} lang={lang} />
+            <Textarea rows={2} value={d.notIncluded} onChange={(e) => set({ notIncluded: e.target.value })} lang="vi" />
           </Field>
           <Field label="Dịch vụ bao gồm" hint="Mỗi dòng một mục">
-            <Textarea rows={6} value={d.included} onChange={(e) => set({ included: e.target.value })} lang={lang} />
+            <Textarea rows={6} value={d.included} onChange={(e) => set({ included: e.target.value })} lang="vi" />
           </Field>
           <Field label="Giá trẻ em" hint="Mỗi dòng một mức">
-            <Textarea rows={6} value={d.children} onChange={(e) => set({ children: e.target.value })} lang={lang} />
+            <Textarea rows={6} value={d.children} onChange={(e) => set({ children: e.target.value })} lang="vi" />
           </Field>
           <Field label="Các hoạt động (nếu có danh sách riêng)" hint="Mỗi dòng một hoạt động" className="lg:col-span-2">
-            <Textarea rows={3} value={d.activities} onChange={(e) => set({ activities: e.target.value })} lang={lang} />
+            <Textarea rows={3} value={d.activities} onChange={(e) => set({ activities: e.target.value })} lang="vi" />
           </Field>
         </div>
 
@@ -138,14 +117,10 @@ export function ProgramEditor({ serviceId, initial, label }: { serviceId: string
               ))}
             </ul>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div>
             <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">Ảnh lịch trình in sẵn — bản tiếng Việt (không bắt buộc)</span>
+              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">Ảnh lịch trình in sẵn (không bắt buộc)</span>
               <UploadField kind="image" compact value={flyers.vi} onChange={(v) => setFlyers({ ...flyers, vi: v })} label={`${label} lich trinh`} />
-            </div>
-            <div>
-              <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted">Ảnh lịch trình in sẵn — bản tiếng Anh (không bắt buộc)</span>
-              <UploadField kind="image" compact value={flyers.en} onChange={(v) => setFlyers({ ...flyers, en: v })} label={`${label} programme`} />
             </div>
           </div>
         </div>

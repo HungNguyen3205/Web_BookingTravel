@@ -26,55 +26,33 @@ export type PostValues = {
   published: boolean;
 };
 
-const LANGS = [
-  { key: "vi", label: "Tiếng Việt", title: "titleVi", excerpt: "excerptVi", body: "bodyVi", required: true },
-  { key: "en", label: "English", title: "title", excerpt: "excerpt", body: "body", required: false },
-  { key: "ko", label: "한국어", title: "titleKo", excerpt: "excerptKo", body: "bodyKo", required: false },
-] as const;
-type Lang = (typeof LANGS)[number];
-
 export function PostForm({ values }: { values: PostValues }) {
   const [cover, setCover] = useState(values.cover ?? "");
   const [photos, setPhotos] = useState(values.photos);
-  const [tab, setTab] = useState<Lang["key"]>("vi");
-  const [title, setTitle] = useState(values.title);
+  const [title, setTitle] = useState(values.titleVi);
   return (
     <EntityForm action={savePost} id={values.id} back="/admin/blog" bare submitLabel="Lưu bài viết">
       {(e) => {
-        const bad = (l: Lang) => !!(e[l.title] || e[l.excerpt] || e[l.body]);
         return (
           <>
             <Card title="Nội dung bài viết">
               <div className="p-5">
-                <div className="mb-5 flex flex-wrap gap-2" role="tablist">
-                  {LANGS.map((l) => (
-                    <button
-                      key={l.key}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === l.key}
-                      onClick={() => setTab(l.key)}
-                      className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${tab === l.key ? "border-night bg-night text-white" : "border-line bg-white text-ink hover:border-gold"} ${bad(l) ? "ring-2 ring-rose-400" : ""}`}
-                    >
-                      {l.label}
-                      {!l.required && <span className="opacity-60"> (không bắt buộc)</span>}
-                      {bad(l) && " ⚠"}
-                    </button>
-                  ))}
+                <p className="mb-5 text-sm text-muted">Chỉ nhập tiếng Việt. Website tự dịch sang tiếng Anh và tiếng Hàn khi khách mở trang.</p>
+                <input type="hidden" name="title" value={values.title} />
+                <input type="hidden" name="titleKo" value={values.titleKo ?? ""} />
+                <input type="hidden" name="excerpt" value={values.excerpt ?? ""} />
+                <input type="hidden" name="excerptKo" value={values.excerptKo ?? ""} />
+                <textarea hidden name="body" defaultValue={values.body} />
+                <textarea hidden name="bodyKo" defaultValue={values.bodyKo ?? ""} />
+                <div className="flex flex-col gap-4" lang="vi">
+                  <Field label="Tiêu đề" error={e.titleVi}>
+                    <Input name="titleVi" defaultValue={values.titleVi} onBlur={(ev) => setTitle(ev.target.value)} />
+                  </Field>
+                  <Field label="Tóm tắt" error={e.excerptVi} hint="1–2 câu hiện ở danh sách bài và khi chia sẻ link. Để trống = lấy đoạn đầu bài.">
+                    <Textarea name="excerptVi" rows={2} defaultValue={values.excerptVi ?? ""} />
+                  </Field>
+                  <BodyEditor name="bodyVi" label="Nội dung" initial={values.bodyVi} error={e.bodyVi} imageLabel={title} />
                 </div>
-                {/* all three stay in the form (only hidden), so one Save stores every language */}
-                {LANGS.map((l) => (
-                  <div key={l.key} className={tab === l.key ? "flex flex-col gap-4" : "hidden"} lang={l.key}>
-                    <Field label={`Tiêu đề (${l.label})`} error={e[l.title]}>
-                      <Input name={l.title} defaultValue={values[l.title] ?? ""} onBlur={l.key === "en" ? (ev) => setTitle(ev.target.value) : undefined} />
-                    </Field>
-                    <Field label={`Tóm tắt (${l.label})`} error={e[l.excerpt]} hint="1–2 câu hiện ở danh sách bài và khi chia sẻ link. Để trống = lấy đoạn đầu bài.">
-                      <Textarea name={l.excerpt} rows={2} defaultValue={values[l.excerpt] ?? ""} />
-                    </Field>
-                    <BodyEditor name={l.body} label={`Nội dung (${l.label})`} initial={values[l.body] ?? ""} error={e[l.body]} imageLabel={title} />
-                  </div>
-                ))}
-                {tab !== "vi" && <p className="mt-3 text-xs text-muted">Để trống = trang {tab === "en" ? "tiếng Anh hiện bản tiếng Việt" : "/ko hiện bản tiếng Anh"}.</p>}
               </div>
             </Card>
             <Card title={`Album ảnh${photos.length ? ` — ${photos.length} ảnh` : ""}`}>

@@ -58,9 +58,11 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
   } else {
     // a Facebook post or an album needs nothing else: one title serves both languages, none = named by today's date
     const day = (locale: string, month: "2-digit" | "short") => new Date().toLocaleDateString(locale, { timeZone: "Asia/Ho_Chi_Minh", day: "numeric", month, year: "numeric" });
-    if (!title && !titleVi) parsed.data.titleKo ||= `고객과 함께한 순간 – ${day("ko-KR", "short")}`;
-    title ||= titleVi || `Moments with our guests – ${day("en-GB", "short")}`;
-    titleVi ||= parsed.data.title || `Khoảnh khắc cùng khách – ${day("vi-VN", "2-digit")}`;
+    if (!title && !titleVi) {
+      parsed.data.titleKo ||= `고객과 함께한 순간 – ${day("ko-KR", "short")}`;
+      title = `Moments with our guests – ${day("en-GB", "short")}`;
+      titleVi = `Khoảnh khắc cùng khách – ${day("vi-VN", "2-digit")}`;
+    }
   }
   const id = String(form.get("id") ?? "");
   const p = schema.posts;
@@ -84,8 +86,15 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
 
   const data = { ...parsed.data, title, titleVi, slug, photos, fbUrl };
   if (id) {
-    const [before] = await db.select({ publishedAt: p.publishedAt }).from(p).where(eq(p.id, id));
+    const [before] = await db.select({ publishedAt: p.publishedAt, title: p.title, titleVi: p.titleVi, titleKo: p.titleKo, excerpt: p.excerpt, excerptVi: p.excerptVi, excerptKo: p.excerptKo, body: p.body, bodyVi: p.bodyVi, bodyKo: p.bodyKo }).from(p).where(eq(p.id, id));
     if (!before) return { message: "Bài viết không tồn tại." };
+    // Older posts copied VI into EN/KO. Clear only those copies; distinct editor translations stay.
+    if (before.title && before.title === before.titleVi && data.title === before.title) data.title = "";
+    if (before.titleKo && before.titleKo === before.titleVi && data.titleKo === before.titleKo) data.titleKo = null;
+    if (before.excerpt && before.excerpt === before.excerptVi && data.excerpt === before.excerpt) data.excerpt = null;
+    if (before.excerptKo && before.excerptKo === before.excerptVi && data.excerptKo === before.excerptKo) data.excerptKo = null;
+    if (before.body && before.body === before.bodyVi && data.body === before.body) data.body = "";
+    if (before.bodyKo && before.bodyKo === before.bodyVi && data.bodyKo === before.bodyKo) data.bodyKo = null;
     // the date is set once, the first time the post goes public
     await db
       .update(p)

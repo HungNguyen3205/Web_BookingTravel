@@ -57,6 +57,16 @@ export async function saveService(_prev: ActionState, form: FormData): Promise<A
   const existingId = String(form.get("id") ?? "");
   let id = existingId;
   if (existingId) {
+    const [before] = await db.select({ name: schema.services.name, nameVi: schema.services.nameVi, nameKo: schema.services.nameKo, duration: schema.services.duration, durationVi: schema.services.durationVi, durationKo: schema.services.durationKo, description: schema.services.description, descriptionVi: schema.services.descriptionVi, descriptionKo: schema.services.descriptionKo }).from(schema.services).where(eq(schema.services.id, existingId));
+    if (before) {
+      // Legacy rows may contain a copy of VI in EN/KO; make those empty so Gemini can translate them.
+      if (before.name && before.name === before.nameVi && parsed.data.name === before.name) parsed.data.name = "";
+      if (before.nameKo && before.nameKo === before.nameVi && parsed.data.nameKo === before.nameKo) parsed.data.nameKo = null;
+      if (before.duration && before.duration === before.durationVi && parsed.data.duration === before.duration) parsed.data.duration = null;
+      if (before.durationKo && before.durationKo === before.durationVi && parsed.data.durationKo === before.durationKo) parsed.data.durationKo = null;
+      if (before.description && before.description === before.descriptionVi && parsed.data.description === before.description) parsed.data.description = null;
+      if (before.descriptionKo && before.descriptionKo === before.descriptionVi && parsed.data.descriptionKo === before.descriptionKo) parsed.data.descriptionKo = null;
+    }
     const updated = await db.update(schema.services).set(parsed.data).where(eq(schema.services.id, existingId)).returning({ id: schema.services.id });
     if (!updated.length) return { message: "Dịch vụ không tồn tại." };
   } else {
@@ -114,7 +124,12 @@ const dayInput = z.object({
     .transform((v) => v || null),
 })
   .refine((d) => d.title || d.titleVi, { message: "Nhập tiêu đề" })
-  .transform((d) => d);
+  .transform((d) => ({ ...d,
+    title: d.title === d.titleVi ? "" : d.title,
+    details: d.details === d.detailsVi ? "" : d.details,
+    titleKo: d.titleKo === d.titleVi ? null : d.titleKo,
+    detailsKo: d.detailsKo === d.detailsVi ? null : d.detailsKo,
+  }));
 
 /** Replace a service's whole itinerary (the editor always sends the full ordered list). */
 export async function saveItinerary(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -201,6 +216,8 @@ export async function saveProgram(serviceId: string, program: unknown): Promise<
   const parsed = programInput.safeParse(program);
   if (!parsed.success) return { message: `Dữ liệu chưa hợp lệ: ${parsed.error.issues[0]?.message ?? ""}` };
   const data = parsed.data;
+  if (data.vi && data.en && JSON.stringify(data.en) === JSON.stringify(data.vi)) data.en = null;
+  if (data.vi && data.ko && JSON.stringify(data.ko) === JSON.stringify(data.vi)) data.ko = null;
   const empty = (p?: { schedule: unknown[] } | null) => !p || p.schedule.length === 0;
   const value = empty(data.en) && empty(data.vi) && empty(data.ko) && !data.photos?.length && !data.flyers?.en && !data.flyers?.vi ? null : data;
   const done = await db.update(schema.services).set({ program: value }).where(eq(schema.services.id, serviceId)).returning({ id: schema.services.id });
