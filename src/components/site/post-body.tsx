@@ -52,27 +52,30 @@ export function PostBody({ text }: { text: string }) {
 const safeSrc = (src: string) => /^(\/(?!\/)|https:\/\/)/.test(src) || /^[\w-]+(\/[\w.-]+)+$/.test(src);
 const safeHref = (url: string) => /^(https?:\/\/|\/(?!\/)|mailto:|tel:)/.test(url);
 
-/** **bold** and [text](link) inside a line. */
+/** Safe inline formatting and links inside a line. */
 function inline(text: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const mark = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  const mark = /\*\*([^*]+)\*\*|\*([^*]+)\*|\+\+([^+]+)\+\+|~~([^~]+)~~|\[([^\]]+)\]\(([^)\s]+)\)/g;
   let last = 0;
   for (let m = mark.exec(text); m; m = mark.exec(text)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1]) out.push(<strong key={m.index}>{m[1]}</strong>);
-    else if (safeHref(m[3]))
+    else if (m[2]) out.push(<em key={m.index}>{m[2]}</em>);
+    else if (m[3]) out.push(<u key={m.index}>{m[3]}</u>);
+    else if (m[4]) out.push(<s key={m.index}>{m[4]}</s>);
+    else if (safeHref(m[6]))
       out.push(
-        m[3].startsWith("/") ? (
-          <Link key={m.index} href={m[3]}>
-            {m[2]}
+        m[6].startsWith("/") ? (
+          <Link key={m.index} href={m[6]}>
+            {m[5]}
           </Link>
         ) : (
-          <a key={m.index} href={m[3]} target="_blank" rel="noopener">
-            {m[2]}
+          <a key={m.index} href={m[6]} target="_blank" rel="noopener">
+            {m[5]}
           </a>
         ),
       );
-    else out.push(m[2]);
+    else out.push(m[5]);
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));

@@ -6,6 +6,7 @@ import { Button, Card, Field, Input, Textarea } from "@/components/admin/ui";
 import { LibraryPickerButton } from "@/components/admin/media-library";
 import { UploadField } from "@/components/admin/upload-field";
 import { imgPath } from "@/lib/media-url";
+import { BlogRichEditor } from "@/components/admin/blog-rich-editor";
 import { deletePost, savePost } from "./actions";
 
 export type PostValues = {
@@ -51,7 +52,7 @@ export function PostForm({ values }: { values: PostValues }) {
                   <Field label="Tóm tắt" error={e.excerptVi} hint="1–2 câu hiện ở danh sách bài và khi chia sẻ link. Để trống = lấy đoạn đầu bài.">
                     <Textarea name="excerptVi" rows={2} defaultValue={values.excerptVi ?? ""} />
                   </Field>
-                  <BodyEditor name="bodyVi" label="Nội dung" initial={values.bodyVi} error={e.bodyVi} imageLabel={title} />
+                  <BlogRichEditor name="bodyVi" label="Nội dung" initial={values.bodyVi} error={e.bodyVi} imageLabel={title} />
                 </div>
               </div>
             </Card>
@@ -97,92 +98,7 @@ export function PostForm({ values }: { values: PostValues }) {
   );
 }
 
-/** The text of one language, with buttons that put a heading, a list, a link or an uploaded photo at the cursor. */
-function BodyEditor({ name, label, initial, error, imageLabel }: { name: string; label: string; initial: string; error?: string; imageLabel: string }) {
-  const area = useRef<HTMLTextAreaElement>(null);
-  const file = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  /** Insert a block on its own lines at the cursor. */
-  function insert(block: string) {
-    const el = area.current;
-    const at = el ? el.selectionStart : text.length;
-    const before = text.slice(0, at).replace(/\n*$/, "");
-    const after = text.slice(el ? el.selectionEnd : at).replace(/^\n*/, "");
-    setText(`${before}${before ? "\n\n" : ""}${block}${after ? "\n\n" : ""}${after}`);
-    const pos = (before ? before.length + 2 : 0) + block.length;
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(pos, pos);
-    });
-  }
-  /** Wrap the selected words, e.g. **bold**. */
-  function wrap(open: string, close: string, placeholder: string) {
-    const el = area.current;
-    if (!el) return;
-    const [a, b] = [el.selectionStart, el.selectionEnd];
-    const picked = text.slice(a, b) || placeholder;
-    setText(`${text.slice(0, a)}${open}${picked}${close}${text.slice(b)}`);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(a + open.length, a + open.length + picked.length);
-    });
-  }
-  async function addPhotos(picked: File[]) {
-    if (!picked.length) return;
-    setBusy(true);
-    setProblem(null);
-    try {
-      const paths: string[] = [];
-      for (const f of picked) paths.push(await uploadPhoto(f, imageLabel));
-      insert(paths.map((p) => `![Chú thích ảnh](${p})`).join("\n\n"));
-    } catch (e) {
-      setProblem((e as Error).message);
-    } finally {
-      setBusy(false);
-      if (file.current) file.current.value = "";
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="text-xs font-medium uppercase tracking-wider text-muted">{label}</span>
-      <div className="flex flex-wrap gap-1.5">
-        <Button type="button" variant="secondary" onClick={() => insert("## Tiêu đề mục")}>
-          Tiêu đề mục
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => wrap("**", "**", "chữ đậm")}>
-          <b>Đậm</b>
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => insert("- Ý thứ nhất\n- Ý thứ hai")}>
-          Danh sách
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => wrap("[", "](https://)", "chữ hiển thị")}>
-          Link
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => insert("> Câu trích dẫn")}>
-          Trích dẫn
-        </Button>
-        <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={(e) => addPhotos([...(e.target.files ?? [])])} />
-        <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
-          {busy ? "Đang tải ảnh…" : "🖼 Chèn ảnh"}
-        </Button>
-        <LibraryPickerButton accept="image" multiple label="📚 Chèn ảnh từ kho" onPick={(paths) => insert(paths.map((p) => `![Chú thích ảnh](${p})`).join("\n\n"))} />
-      </div>
-      <Textarea ref={area} name={name} rows={18} value={text} onChange={(e) => setText(e.target.value)} className="font-mono text-[13px] leading-relaxed" />
-      {error ? (
-        <span className="text-xs text-rose-700">{error}</span>
-      ) : (
-        <span className="text-xs text-muted">Mỗi đoạn cách nhau một dòng trống. Ảnh chèn vào nằm trên một dòng riêng; sửa chữ trong [ ] để đổi chú thích ảnh.</span>
-      )}
-      {problem && <span className="text-xs text-rose-700">{problem}</span>}
-    </div>
-  );
-}
-
-/** Store one picture through /api/admin/upload; answers with its "/media/…" path. */
+/** Store one picture through /api/admin/upload; answers with its /media path. */
 async function uploadPhoto(file: File, label: string) {
   const data = new FormData();
   data.set("kind", "image");
