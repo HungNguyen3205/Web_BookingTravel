@@ -10,7 +10,7 @@ import { getGuideViews } from "@/lib/guides";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { href, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
-import { destinationOptions, isFilterDestination, parseDuration, toCardData } from "@/lib/tour-catalog";
+import { destinationOptions, isFilterDestination, parseDuration, toCardData, uniqueTourCardImages } from "@/lib/tour-catalog";
 import { viewServices } from "@/lib/views";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/tours">) {
@@ -45,7 +45,7 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
   const locale: Locale = lang;
   const [catalog, guides] = await Promise.all([getCatalog(), getGuideViews(locale)]);
   const t = translator(locale);
-  const tours = viewServices(locale, catalog.services).map((s) => toCardData(locale, s));
+  const tours = uniqueTourCardImages(viewServices(locale, catalog.services).map((s) => toCardData(locale, s)), catalog.allItinerary);
   const duration = parseDuration(query.cat, query.days);
   const dest = isFilterDestination(query.dest) ? query.dest : "";
   // Hero: the destination posters (guides with a poster or stop photo), each one a tour filter.

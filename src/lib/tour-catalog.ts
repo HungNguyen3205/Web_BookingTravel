@@ -49,6 +49,25 @@ export function toCardData(locale: Locale, s: ServiceView): TourCardData {
   return { ...s, category: categoryOf(s), places, placeNames, days: daysOf(s) };
 }
 
+/** Give each card a distinct cover, using photos from its own itinerary before destination photos. */
+export function uniqueTourCardImages<T extends TourCardData>(
+  tours: T[],
+  itinerary: { serviceId: string; image: string | null }[],
+): T[] {
+  const used = new Set<string>();
+  return tours.map((tour) => {
+    const ownPhotos = itinerary.filter((day) => day.serviceId === tour.id).map((day) => day.image);
+    const builtInPhotos = customerTourById.get(tour.id)?.stops.map((stop) => stop.image) ?? [];
+    const placePhotos = tour.places.map((slug) => getDestination(slug)?.image);
+    const candidates = [tour.image, ...ownPhotos, ...builtInPhotos, ...placePhotos,
+      ...(tour.places.includes("ba-na-hills") ? ["/videos/golden-bridge.jpg"] : []),
+    ];
+    const image = candidates.find((photo): photo is string => !!photo && !used.has(photo)) ?? tour.image;
+    used.add(image);
+    return { ...tour, image };
+  });
+}
+
 /** Destination filter options resolved to one language (keeps lib/destinations out of client bundles). */
 export const destinationOptions = (locale: Locale) =>
   FILTER_DESTINATIONS.map((slug) => ({ slug, name: getDestination(slug)?.name[locale] ?? slug, image: getDestination(slug)?.image || null }));
