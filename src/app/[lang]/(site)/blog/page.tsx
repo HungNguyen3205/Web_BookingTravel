@@ -110,7 +110,7 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
           </AutoTranslate>
         </div>
       </section>
-      <GdCta locale={locale} settings={catalog.settings} />
+      <GdCta locale={locale} settings={catalog.settings} image="places/road-trip-2.jpg" />
       <SiteEffects />
     </div>
   );
@@ -118,7 +118,7 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
 
 /** Cover photo: database photos come in two sizes (…webp / …sm.webp); files in /public are used as they are. */
 function PostCover({ src, sizes, eager = false }: { src: string | null; sizes: string; eager?: boolean }) {
-  const url = imgPath(src || "places/hoi-an-river.jpg");
+  const url = imgPath(src || "places/hoi-an-blog-street.webp");
   const small = url.startsWith("/media/") ? url.replace(/\.webp$/, ".sm.webp") : null;
   return (
     <div className="gb-cover">

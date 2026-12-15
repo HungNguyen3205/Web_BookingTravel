@@ -15,7 +15,7 @@ import { imgPath } from "@/lib/media-url";
 import { getPosts, postDate, readTime, viewPost } from "@/lib/posts";
 import { asLocale, pageMeta } from "@/lib/seo";
 
-const FALLBACK_COVER = "places/hoi-an-river.jpg";
+const FALLBACK_COVER = "places/hoi-an-blog-street.webp";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { lang, slug } = await params;

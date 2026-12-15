@@ -102,7 +102,7 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
         }
       />
 
-      <GdCta locale={locale} settings={catalog.settings} image="places/hai-van-pass.jpg" />
+      <GdCta locale={locale} settings={catalog.settings} image="places/da-nang-coastal-road.webp" />
       <SiteEffects />
     </div>
   );
