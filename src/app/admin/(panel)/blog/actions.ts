@@ -64,6 +64,7 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
   } else {
     // a Facebook post or an album needs nothing else: one title serves both languages, none = named by today's date
     const day = (locale: string, month: "2-digit" | "short") => new Date().toLocaleDateString(locale, { timeZone: "Asia/Ho_Chi_Minh", day: "numeric", month, year: "numeric" });
+    if (!title && !titleVi) parsed.data.titleKo ||= `고객과 함께한 순간 – ${day("ko-KR", "short")}`;
     title ||= titleVi || `Moments with our guests – ${day("en-GB", "short")}`;
     titleVi ||= parsed.data.title || `Khoảnh khắc cùng khách – ${day("vi-VN", "2-digit")}`;
   }

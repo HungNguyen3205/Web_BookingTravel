@@ -154,7 +154,7 @@ export function Header({ locale }: { locale: Locale }) {
           <span className="dnh-logo">
             <Image src="/images/logo-mark.webp" alt="" width={480} height={291} sizes="96px" loading="eager" />
           </span>
-          <span className="dnh-name" aria-hidden="true">
+          <span className="dnh-name" aria-hidden="true" translate="no">
             <span className="dnh-title">
               <span>Da Nang Private</span> <span>Driver-Guide</span>
             </span>

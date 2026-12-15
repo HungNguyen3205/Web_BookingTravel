@@ -79,7 +79,7 @@ export async function GdFooter({ locale }: { locale: Locale }) {
           </div>
           <div className="gd-footer-base">
             <span>
-              © {new Date().getFullYear()} {BRAND}
+              © {new Date().getFullYear()} <span translate="no">{BRAND}</span>
             </span>
             <Link href="/admin" prefetch={false}>
               Admin

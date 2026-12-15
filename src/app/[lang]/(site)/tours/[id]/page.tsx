@@ -63,22 +63,33 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const photos = (program?.photos ?? []).filter(present);
   const minGuests = program?.minGuests ?? null;
   const multiDay = card.category === "multi";
-  const stops = plan
+  // a photo appears once per page: the cover and the album first, then itinerary photos, similar tours and the
+  // closing banner each skip one already shown (guests noticed the same pictures over and over)
+  const shown = new Set<string>([s.image, ...photos, ...(flyer ? [flyer] : [])]);
+  const showOnce = (image: string | undefined) => (image && !shown.has(image) ? (shown.add(image), image) : undefined);
+  const stops = (plan
     ? plan.schedule.map((step) => ({ name: step.time, text: step.text, image: undefined as string | undefined }))
     : days.length
     ? days.map((day) => ({ name: day.title, text: day.details, image: day.image as string | undefined }))
     : customer
       ? []
-      : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined }));
+      : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined }))
+  ).map((stop) => ({ ...stop, image: showOnce(stop.image) }));
   const matchesCustomerCopy = customer != null && s.name === l3(locale, customer.name) && s.description === l3(locale, customer.description);
   const overview = detail && (!customer || matchesCustomerCopy) ? l3(locale, detail.overview) : s.description;
   const includesNote = matchesCustomerCopy && customer.includesNote ? l3(locale, customer.includesNote) : null;
   const whyChoose = matchesCustomerCopy && !plan ? customer.whyChoose : [];
   const storyQuote = matchesCustomerCopy ? customer.quote : null;
-  const related = viewServices(locale, catalog.services)
-    .filter((o) => o.id !== id && o.type === s.type)
-    .slice(0, 4)
-    .map((o) => toCardData(locale, o));
+  // similar tours: same category first, starting after this tour in the list so each tour suggests different ones
+  const sameType = viewServices(locale, catalog.services).filter((o) => o.type === s.type);
+  const at = sameType.findIndex((o) => o.id === id);
+  const others = [...sameType.slice(at + 1), ...sameType.slice(0, Math.max(at, 0))].map((o) => toCardData(locale, o));
+  const related: typeof others = [];
+  for (const o of [...others.filter((o) => o.category === card.category), ...others.filter((o) => o.category !== card.category)]) {
+    if (related.length === 4) break;
+    if (showOnce(o.image)) related.push(o);
+  }
+  const ctaImage = ctaPhotos.find((p) => !shown.has(p));
   const links = contactLinks(catalog.settings);
   const consult = `${href(locale, "consult")}?tour=${encodeURIComponent(id)}`;
   const chat = marketFor(locale).channels.find((c) => c !== "phone") ?? "whatsapp";
@@ -388,7 +399,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
         </div>
       </section>
 
-      <GdCta locale={locale} settings={catalog.settings} image={s.image} />
+      <GdCta locale={locale} settings={catalog.settings} image={ctaImage} />
 
       <div className="gd-mobile-bar">
         <Link className="gd-btn" href={consult}>
@@ -404,6 +415,9 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
     </div>
   );
 }
+
+/** Backdrops for the closing banner: the first one not already on the page. */
+const ctaPhotos = ["places/hoi-an-river.jpg", "places/hai-van-pass.jpg", "places/da-nang-2.jpg", "places/road-trip-2.jpg", "places/son-tra-2.jpg"];
 
 /** Which of these image paths are usable: a path outside the media library always is, a /media/{id}/… one once that photo exists. */
 async function mediaPresent(paths: (string | null | undefined)[]) {

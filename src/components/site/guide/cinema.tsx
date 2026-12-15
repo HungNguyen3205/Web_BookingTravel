@@ -108,7 +108,7 @@ export function GuideCinema({ locale, items, consult }: { locale: Locale; items:
               </>
             )}
             {!it.artHasTitle && (
-              <span className="cine-title" aria-hidden="true">
+              <span className="cine-title" aria-hidden="true" translate="no">
                 {it.name}
               </span>
             )}
@@ -122,7 +122,7 @@ export function GuideCinema({ locale, items, consult }: { locale: Locale; items:
         <p className="cine-kicker">
           <span>0{active + 1}</span> {t("A journey to remember", "Hành trình đáng nhớ", "기억에 남을 여정")}
         </p>
-        <h2 className="cine-name">{item.name}</h2>
+        <h2 className="cine-name" translate="no">{item.name}</h2>
         <p className="cine-spots">{item.spots.slice(0, 3).join(" · ")}</p>
         <p className="cine-tagline">
           {item.tagline} <small>· {item.distance}</small>
@@ -151,7 +151,7 @@ export function GuideCinema({ locale, items, consult }: { locale: Locale; items:
             <span className="cine-thumb">{it.cover && <GuidePhoto photo={it.cover} sizes="120px" decorative />}</span>
             <span className="cine-tab-text">
               <small>0{i + 1}</small>
-              <b>{it.name}</b>
+              <b translate="no">{it.name}</b>
             </span>
             {i === active && <i key={`${active}-${running}`} className={`cine-progress${running ? "" : " is-paused"}`} aria-hidden="true" />}
           </button>
