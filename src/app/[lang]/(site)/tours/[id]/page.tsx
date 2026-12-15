@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { GdCta, GdFaq, GdPageHero } from "@/components/site/gd/blocks";
+import { AutoTranslate } from "@/components/site/auto-translate";
 import { db, schema } from "@/db";
 import { RailCallback } from "@/components/site/gd/rail-callback";
 import { Icon } from "@/components/site/icons";
@@ -56,6 +57,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   // the owner's printed programme (hour by hour, included, not included, children) wins over the generic copy
   const program = row.program;
   const plan = programText(program, locale);
+  const planSource = plan === program?.ko ? "ko" : plan === program?.vi ? "vi" : "en";
   // a flyer or album photo is shown only once it is in the media library (flyers are set ahead of their upload)
   const flyers = locale === "vi" ? [program?.flyers?.vi, program?.flyers?.en] : [program?.flyers?.en, program?.flyers?.vi];
   const present = await mediaPresent([...flyers, ...(program?.photos ?? [])]);
@@ -68,12 +70,12 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const shown = new Set<string>([s.image, ...photos, ...(flyer ? [flyer] : [])]);
   const showOnce = (image: string | undefined) => (image && !shown.has(image) ? (shown.add(image), image) : undefined);
   const stops = (plan
-    ? plan.schedule.map((step) => ({ name: step.time, text: step.text, image: undefined as string | undefined }))
+    ? plan.schedule.map((step) => ({ name: step.time, text: step.text, image: undefined as string | undefined, nameSource: null, textSource: null }))
     : days.length
-    ? days.map((day) => ({ name: day.title, text: day.details, image: day.image as string | undefined }))
+    ? days.map((day) => ({ name: day.title, text: day.details, image: day.image as string | undefined, nameSource: day.titleSource, textSource: day.detailsSource }))
     : customer
       ? []
-      : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined }))
+      : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined, nameSource: null, textSource: null }))
   ).map((stop) => ({ ...stop, image: showOnce(stop.image) }));
   const matchesCustomerCopy = customer != null && s.name === l3(locale, customer.name) && s.description === l3(locale, customer.description);
   const overview = detail && (!customer || matchesCustomerCopy) ? l3(locale, detail.overview) : s.description;
@@ -144,8 +146,8 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
             <span className="gd-tag is-light">{s.duration}</span>
           </>
         }
-        title={s.name}
-        lead={s.description}
+        title={<AutoTranslate source={s.nameSource || "en"} target={locale}><span data-auto-translate={s.autoName || undefined}>{s.name}</span></AutoTranslate>}
+        lead={<AutoTranslate source={s.descriptionSource || "en"} target={locale}><span data-auto-translate={s.autoDescription || undefined}>{s.description}</span></AutoTranslate>}
       >
         <div className="gd-pills">
           {anchors.map(([to, label]) => (
@@ -170,7 +172,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
 
             <div className="gd-block" id="tong-quan">
               <h2>{t("Overview", "Tổng quan hành trình", "투어 소개")}</h2>
-              <p>{overview}</p>
+              <AutoTranslate source={s.descriptionSource || "en"} target={locale}><p data-auto-translate={overview === s.description && s.autoDescription || undefined}>{overview}</p></AutoTranslate>
               {includesNote && (
                 <div className="gd-callout">
                   <Icon name="shield" />
@@ -196,28 +198,31 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
             </div>
 
             {plan ? (
+              <AutoTranslate source={planSource} target={locale}>
               <div className="gd-block" id="lich-trinh">
                 <h2>{t("Programme of the day", "Lịch trình trong ngày", "당일 일정")}</h2>
-                {plan.tagline && <p className="gd-plan-tagline">{plan.tagline}</p>}
+                {plan.tagline && <p className="gd-plan-tagline" data-auto-translate>{plan.tagline}</p>}
                 <ol className="gd-timeline is-hours">
                   {plan.schedule.map((step, i) => (
                     <li key={i}>
                       <span className="gd-tl-time">{step.time || "•"}</span>
-                      <p>{step.text}</p>
+                      <p data-auto-translate>{step.text}</p>
                     </li>
                   ))}
                 </ol>
               </div>
+              </AutoTranslate>
             ) : stops.length > 0 && (
               <div className="gd-block" id="lich-trinh">
                 <h2>{multiDay ? t("Day by day", "Lịch trình từng ngày", "일자별 일정") : s.type === "tour" ? t("Your route", "Lộ trình trải nghiệm", "상세 코스") : t("How it works", "Cách thức", "이용 방법")}</h2>
+                <AutoTranslate source="vi" target={locale}>
                 <ol className="gd-timeline">
                   {stops.map((stop, i) => (
                     <li key={i}>
                       <span className="gd-tl-no">{String(i + 1).padStart(2, "0")}</span>
                       <div>
-                        <b>{stop.name}</b>
-                        <p>{stop.text}</p>
+                        <b data-auto-translate={!!stop.nameSource || undefined} data-translate-source={stop.nameSource || undefined}>{stop.name}</b>
+                        <p data-auto-translate={!!stop.textSource || undefined} data-translate-source={stop.textSource || undefined}>{stop.text}</p>
                       </div>
                       {stop.image ? (
                         <span className="gd-tl-img">
@@ -227,6 +232,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                     </li>
                   ))}
                 </ol>
+                </AutoTranslate>
               </div>
             )}
 
@@ -248,13 +254,14 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
             )}
 
             {plan && (plan.included.length > 0 || plan.activities.length > 0) && (
+              <AutoTranslate source={planSource} target={locale}>
               <div className="gd-block" id="dich-vu">
                 {plan.activities.length > 0 && (
                   <>
                     <h2>{t("Activities", "Các hoạt động", "체험 활동")}</h2>
                     <ul className="gd-checks">
                       {plan.activities.map((a, i) => (
-                        <li key={i}>{a}</li>
+                        <li key={i} data-auto-translate>{a}</li>
                       ))}
                     </ul>
                   </>
@@ -264,21 +271,23 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                     <h2>{t("What's included", "Dịch vụ bao gồm", "포함 사항")}</h2>
                     <ul className="gd-checks">
                       {plan.included.map((a, i) => (
-                        <li key={i}>{a}</li>
+                        <li key={i} data-auto-translate>{a}</li>
                       ))}
                     </ul>
                   </>
                 )}
               </div>
+              </AutoTranslate>
             )}
 
             {plan && (plan.notIncluded || plan.children.length > 0) && (
+              <AutoTranslate source={planSource} target={locale}>
               <div className="gd-block">
                 <h2>{t("Good to know", "Ghi chú", "참고 사항")}</h2>
                 {plan.notIncluded && (
                   <p className="gd-plan-note">
                     <b>{t("Not included: ", "Không bao gồm: ", "불포함: ")}</b>
-                    {plan.notIncluded.replace(/^(Không bao gồm|Not included)\s*:\s*/i, "")}
+                    <span data-auto-translate>{plan.notIncluded.replace(/^(Không bao gồm|Not included)\s*:\s*/i, "")}</span>
                   </p>
                 )}
                 {plan.children.length > 0 && (
@@ -286,12 +295,13 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                     <b>{t("Children", "Trẻ em", "어린이")}</b>
                     <ul>
                       {plan.children.map((c, i) => (
-                        <li key={i}>{c}</li>
+                        <li key={i} data-auto-translate>{c}</li>
                       ))}
                     </ul>
                   </div>
                 )}
               </div>
+              </AutoTranslate>
             )}
 
             {(flyer || photos.length > 0) && (
@@ -369,6 +379,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                 {t("All tours", "Tất cả tour", "전체 투어")} <Icon name="arrow" />
               </Link>
             </div>
+            <AutoTranslate source="en" target={locale}>
             <div className="gd-related">
               {related.map((o) => (
                 <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}`)}>
@@ -376,13 +387,14 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                     <Image src={imgPath(o.image)} alt="" fill sizes="(max-width: 720px) 92vw, 300px" />
                   </div>
                   <div>
-                    <small>{o.duration}</small>
-                    <b>{o.name}</b>
+                    <small data-auto-translate={o.autoDuration || undefined} data-translate-source={o.durationSource || undefined}>{o.duration}</small>
+                    <b data-auto-translate={o.autoName || undefined} data-translate-source={o.nameSource || undefined}>{o.name}</b>
                     <span>{contactPrice[locale]}</span>
                   </div>
                 </Link>
               ))}
             </div>
+            </AutoTranslate>
           </div>
         </section>
       )}

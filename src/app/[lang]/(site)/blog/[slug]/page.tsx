@@ -7,6 +7,7 @@ import { Icon } from "@/components/site/icons";
 import { PostBody } from "@/components/site/post-body";
 import { FbPost, PostPhotos } from "@/components/site/post-extras";
 import { SiteEffects } from "@/components/site/site-effects";
+import { AutoTranslate } from "@/components/site/auto-translate";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, isLocale, translator, type Locale } from "@/lib/i18n";
 import { href, siteUrl } from "@/lib/market";
@@ -69,12 +70,12 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
         image={post.cover || FALLBACK_COVER}
         crumbs={[{ label: t("Home", "Trang chủ", "홈"), href: href(locale, "home") }, { label: t("Blog", "Blog", "블로그"), href: blog }, { label: post.title }]}
         kicker={`${postDate(locale, post.date)} · ${readTime(locale, post.minutes)}`}
-        title={post.title}
+        title={<AutoTranslate source={post.titleSource || "en"} target={locale}><span data-auto-translate={post.autoTitle || undefined}>{post.title}</span></AutoTranslate>}
       />
       <article className="gd-sec gb-article">
         <div className="gb-narrow">
-          {post.excerpt && <p className="gb-standfirst">{post.excerpt}</p>}
-          {post.body && <PostBody text={post.body} />}
+          {post.excerpt && <AutoTranslate source={post.excerptSource || "en"} target={locale}><p className="gb-standfirst" data-auto-translate={post.autoExcerpt || undefined}>{post.excerpt}</p></AutoTranslate>}
+          {post.body && <AutoTranslate source={post.bodySource || "en"} target={locale} allText={post.autoBody}><PostBody text={post.body} /></AutoTranslate>}
           <PostPhotos locale={locale} photos={post.photos} title={post.title} />
           {post.fbUrl && <FbPost locale={locale} url={post.fbUrl} />}
           <div className="gb-end">
@@ -96,6 +97,7 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
             <h2 className="gd-title">
               {t("Keep", "Đọc", "다른 글")} <em>{t("reading", "tiếp", "더 보기")}</em>
             </h2>
+            <AutoTranslate source="en" target={locale}>
             <div className="gb-grid">
               {more.map((p) => (
                 <article key={p.slug} className="gb-card">
@@ -106,13 +108,14 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
                   <div className="gb-card-body">
                     <p className="gb-meta">{postDate(locale, p.date)}</p>
                     <h3>
-                      <Link href={`${blog}/${p.slug}`}>{p.title}</Link>
+                      <Link href={`${blog}/${p.slug}`} data-auto-translate={p.autoTitle || undefined} data-translate-source={p.titleSource || undefined}>{p.title}</Link>
                     </h3>
-                    <p>{p.excerpt}</p>
+                    <p data-auto-translate={p.autoExcerpt || undefined} data-translate-source={p.excerptSource || undefined}>{p.excerpt}</p>
                   </div>
                 </article>
               ))}
             </div>
+            </AutoTranslate>
           </div>
         </section>
       )}

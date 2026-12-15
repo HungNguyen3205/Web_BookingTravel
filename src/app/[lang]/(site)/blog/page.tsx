@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { GdCta, GdPageHero } from "@/components/site/gd/blocks";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
+import { AutoTranslate } from "@/components/site/auto-translate";
 import { getCatalog } from "@/lib/catalog";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
@@ -66,6 +67,7 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
       />
       <section className="gd-sec gb-sec">
         <div className="gd-wrap">
+          <AutoTranslate source="en" target={locale}>
           {!first ? (
             <p className="gb-empty">{t("The first stories are on their way.", "Những bài viết đầu tiên sắp ra mắt.", "첫 번째 이야기가 곧 올라옵니다.")}</p>
           ) : (
@@ -77,9 +79,9 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
                     {postDate(locale, first.date)} · {readTime(locale, first.minutes)}
                   </p>
                   <h2>
-                    <Link href={href(locale, "blog", `/${first.slug}`)}>{first.title}</Link>
+                    <Link href={href(locale, "blog", `/${first.slug}`)} data-auto-translate={first.autoTitle || undefined} data-translate-source={first.titleSource || undefined}>{first.title}</Link>
                   </h2>
-                  <p>{first.excerpt}</p>
+                  <p data-auto-translate={first.autoExcerpt || undefined} data-translate-source={first.excerptSource || undefined}>{first.excerpt}</p>
                   <span className="gd-link">
                     {t("Read the story", "Đọc bài viết", "글 읽기")} <Icon name="arrow" />
                   </span>
@@ -95,9 +97,9 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
                           {postDate(locale, p.date)} · {readTime(locale, p.minutes)}
                         </p>
                         <h3>
-                          <Link href={href(locale, "blog", `/${p.slug}`)}>{p.title}</Link>
+                        <Link href={href(locale, "blog", `/${p.slug}`)} data-auto-translate={p.autoTitle || undefined} data-translate-source={p.titleSource || undefined}>{p.title}</Link>
                         </h3>
-                        <p>{p.excerpt}</p>
+                        <p data-auto-translate={p.autoExcerpt || undefined} data-translate-source={p.excerptSource || undefined}>{p.excerpt}</p>
                       </div>
                     </article>
                   ))}
@@ -105,6 +107,7 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
               )}
             </>
           )}
+          </AutoTranslate>
         </div>
       </section>
       <GdCta locale={locale} settings={catalog.settings} />

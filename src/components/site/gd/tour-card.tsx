@@ -34,14 +34,14 @@ export function GdTourCard({ locale, tour, priority = false }: { locale: Locale;
       </div>
       <div className="gd-card-body">
         <h3>
-          <Link href={href(locale, "tours", `/${tour.id}`)}>{tour.name}</Link>
+          <Link href={href(locale, "tours", `/${tour.id}`)} data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>{tour.name}</Link>
         </h3>
-        {tour.description && <p>{tour.description}</p>}
+        {tour.description && <p data-auto-translate={tour.autoDescription || undefined} data-translate-source={tour.descriptionSource || undefined}>{tour.description}</p>}
         {tour.duration && (
           <span className="gd-card-time">
             <Icon name="calendar" />
             {t("Duration", "Thời gian", "일정")}
-            <b>{tour.duration}</b>
+            <b data-auto-translate={tour.autoDuration || undefined} data-translate-source={tour.durationSource || undefined}>{tour.duration}</b>
           </span>
         )}
         <div className="gd-card-foot">

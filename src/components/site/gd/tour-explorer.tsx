@@ -12,6 +12,7 @@ import { categoryLabels, nightsLabel, type DurationFilter } from "@/lib/tour-cat
 import { PosterPicker, type DestinationPoster } from "./poster-picker";
 import { RouteMap } from "./route-map";
 import { GdTourCard } from "./tour-card";
+import { AutoTranslate } from "../auto-translate";
 import { Icon } from "../icons";
 
 
@@ -128,11 +129,13 @@ export function TourExplorer({
             )}
           </p>
           {shown.length > 0 ? (
+            <AutoTranslate source="en" target={locale}>
             <div className={`gd-cards gd-tour-grid${dur === "all" && !dest && !query && shown.length > 3 ? " has-spotlight" : ""}`}>
               {shown.map((tour, i) => (
                 <GdTourCard key={tour.id} locale={locale} tour={tour} priority={i < 3} />
               ))}
             </div>
+            </AutoTranslate>
           ) : (
             <div className="gd-empty">
               <p>

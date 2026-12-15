@@ -45,7 +45,7 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
   if (parsed.data.fbUrl && !fbUrl) return { errors: { fbUrl: "Đây không phải link bài viết Facebook (https://www.facebook.com/…)" }, message: "Link Facebook chưa đúng." };
   let { title, titleVi } = parsed.data;
   if (!photos.length && !fbUrl) {
-    // a written article: one language is enough, the other shows the same text until it is written
+    // Keep the unfilled language empty so the public site can translate from the one the editor wrote.
     const hasVi = titleVi && parsed.data.bodyVi;
     const hasEn = title && parsed.data.body;
     if (!hasVi && !hasEn) {
@@ -55,12 +55,6 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
       };
       return { errors, message: "Bài viết cần tiêu đề và nội dung (một thứ tiếng là đủ) — hoặc chỉ cần dán link bài Facebook / thêm album ảnh." };
     }
-    title ||= titleVi;
-    titleVi ||= title;
-    parsed.data.body ||= parsed.data.bodyVi;
-    parsed.data.bodyVi ||= parsed.data.body;
-    parsed.data.excerpt ||= parsed.data.excerptVi;
-    parsed.data.excerptVi ||= parsed.data.excerpt;
   } else {
     // a Facebook post or an album needs nothing else: one title serves both languages, none = named by today's date
     const day = (locale: string, month: "2-digit" | "short") => new Date().toLocaleDateString(locale, { timeZone: "Asia/Ho_Chi_Minh", day: "numeric", month, year: "numeric" });
@@ -79,7 +73,7 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
     return !taken;
   };
   // the address comes from what was typed, else from the English title (numbered when that one is taken)
-  let slug = slugify(parsed.data.slug || title);
+  let slug = slugify(parsed.data.slug || title || titleVi);
   if (!(await free(slug))) {
     if (parsed.data.slug) return { errors: { slug: "Địa chỉ này đã dùng cho bài khác" }, message: "Địa chỉ bài viết bị trùng." };
     const base = slug.slice(0, 55);

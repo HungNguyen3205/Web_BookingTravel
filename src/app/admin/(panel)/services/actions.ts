@@ -38,8 +38,8 @@ const serviceInput = z.object({
   .refine((v) => v.name || v.nameVi, { message: "Nhập tên tour", path: ["nameVi"] })
   .transform((value) => ({
     ...value,
-    name: value.name || value.nameVi || "",
-    nameVi: value.nameVi || value.name || "",
+    name: value.name || "",
+    nameVi: value.nameVi || "",
     featured: value.type === "tour" && value.featured,
   }));
 const slug = z
@@ -69,7 +69,7 @@ export async function saveService(_prev: ActionState, form: FormData): Promise<A
       if (n) return { errors: { slug: "Mã này đã được dùng" } };
     } else {
       // no code typed: make one from the name, numbered if taken
-      const base = slugify(parsed.data.name).slice(0, 36).replace(/-+$/, "") || "tour";
+      const base = slugify(parsed.data.name || parsed.data.nameVi).slice(0, 36).replace(/-+$/, "") || "tour";
       id = base;
       for (let i = 2; ; i++) {
         const [{ n }] = await db.select({ n: count() }).from(schema.services).where(eq(schema.services.id, id));
@@ -114,7 +114,7 @@ const dayInput = z.object({
     .transform((v) => v || null),
 })
   .refine((d) => d.title || d.titleVi, { message: "Nhập tiêu đề" })
-  .transform((d) => ({ ...d, title: d.title || d.titleVi, titleVi: d.titleVi || d.title, details: d.details || d.detailsVi, detailsVi: d.detailsVi || d.details }));
+  .transform((d) => d);
 
 /** Replace a service's whole itinerary (the editor always sends the full ordered list). */
 export async function saveItinerary(_prev: ActionState, form: FormData): Promise<ActionState> {

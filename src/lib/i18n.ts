@@ -3,6 +3,14 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 export const LOCALE_COOKIE = "lang";
 
+/** Pick editor text and identify when the displayed value still needs machine translation. */
+export function resolveText(locale: Locale, en: string | null | undefined, vi: string | null | undefined, ko: string | null | undefined) {
+  const values = { en: en?.trim() || "", vi: vi?.trim() || "", ko: ko?.trim() || "" };
+  if (values[locale]) return { text: values[locale], source: null };
+  const source: Locale = locale === "en" ? "vi" : locale === "vi" ? "en" : values.en ? "en" : "vi";
+  return { text: values[source], source: values[source] ? source : null };
+}
+
 /** Public brand name shown on the website. */
 export const BRAND = "Da Nang Private Driver-Guide";
 

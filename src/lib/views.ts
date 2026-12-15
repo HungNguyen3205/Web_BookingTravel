@@ -1,5 +1,5 @@
 import type { Catalog, CatalogService, ItineraryDay } from "./catalog";
-import { pick, type Locale } from "./i18n";
+import { pick, resolveText, type Locale } from "./i18n";
 import { koService, koSettings } from "./ko-content";
 import { customerTourById } from "./customer-tours";
 import { servicePhotos } from "./service-photos";
@@ -17,8 +17,14 @@ export type ServiceView = {
   badge?: string;
   /** length in days: set in the admin, else from the built-in itinerary; null = unknown (treated as a day tour) */
   days: number | null;
+  autoName?: boolean;
+  autoDescription?: boolean;
+  autoDuration?: boolean;
+  nameSource?: Locale | null;
+  descriptionSource?: Locale | null;
+  durationSource?: Locale | null;
 };
-export type DayView = { dayNumber: number; title: string; details: string; image: string };
+export type DayView = { dayNumber: number; title: string; details: string; image: string; titleSource: Locale | null; detailsSource: Locale | null };
 
 /** Admin-selected images always take priority; migration handles the old poster defaults once. */
 export const serviceImage = (id: string, stored: string | null) =>
@@ -31,18 +37,27 @@ export function viewService(locale: Locale, s: CatalogService): ServiceView {
     duration: s.duration === customer.duration.en ? customer.duration.ko : undefined,
     description: s.description === customer.description.en ? customer.description.ko : undefined,
   } : koService(s.id, s.duration);
+  const name = resolveText(locale, s.name, s.nameVi, s.nameKo || ko.name);
+  const duration = resolveText(locale, s.duration, s.durationVi, s.durationKo || ko.duration);
+  const description = resolveText(locale, s.description, s.descriptionVi, s.descriptionKo || ko.description);
   return {
     id: s.id,
     type: s.type,
     // Korean typed in the admin wins; else the built-in translation; else English
-    name: pick(locale, s.name, s.nameVi, s.nameKo || ko.name),
-    duration: pick(locale, s.duration, s.durationVi, s.durationKo || ko.duration),
-    description: pick(locale, s.description, s.descriptionVi, s.descriptionKo || ko.description),
+    name: name.text,
+    duration: duration.text,
+    description: description.text,
     image: serviceImage(s.id, s.image),
     price: s.price,
     featured: s.featured,
     badge: customer?.badge?.[locale],
     days: s.days ?? customer?.days ?? null,
+    autoName: !!name.source,
+    autoDescription: !!description.source,
+    autoDuration: !!duration.source,
+    nameSource: name.source,
+    descriptionSource: description.source,
+    durationSource: duration.source,
   };
 }
 
@@ -56,11 +71,15 @@ export const viewDays = (locale: Locale, days: ItineraryDay[]): DayView[] => day
     details: d.details === source?.text.en ? source?.text.ko : undefined,
   } : undefined;
   const fallback = source?.image ?? serviceImage(d.serviceId, null);
+  const title = resolveText(locale, d.title, d.titleVi, d.titleKo || ko?.title);
+  const details = resolveText(locale, d.details, d.detailsVi, d.detailsKo || ko?.details);
   return {
     dayNumber: d.dayNumber,
-    title: pick(locale, d.title, d.titleVi, d.titleKo || ko?.title),
-    details: pick(locale, d.details, d.detailsVi, d.detailsKo || ko?.details),
+    title: title.text,
+    details: details.text,
     image: d.image || fallback,
+    titleSource: title.source,
+    detailsSource: details.source,
   };
 });
 

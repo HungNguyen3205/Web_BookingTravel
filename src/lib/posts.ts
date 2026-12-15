@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/db";
-import { pick, type Locale } from "./i18n";
+import { resolveText, type Locale } from "./i18n";
 
 export const POSTS_TAG = "posts";
 
@@ -18,13 +18,22 @@ type Row = Awaited<ReturnType<typeof getPosts>>[number];
 
 /** One post in the visitor's language (Korean falls back to English, like the rest of the site). */
 export function viewPost(locale: Locale, p: Row) {
-  const body = pick(locale, p.body, p.bodyVi, p.bodyKo);
-  const excerpt = pick(locale, p.excerpt, p.excerptVi, p.excerptKo) || plainStart(body);
+  const title = resolveText(locale, p.title, p.titleVi, p.titleKo);
+  const article = resolveText(locale, p.body, p.bodyVi, p.bodyKo);
+  const summary = resolveText(locale, p.excerpt, p.excerptVi, p.excerptKo);
+  const body = article.text;
+  const excerpt = summary.text || plainStart(body);
   return {
     slug: p.slug,
-    title: pick(locale, p.title, p.titleVi, p.titleKo),
+    title: title.text,
     excerpt,
     body,
+    autoTitle: !!title.source,
+    autoExcerpt: !!(summary.source || (!summary.text && article.source && excerpt)),
+    autoBody: !!article.source,
+    titleSource: title.source,
+    excerptSource: summary.source || (!summary.text && article.source && excerpt ? article.source : null),
+    bodySource: article.source,
     // no cover picked: the first album photo stands in
     cover: p.cover || p.photos[0] || null,
     photos: p.photos,

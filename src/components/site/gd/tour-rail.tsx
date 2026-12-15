@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../icons";
+import { AutoTranslate } from "../auto-translate";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * One horizontal row of tour cards on the home page (multi-day · day tours · best sellers).
@@ -15,6 +17,7 @@ export function TourRail({
   more,
   prev,
   next,
+  locale,
   children,
 }: {
   /** "best": a short row (1–2 tours) shown as wide side-by-side cards, no paging buttons. */
@@ -24,6 +27,7 @@ export function TourRail({
   more: { href: string; label: string };
   prev: string;
   next: string;
+  locale: Locale;
   children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
@@ -73,7 +77,7 @@ export function TourRail({
         </div>
       </div>
       <div className="gd-trow-track" ref={track}>
-        {children}
+        <AutoTranslate source="en" target={locale}>{children}</AutoTranslate>
       </div>
     </div>
   );

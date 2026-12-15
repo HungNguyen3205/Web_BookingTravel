@@ -237,6 +237,7 @@ export async function Home({ locale }: { locale: Locale }) {
           />
           {rails.map((r) => (
             <TourRail
+              locale={locale}
               key={r.key}
               variant={r.key === "best" ? "best" : undefined}
               title={r.title}

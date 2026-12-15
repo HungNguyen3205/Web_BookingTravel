@@ -38,7 +38,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
         {service.id === SIGNATURE_TOUR_ID && (
           <Alert tone="amber">Lịch trình của tour này hiển thị ở mục “Hành trình 5 ngày” trên trang chủ.</Alert>
         )}
-        {service.type === "tour" && <ProgramEditor serviceId={service.id} initial={service.program} label={service.name} />}
+        {service.type === "tour" && <ProgramEditor serviceId={service.id} initial={service.program} label={service.nameVi || service.name} />}
         <ItineraryEditor serviceId={service.id} initial={days} images={images} />
       </div>
     </>
