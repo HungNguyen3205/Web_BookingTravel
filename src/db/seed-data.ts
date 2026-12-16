@@ -139,9 +139,9 @@ export const defaultItinerary: (typeof itineraryDays.$inferInsert)[] = customerT
 export const defaultSettings: typeof siteSettings.$inferInsert = {
   "id": "site",
   "brand": "Da Nang Private Driver-Guide",
-  "phone": "+84 788 989 234",
+  "phone": "+84 337 077 246",
   "whatsapp": "84788989234",
-  "zalo": "0788989234",
+  "zalo": "0337077246",
   "contact": "Mr. Lam",
   "hero": "Discover Central Vietnam your way",
   "heroVi": "Khám phá miền Trung theo cách của bạn",
