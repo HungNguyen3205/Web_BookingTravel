@@ -98,7 +98,7 @@ stop_app() {
 stop_app
 
 # PGlite hỏng nếu hai tiến trình cùng mở một thư mục (đã xảy ra 11/12/2026: build mở database cùng lúc).
-# Vì vậy: (1) sao lưu database trước mỗi lần deploy, giữ 3 bản mới nhất; (2) build đọc một BẢN SAO, không đụng bản thật.
+# Vì vậy: (1) sao lưu database trước mỗi lần deploy (chỉ giữ bản mới nhất); (2) build đọc một BẢN SAO, không đụng bản thật.
 # Hosting có hạn mức dung lượng (12/12/2026 build hỏng vì hết chỗ, lỗi -122): xóa bản cũ TRƯỚC khi chép bản mới,
 # và bản sao cho build luôn bị xóa khi deploy kết thúc, kể cả khi lỗi giữa chừng.
 BUILD_DB=""
@@ -107,7 +107,8 @@ trap cleanup_build_db EXIT
 if [ -n "$PGLITE_DIR" ] && [ -d "$PGLITE_DIR" ]; then
   step "Sao lưu database"
   rm -rf "${PGLITE_DIR}-build"
-  { ls -1d "${PGLITE_DIR}"-auto-* 2>/dev/null || true; } | sort | head -n -2 | while read -r old; do rm -rf "$old"; done
+  # Chỉ giữ bản sao lưu của lần deploy này (18/12/2026: giữ 3 bản ≈ 1,6 GB làm build hết chỗ, lỗi -122 lần nữa).
+  { ls -1d "${PGLITE_DIR}"-auto-* 2>/dev/null || true; } | while read -r old; do rm -rf "$old"; done
   cp -a "$PGLITE_DIR" "${PGLITE_DIR}-auto-$(date +%Y%m%d-%H%M%S)"
   BUILD_DB="${PGLITE_DIR}-build"
   cp -a "$PGLITE_DIR" "$BUILD_DB"
