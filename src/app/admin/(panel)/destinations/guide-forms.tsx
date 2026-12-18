@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
+import { fullSizeSrc, ImageEditor } from "@/components/admin/image-editor";
 import { LibraryPickerButton } from "@/components/admin/media-library";
 import { Alert, Button, Card, Field, Input, Textarea } from "@/components/admin/ui";
 import { mediaIdOf } from "@/lib/library-tags";
@@ -88,20 +89,33 @@ export function DeleteSpot({ id, name }: { id: string; name: string }) {
   return <DeleteForm action={deleteSpot} id={id} what={`địa danh “${name}”`} />;
 }
 
-/** Change a photo: upload a file or paste a link (website / Google Drive). */
+/** Change a photo: upload a file or paste a link (website / Google Drive), or crop / edit the current one. */
 export function PhotoSlot({ target, id, src, label }: { target: "art" | "art-mobile" | "spot"; id: string; src: string | null; label: string }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState<{ src: string; name: string; from?: string; blob?: boolean } | null>(null);
   const [, startTransition] = useTransition();
+  const ratio = target === "art-mobile" ? 9 / 16 : null;
 
-  async function submit(form: HTMLFormElement | null, fromLibrary?: string) {
+  function closeEditor() {
+    if (editing?.blob) URL.revokeObjectURL(editing.src);
+    setEditing(null);
+  }
+
+  async function submit(form: HTMLFormElement | null, extra: { mediaId?: string; file?: File; from?: string } = {}) {
     setBusy(true);
     setError(null);
     setDone(false);
     const data = form ? new FormData(form) : new FormData();
-    if (fromLibrary) data.set("mediaId", fromLibrary);
+    if (extra.mediaId) data.set("mediaId", extra.mediaId);
+    if (extra.file) {
+      data.set("file", extra.file);
+      data.delete("url");
+    }
+    if (extra.from) data.set("from", extra.from);
     data.set("target", target);
     data.set("id", id);
     try {
@@ -109,6 +123,7 @@ export function PhotoSlot({ target, id, src, label }: { target: "art" | "art-mob
       const json = await res.json().catch(() => ({ error: "Lỗi máy chủ." }));
       if (!res.ok) throw new Error(json.error ?? "Không đổi được ảnh.");
       form?.reset();
+      closeEditor();
       setDone(true);
       startTransition(() => router.refresh());
     } catch (e) {
@@ -125,13 +140,22 @@ export function PhotoSlot({ target, id, src, label }: { target: "art" | "art-mob
         {src ? <img src={src} alt={label} className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-sm text-muted">Chưa có ảnh</span>}
       </div>
       <form
+        ref={formRef}
         className="flex flex-col gap-2"
         onSubmit={(ev) => {
           ev.preventDefault();
           submit(ev.currentTarget);
         }}
       >
-        <Input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
+        <Input
+          name="file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          onChange={(ev) => {
+            const f = ev.currentTarget.files?.[0];
+            if (f) setEditing({ src: URL.createObjectURL(f), name: f.name, blob: true });
+          }}
+        />
         <Input name="url" type="url" placeholder="…hoặc dán link ảnh (web, Google Drive)" />
         <Input name="credit" placeholder="Nguồn ảnh (nếu cần ghi), vd: Tên tác giả · CC BY 2.0" />
         <div className="flex flex-wrap gap-2">
@@ -143,14 +167,37 @@ export function PhotoSlot({ target, id, src, label }: { target: "art" | "art-mob
             disabled={busy}
             onPick={([path]) => {
               const picked = mediaIdOf(path);
-              if (picked) submit(null, picked);
+              if (picked) submit(null, { mediaId: picked });
               else setError("Chỉ chọn được ảnh đã lưu trong kho.");
             }}
           />
+          {src && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              // edit the full-size copy, not the small preview
+              onClick={() => setEditing({ src: fullSizeSrc(src), name: label, from: mediaIdOf(src) ?? undefined })}
+            >
+              ✂️ Cắt / chỉnh ảnh
+            </Button>
+          )}
         </div>
         {error && <Alert>{error}</Alert>}
         {done && <Alert tone="green">Đã đổi ảnh, website đã cập nhật.</Alert>}
       </form>
+      {editing && (
+        <ImageEditor
+          src={editing.src}
+          name={editing.name}
+          initialAspect={ratio}
+          busy={busy}
+          error={error}
+          onCancel={closeEditor}
+          onSkip={editing.blob ? () => submit(formRef.current) : undefined}
+          onSave={(file) => submit(formRef.current, { file, from: editing.from })}
+        />
+      )}
     </div>
   );
 }

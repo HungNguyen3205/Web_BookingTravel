@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { imgPath } from "@/lib/media-url";
+import { fullSizeSrc, ImageEditor, uploadEdited } from "./image-editor";
 import { LibraryPickerButton } from "./media-library";
 import { Button, Input, Select } from "./ui";
 
@@ -33,6 +34,28 @@ export function UploadField({
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** the photo open in the editor: a file just chosen (blob URL) or the current one */
+  const [editing, setEditing] = useState<{ src: string; file?: File } | null>(null);
+
+  function closeEditor() {
+    if (editing?.file) URL.revokeObjectURL(editing.src);
+    setEditing(null);
+    if (file.current) file.current.value = "";
+  }
+
+  async function saveEdited(edited: File) {
+    setBusy(true);
+    setError(null);
+    try {
+      const { path } = await uploadEdited(edited, { label, original: editing?.file ? undefined : value });
+      onChange(path);
+      closeEditor();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function send(picked: File | null, link: string) {
     if (!picked && !link) return;
@@ -78,13 +101,23 @@ export function UploadField({
           type="file"
           className="hidden"
           accept={kind === "video" ? "video/mp4,video/webm" : "image/jpeg,image/png,image/webp,image/avif"}
-          onChange={(e) => send(e.target.files?.[0] ?? null, "")}
+          onChange={(e) => {
+            const f = e.target.files?.[0] ?? null;
+            // photos open in the editor first (crop / rotate), videos go up at once
+            if (f && kind === "image") setEditing({ src: URL.createObjectURL(f), file: f });
+            else send(f, "");
+          }}
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
             {busy ? "Đang tải lên…" : kind === "video" ? (value ? "Đổi video" : "⬆ Tải video lên") : value ? "Đổi ảnh" : "⬆ Tải ảnh lên"}
           </Button>
           <LibraryPickerButton accept={kind} uploadLabel={label} disabled={busy} onPick={([path]) => onChange(path)} />
+          {kind === "image" && value && !/^https?:/.test(src) && (
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => setEditing({ src: fullSizeSrc(value) })}>
+              ✂️ Cắt / chỉnh
+            </Button>
+          )}
           {value && (
             <Button type="button" variant="ghost" disabled={busy} onClick={() => onChange("")}>
               Gỡ
@@ -114,6 +147,25 @@ export function UploadField({
         </p>
         {error && <p className="text-xs text-rose-700">{error}</p>}
       </div>
+      {editing && (
+        <ImageEditor
+          src={editing.src}
+          name={editing.file?.name ?? label}
+          busy={busy}
+          error={error}
+          onCancel={closeEditor}
+          onSkip={
+            editing.file
+              ? () => {
+                  const original = editing.file!;
+                  closeEditor();
+                  send(original, "");
+                }
+              : undefined
+          }
+          onSave={saveEdited}
+        />
+      )}
     </div>
   );
 }

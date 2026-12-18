@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { AuthError, audit, getCurrentUser } from "@/lib/auth/dal";
 import { can } from "@/lib/auth/permissions";
 import { addTags } from "@/lib/admin/library";
 import { downloadImage, MAX_UPLOAD_BYTES, saveMedia } from "@/lib/media";
+import { normalizeTags } from "@/lib/library-tags";
 import { slugify } from "@/lib/media-url";
 
 /** Uploaded clips are short vertical videos; bigger files belong on YouTube / Facebook (paste the link instead). */
@@ -69,14 +71,19 @@ export async function POST(request: Request) {
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 400 });
   }
-  const slug = slugify(label || (picked ? picked.name.replace(/\.[^.]+$/, "") : "photo"));
+  // a cropped / edited copy of a stored photo (from = its media id) keeps its name, alt texts, credit and tags
+  const from = String(form.get("from") ?? "");
+  const [orig] = /^[0-9a-f]{16}$/.test(from)
+    ? await db.select({ slug: schema.media.slug, alt: schema.media.alt, altVi: schema.media.altVi, altKo: schema.media.altKo, credit: schema.media.credit, tags: schema.media.tags }).from(schema.media).where(eq(schema.media.id, from)).limit(1)
+    : [];
+  const slug = orig && !label ? orig.slug : slugify(label || (picked ? picked.name.replace(/\.[^.]+$/, "") : "photo"));
   let id: string;
   try {
-    id = await saveMedia(bytes, { slug, alt: label || null, source });
+    id = await saveMedia(bytes, orig ? { slug, alt: orig.alt ?? (label || null), altVi: orig.altVi, altKo: orig.altKo, credit: orig.credit, source: `edited:${from}` } : { slug, alt: label || null, source });
   } catch {
     return Response.json({ error: "File này không đọc được như một ảnh (hỗ trợ JPG, PNG, WebP, AVIF)." }, { status: 400 });
   }
-  await addTags("image", [id], tags);
-  await audit(user!.id, "upload", "media", id, { source });
+  await addTags("image", [id], orig ? [...orig.tags, ...normalizeTags(tags)] : tags);
+  await audit(user!.id, "upload", "media", id, { source: orig ? `edited:${from}` : source });
   return Response.json({ ok: true, path: `/media/${id}/${slug}.webp`, kind: "image", id });
 }

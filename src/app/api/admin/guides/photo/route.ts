@@ -62,8 +62,16 @@ export async function POST(request: Request) {
     } catch (e) {
       return Response.json({ error: (e as Error).message }, { status: 400 });
     }
+    // a cropped / edited copy of a stored photo keeps that photo's credit unless a new one is typed
+    let credit = String(form.get("credit") ?? "").trim() || null;
+    const from = String(form.get("from") ?? "");
+    if (!credit && /^[0-9a-f]{16}$/.test(from)) {
+      const [orig] = await db.select({ credit: schema.media.credit }).from(schema.media).where(eq(schema.media.id, from)).limit(1);
+      credit = orig?.credit ?? null;
+      source = `edited:${from}`;
+    }
     try {
-      mediaId = await saveMedia(bytes, { ...label, credit: String(form.get("credit") ?? "").trim() || null, source });
+      mediaId = await saveMedia(bytes, { ...label, credit, source });
     } catch {
       return Response.json({ error: "File này không đọc được như một ảnh (hỗ trợ JPG, PNG, WebP, AVIF)." }, { status: 400 });
     }

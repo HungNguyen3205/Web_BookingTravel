@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { fullSizeSrc, ImageEditor, uploadEdited } from "@/components/admin/image-editor";
 import { LibraryPickerButton } from "@/components/admin/media-library";
 import { Button } from "@/components/admin/ui";
 import { imgPath } from "@/lib/media-url";
@@ -14,6 +15,42 @@ export function BlogRichEditor({ name, label, initial, error, imageLabel }: Prop
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [savedRange, setSavedRange] = useState<Range | null>(null);
+  /** the photo clicked in the text (outlined; its path in `pickedSrc`), and whether it is open in the crop editor */
+  const picked = useRef<HTMLElement | null>(null);
+  const [pickedSrc, setPickedSrc] = useState<string | null>(null);
+  const [cropping, setCropping] = useState(false);
+  const [cropError, setCropError] = useState<string | null>(null);
+
+  function pickFigure(figure: HTMLElement | null) {
+    if (picked.current && picked.current !== figure) picked.current.style.outline = "";
+    if (figure) {
+      figure.style.outline = "3px solid #c9a24a";
+      figure.style.outlineOffset = "2px";
+    }
+    picked.current = figure;
+    setPickedSrc(figure?.dataset.src ?? null);
+  }
+
+  async function saveCrop(edited: File) {
+    const figure = picked.current;
+    const original = figure?.dataset.src;
+    if (!figure || !original) return;
+    setBusy(true);
+    setCropError(null);
+    try {
+      const { path } = await uploadEdited(edited, { label: imageLabel, original });
+      figure.dataset.src = path;
+      const image = figure.querySelector("img");
+      if (image) image.src = imgPath(path);
+      setPickedSrc(path);
+      sync();
+      setCropping(false);
+    } catch (cause) {
+      setCropError((cause as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function sync() {
     if (editor.current) setText(toMarkdown(editor.current));
@@ -134,8 +171,11 @@ export function BlogRichEditor({ name, label, initial, error, imageLabel }: Prop
           <input ref={file} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple className="hidden" onChange={(event) => uploadPhotos([...(event.target.files ?? [])])} />
           <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>{busy ? "Đang tải ảnh…" : "＋ Ảnh"}</Button>
           <LibraryPickerButton accept="image" multiple label="📚 Ảnh từ kho" onPick={insertPhotos} />
+          <Button type="button" variant="ghost" disabled={busy || !pickedSrc} title="Bấm vào một ảnh trong bài trước, rồi bấm nút này" onClick={() => (setCropError(null), setCropping(true))}>
+            ✂️ Cắt ảnh
+          </Button>
         </div>
-        <div id={`${name}-editor`} ref={editor} contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={label} onInput={sync} onKeyUp={rememberSelection} onMouseUp={rememberSelection} onBlur={sync} onDoubleClick={(event) => {
+        <div id={`${name}-editor`} ref={editor} contentEditable suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={label} onInput={sync} onKeyUp={rememberSelection} onMouseUp={rememberSelection} onBlur={sync} onClick={(event) => pickFigure((event.target as HTMLElement).closest<HTMLElement>("figure[data-src]"))} onDoubleClick={(event) => {
           const figure = (event.target as HTMLElement).closest("figure[data-src]");
           if (!figure) return;
           const caption = window.prompt("Chú thích ảnh:", figure.querySelector("figcaption")?.textContent ?? "");
@@ -149,7 +189,10 @@ export function BlogRichEditor({ name, label, initial, error, imageLabel }: Prop
       <textarea hidden name={name} value={text} readOnly />
       {error && <span className="text-xs text-rose-700">{error}</span>}
       {problem && <span className="text-xs text-rose-700">{problem}</span>}
-      <p className="text-xs text-muted">Chọn chữ rồi bấm nút định dạng. Nhấp đúp ảnh để sửa chú thích.</p>
+      <p className="text-xs text-muted">Chọn chữ rồi bấm nút định dạng. Nhấp đúp ảnh để sửa chú thích; bấm vào ảnh rồi bấm “✂️ Cắt ảnh” để cắt / chỉnh.</p>
+      {cropping && pickedSrc && (
+        <ImageEditor src={fullSizeSrc(pickedSrc)} name={imageLabel} busy={busy} error={cropError} onCancel={() => setCropping(false)} onSave={saveCrop} />
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { createPortal } from "react-dom";
 import type { LibraryItem, LibraryKind } from "@/lib/admin/library";
 import { normalizeTags } from "@/lib/library-tags";
+import { fullSizeSrc, ImageEditor, uploadEdited } from "./image-editor";
 import { Alert, Button, Input } from "./ui";
 
 /**
@@ -381,6 +382,14 @@ export function MediaLibrary({
           onDelete={async () => {
             if (await remove([editing])) setEditing(null);
           }}
+          onCropped={async (id) => {
+            setEditing(null);
+            await load();
+            setTagFilter([]);
+            setQuery("");
+            setFresh(new Set([`image:${id}`]));
+            setMsg({ ok: true, text: "Đã lưu ảnh đã cắt thành một ảnh mới trong kho (ảnh gốc vẫn giữ nguyên)." });
+          }}
           onPick={mode === "pick" && pickable(editing) ? () => (multiple ? (toggleSelect(editing), setEditing(null)) : onPick?.([editing.path])) : undefined}
         />
       )}
@@ -613,6 +622,7 @@ function Detail({
   onSaved,
   onDelete,
   onPick,
+  onCropped,
 }: {
   item: LibraryItem;
   suggestions: string[];
@@ -624,6 +634,8 @@ function Detail({
   onSaved: (message: string) => Promise<void>;
   onDelete: () => void;
   onPick?: () => void;
+  /** a cut / edited copy was stored as a new photo */
+  onCropped: (id: string) => Promise<void>;
 }) {
   const [name, setName] = useState(item.name);
   const [tags, setTagState] = useState(item.tags);
@@ -637,6 +649,22 @@ function Detail({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [cropping, setCropping] = useState(false);
+  const [cropError, setCropError] = useState<string | null>(null);
+
+  async function saveCrop(edited: File) {
+    setBusy(true);
+    setCropError(null);
+    try {
+      const { id } = await uploadEdited(edited, { label: name, original: item.path });
+      setCropping(false);
+      await onCropped(id);
+    } catch (e) {
+      setCropError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     let live = true;
@@ -753,6 +781,11 @@ function Detail({
             <Button type="button" variant={onPick ? "secondary" : "primary"} disabled={busy} onClick={() => save()}>
               {busy ? "Đang lưu…" : "Lưu"}
             </Button>
+            {item.kind === "image" && (
+              <Button type="button" variant="secondary" disabled={busy} onClick={() => (setCropError(null), setCropping(true))}>
+                ✂️ Cắt / chỉnh ảnh
+              </Button>
+            )}
             <Button type="button" variant="danger" onClick={onDelete}>
               Xoá khỏi kho
             </Button>
@@ -770,6 +803,7 @@ function Detail({
           )}
         </div>
       </div>
+      {cropping && <ImageEditor src={fullSizeSrc(item.path)} name={name} busy={busy} error={cropError} onCancel={() => setCropping(false)} onSave={saveCrop} />}
     </Modal>
   );
 }

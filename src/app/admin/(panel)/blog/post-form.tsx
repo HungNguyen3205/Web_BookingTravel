@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { DeleteForm, EntityForm } from "@/components/admin/entity-form";
 import { Button, Card, Field, Input, Textarea } from "@/components/admin/ui";
 import { LibraryPickerButton } from "@/components/admin/media-library";
+import { fullSizeSrc, ImageEditor, uploadEdited } from "@/components/admin/image-editor";
 import { UploadField } from "@/components/admin/upload-field";
 import { imgPath } from "@/lib/media-url";
 import { BlogRichEditor } from "@/components/admin/blog-rich-editor";
@@ -117,6 +118,27 @@ function AlbumField({ photos, onChange, cover, onCover, label }: { photos: strin
   const file = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
+  /** the album photo open in the editor */
+  const [cropping, setCropping] = useState<string | null>(null);
+  const [cropBusy, setCropBusy] = useState(false);
+  const [cropError, setCropError] = useState<string | null>(null);
+
+  async function saveCrop(edited: File) {
+    if (!cropping) return;
+    setCropBusy(true);
+    setCropError(null);
+    try {
+      const { path } = await uploadEdited(edited, { label, original: cropping });
+      // the cut copy takes the old photo's place (and stays the cover if it was)
+      onChange(photos.map((x) => (x === cropping ? path : x)).filter((x, i, all) => all.indexOf(x) === i));
+      if (cover === cropping) onCover(path);
+      setCropping(null);
+    } catch (e) {
+      setCropError((e as Error).message);
+    } finally {
+      setCropBusy(false);
+    }
+  }
 
   async function add(picked: File[]) {
     if (!picked.length) return;
@@ -178,6 +200,9 @@ function AlbumField({ photos, onChange, cover, onCover, label }: { photos: strin
                     →
                   </button>
                 </span>
+                <button type="button" onClick={() => (setCropError(null), setCropping(p))} className="rounded px-1.5 py-0.5 hover:bg-white" title="Cắt / chỉnh ảnh" aria-label="Cắt / chỉnh ảnh">
+                  ✂️
+                </button>
                 <button type="button" onClick={() => onCover(p)} className={`rounded px-1.5 py-0.5 hover:bg-white ${cover === p ? "font-semibold text-ink" : "text-muted"}`}>
                   {cover === p ? "★ Bìa" : "Làm bìa"}
                 </button>
@@ -189,6 +214,7 @@ function AlbumField({ photos, onChange, cover, onCover, label }: { photos: strin
           ))}
         </ul>
       )}
+      {cropping && <ImageEditor src={fullSizeSrc(cropping)} name={label} busy={cropBusy} error={cropError} onCancel={() => setCropping(null)} onSave={saveCrop} />}
       {problems.map((p) => (
         <span key={p} className="text-xs text-rose-700">
           {p}
