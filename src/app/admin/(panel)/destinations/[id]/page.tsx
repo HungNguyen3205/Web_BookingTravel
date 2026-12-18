@@ -39,7 +39,7 @@ export default async function DestinationEdit({ params, searchParams }: PageProp
       </div>
       {sp.deleted && <Alert tone="green">Đã xóa địa danh.</Alert>}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(260px,340px)_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card title="Ảnh nghệ thuật (trang chủ & đầu trang)">
           <div className="p-5">
             <PhotoSlot target="art" id={id} src={src(artId)} label={dest.nameVi} />
@@ -54,8 +54,8 @@ export default async function DestinationEdit({ params, searchParams }: PageProp
             </p>
           </div>
         </Card>
-        <DestinationForm values={text} artHasTitle={artHasTitle} active={active} sortOrder={sortOrder} />
       </div>
+      <DestinationForm values={text} artHasTitle={artHasTitle} active={active} sortOrder={sortOrder} />
 
       <h2 className="mt-4 text-xl font-semibold text-ink">Các địa danh trên hành trình ({spots.length})</h2>
       {spots.map((s, i) => {
