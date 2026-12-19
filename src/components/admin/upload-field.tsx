@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { imgPath } from "@/lib/media-url";
 import { fullSizeSrc, ImageEditor, uploadEdited } from "./image-editor";
 import { LibraryPickerButton } from "./media-library";
@@ -19,6 +19,8 @@ export function UploadField({
   label,
   library,
   compact = false,
+  stacked = false,
+  overlay,
 }: {
   kind: "image" | "video";
   name?: string;
@@ -29,6 +31,10 @@ export function UploadField({
   /** image files in /public/images that can be picked instead of uploading */
   library?: string[];
   compact?: boolean;
+  /** large photo on top, controls below: for the photo column of a "text left, photo right" form */
+  stacked?: boolean;
+  /** text laid over the large photo, as on the website (stacked only) */
+  overlay?: ReactNode;
 }) {
   const file = useRef<HTMLInputElement>(null);
   const [url, setUrl] = useState("");
@@ -81,9 +87,34 @@ export function UploadField({
   }
 
   const src = value ? imgPath(value) : "";
-  const box = compact ? "h-20 w-28" : kind === "video" ? "h-48 w-28" : "h-28 w-40";
+  const box = stacked ? "relative aspect-video w-full" : compact ? "h-20 w-28" : kind === "video" ? "h-48 w-28" : "h-28 w-40";
+  const otherSources = (
+    <>
+      {kind === "image" && (
+        <div className="flex gap-2">
+          <Input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…hoặc dán link ảnh (web, Google Drive)" aria-label="Link ảnh" />
+          <Button type="button" variant="ghost" disabled={busy || !url.trim()} onClick={() => send(null, url.trim())}>
+            Lấy
+          </Button>
+        </div>
+      )}
+      {kind === "image" && library && library.length > 0 && (
+        <Select value={library.includes(value) ? value : ""} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="Ảnh có sẵn">
+          <option value="">…hoặc chọn ảnh có sẵn trên website</option>
+          {library.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </Select>
+      )}
+      <p className="text-xs text-muted">
+        {kind === "video" ? "MP4 dọc 9:16, tối đa 60 MB. Video dài: đăng YouTube / Facebook rồi dán link bên dưới." : "JPG, PNG, WebP — tối đa 25 MB, website tự nén và cắt cỡ."}
+      </p>
+    </>
+  );
   return (
-    <div className="flex flex-wrap items-start gap-4">
+    <div className={stacked ? "flex flex-col gap-3" : "flex flex-wrap items-start gap-4"}>
       {name && <input type="hidden" name={name} value={value} />}
       <div className={`${box} shrink-0 overflow-hidden rounded-2xl border border-line bg-ivory`}>
         {!src ? (
@@ -94,8 +125,11 @@ export function UploadField({
           // eslint-disable-next-line @next/next/no-img-element -- admin preview; may be a database photo
           <img src={src} alt="" className="h-full w-full object-cover" />
         )}
+        {stacked && src && overlay && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-4 pt-14 text-white">{overlay}</div>
+        )}
       </div>
-      <div className="flex min-w-56 flex-1 flex-col gap-2">
+      <div className={stacked ? "flex flex-col gap-2" : "flex min-w-56 flex-1 flex-col gap-2"}>
         <input
           ref={file}
           type="file"
@@ -108,7 +142,7 @@ export function UploadField({
             else send(f, "");
           }}
         />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`flex flex-wrap items-center ${stacked ? "gap-1.5 [&>button]:px-2.5" : "gap-2"}`}>
           <Button type="button" variant="secondary" disabled={busy} onClick={() => file.current?.click()}>
             {busy ? "Đang tải lên…" : kind === "video" ? (value ? "Đổi video" : "⬆ Tải video lên") : value ? "Đổi ảnh" : "⬆ Tải ảnh lên"}
           </Button>
@@ -124,27 +158,14 @@ export function UploadField({
             </Button>
           )}
         </div>
-        {kind === "image" && (
-          <div className="flex gap-2">
-            <Input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="…hoặc dán link ảnh (web, Google Drive)" aria-label="Link ảnh" />
-            <Button type="button" variant="ghost" disabled={busy || !url.trim()} onClick={() => send(null, url.trim())}>
-              Lấy
-            </Button>
-          </div>
+        {stacked ? (
+          <details>
+            <summary className="cursor-pointer select-none text-xs text-muted hover:text-ink">Dán link hoặc chọn ảnh có sẵn</summary>
+            <div className="mt-2 flex flex-col gap-2">{otherSources}</div>
+          </details>
+        ) : (
+          otherSources
         )}
-        {kind === "image" && library && library.length > 0 && (
-          <Select value={library.includes(value) ? value : ""} onChange={(e) => e.target.value && onChange(e.target.value)} aria-label="Ảnh có sẵn">
-            <option value="">…hoặc chọn ảnh có sẵn trên website</option>
-            {library.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </Select>
-        )}
-        <p className="text-xs text-muted">
-          {kind === "video" ? "MP4 dọc 9:16, tối đa 60 MB. Video dài: đăng YouTube / Facebook rồi dán link bên dưới." : "JPG, PNG, WebP — tối đa 25 MB, website tự nén và cắt cỡ."}
-        </p>
         {error && <p className="text-xs text-rose-700">{error}</p>}
       </div>
       {editing && (
