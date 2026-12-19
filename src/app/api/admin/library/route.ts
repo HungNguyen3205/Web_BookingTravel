@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+import { ABOUT_PHOTOS_TAG } from "@/lib/about-photos";
 import { AuthError, audit, getCurrentUser, type CurrentUser } from "@/lib/auth/dal";
 import { can } from "@/lib/auth/permissions";
 import { addTags, deleteItems, listLibrary, removeTags, updateItem, usageOf, type LibraryKind } from "@/lib/admin/library";
@@ -78,6 +80,7 @@ export async function PATCH(request: Request) {
     if (Array.isArray(add)) await addTags(kind, ids, add);
     if (Array.isArray(remove)) await removeTags(kind, ids, remove);
   }
+  revalidateTag(ABOUT_PHOTOS_TAG, { expire: 0 }); // home page collage, chosen by tag
   await audit(u.id, "update", "library", items.length === 1 ? items[0].id : null, { count: items.length, name, tags, addTags: add, removeTags: remove });
   return Response.json({ ok: true });
 }
@@ -103,6 +106,7 @@ export async function DELETE(request: Request) {
   }
   await deleteItems("image", byKind(items, "image"));
   await deleteItems("video", byKind(items, "video"));
+  revalidateTag(ABOUT_PHOTOS_TAG, { expire: 0 });
   await audit(u.id, "delete", "library", items.length === 1 ? items[0].id : null, { items });
   return Response.json({ ok: true, deleted: items.length });
 }

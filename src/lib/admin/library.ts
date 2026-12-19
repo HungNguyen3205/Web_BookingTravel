@@ -1,8 +1,8 @@
 import "server-only";
-import { desc, eq, ilike, inArray, or, sql, type AnyColumn } from "drizzle-orm";
+import { and, arrayContains, desc, eq, ilike, inArray, or, sql, type AnyColumn } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { dropCached } from "@/lib/media-cache";
-import { normalizeTags } from "@/lib/library-tags";
+import { HOME_ABOUT_TAG, normalizeTags } from "@/lib/library-tags";
 
 /**
  * Admin → Kho ảnh & video: every photo (table media) and uploaded clip (table video_files) in one list.
@@ -153,7 +153,7 @@ export async function usageOf(id: string): Promise<string[]> {
   const like = `%/media/${id}/%`;
   const has = (...cols: AnyColumn[]) => or(...cols.map((c) => ilike(c, like)));
   const s = schema;
-  const [tours, days, clips, posts, gallery, arts, spots, blocks] = await Promise.all([
+  const [tours, days, clips, posts, gallery, arts, spots, blocks, home] = await Promise.all([
     db.select({ name: s.services.nameVi }).from(s.services).where(has(s.services.image)),
     db
       .select({ name: s.services.nameVi, day: s.itineraryDays.dayNumber })
@@ -176,6 +176,7 @@ export async function usageOf(id: string): Promise<string[]> {
       .innerJoin(s.destinations, eq(s.destinations.id, s.destinationSpots.destinationId))
       .where(eq(s.destinationSpots.mediaId, id)),
     db.select({ name: s.contentBlocks.title }).from(s.contentBlocks).where(has(s.contentBlocks.body, s.contentBlocks.bodyVi)),
+    db.select({ id: s.media.id }).from(s.media).where(and(eq(s.media.id, id), arrayContains(s.media.tags, [HOME_ABOUT_TAG]))),
   ]);
   return [
     ...tours.map((r) => `Tour: ${r.name}`),
@@ -186,6 +187,7 @@ export async function usageOf(id: string): Promise<string[]> {
     ...arts.map((r) => `Ảnh bìa điểm đến: ${r.name}`),
     ...spots.map((r) => `Điểm đến ${r.dest}: ${r.name}`),
     ...blocks.map((r) => `Nội dung web: ${r.name}`),
+    ...(home.length ? [`Trang chủ, mục giới thiệu (thẻ “${HOME_ABOUT_TAG}”)`] : []),
   ];
 }
 

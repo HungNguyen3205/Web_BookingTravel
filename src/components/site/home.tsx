@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { todayInVietnam } from "@/lib/booking";
 import { getCatalog } from "@/lib/catalog";
 import { getDestination } from "@/lib/destinations";
+import { getAboutCollage } from "@/lib/about-photos";
 import { getGuideViews, type GuideView } from "@/lib/guides";
 import { getVideos } from "@/lib/video-data";
 import type { MediaRef } from "@/lib/media-url";
@@ -118,6 +119,7 @@ export async function Home({ locale }: { locale: Locale }) {
   });
   const mosaic = MOSAIC.map(([guide, index]) => stopPhoto(guides, guide, index)).filter((m): m is { photo: MediaRef; name: string } => m != null);
   const aboutSmall = stopPhoto(guides, "hoi-an", 0);
+  const collage = await getAboutCollage(locale, t("Mr. Lam with guests in Da Nang", "Anh Lâm cùng du khách tại Đà Nẵng", "다낭에서 손님들과 함께한 람 팀장"));
   const placesBg = stopPhoto(guides, "da-nang", 4);
 
   return (
@@ -158,28 +160,48 @@ export async function Home({ locale }: { locale: Locale }) {
       <section className="gd-sec" id="about">
         <div className="gd-wrap">
           <div className="gd-about">
-            <div className="gd-about-media">
-              <div className="gd-img-a">
-                <Image
-                  src="/images/team/mr-lam-airport.webp"
-                  alt={t("Mr. Lam, team leader of Da Nang Driver-Guide", "Anh Lâm, Team Leader Da Nang Driver-Guide", "다낭 드라이버 가이드 팀장 람")}
-                  fill
-                  sizes="(max-width: 1020px) 80vw, 480px"
-                  style={{ objectFit: "cover", objectPosition: "center 30%" }}
-                />
+            {collage ? (
+              <div className="gd-about-collage">
+                <div className="is-tall">
+                  <GuidePhoto photo={collage.tall} sizes="(max-width: 1020px) 42vw, 270px" className="gd-fill" />
+                </div>
+                {collage.small.map((p) => (
+                  <div key={p.id}>
+                    <GuidePhoto photo={p} sizes="(max-width: 1020px) 54vw, 340px" className="gd-fill" />
+                  </div>
+                ))}
+                <div className="is-big">
+                  <GuidePhoto photo={collage.big} sizes="(max-width: 1020px) 92vw, 610px" className="gd-fill" />
+                </div>
+                <span className="gd-about-badge">
+                  <b>{YEARS_EXPERIENCE}+</b>
+                  <span>{t("Years on these roads", "Năm kinh nghiệm", "년 경력")}</span>
+                </span>
               </div>
-              <div className="gd-img-b">
-                {aboutSmall ? (
-                  <GuidePhoto photo={aboutSmall.photo} sizes="(max-width: 1020px) 40vw, 260px" className="gd-fill" />
-                ) : (
-                  <Image src="/images/places/hoi-an-2.jpg" alt={t("Hoi An Ancient Town", "Phố cổ Hội An", "호이안 올드타운")} fill sizes="(max-width: 1020px) 40vw, 260px" />
-                )}
+            ) : (
+              <div className="gd-about-media">
+                <div className="gd-img-a">
+                  <Image
+                    src="/images/team/mr-lam-airport.webp"
+                    alt={t("Mr. Lam, team leader of Da Nang Driver-Guide", "Anh Lâm, Team Leader Da Nang Driver-Guide", "다낭 드라이버 가이드 팀장 람")}
+                    fill
+                    sizes="(max-width: 1020px) 80vw, 480px"
+                    style={{ objectFit: "cover", objectPosition: "center 30%" }}
+                  />
+                </div>
+                <div className="gd-img-b">
+                  {aboutSmall ? (
+                    <GuidePhoto photo={aboutSmall.photo} sizes="(max-width: 1020px) 40vw, 260px" className="gd-fill" />
+                  ) : (
+                    <Image src="/images/places/hoi-an-2.jpg" alt={t("Hoi An Ancient Town", "Phố cổ Hội An", "호이안 올드타운")} fill sizes="(max-width: 1020px) 40vw, 260px" />
+                  )}
+                </div>
+                <span className="gd-about-badge">
+                  <b>{YEARS_EXPERIENCE}+</b>
+                  <span>{t("Years on these roads", "Năm kinh nghiệm", "년 경력")}</span>
+                </span>
               </div>
-              <span className="gd-about-badge">
-                <b>{YEARS_EXPERIENCE}+</b>
-                <span>{t("Years on these roads", "Năm kinh nghiệm", "년 경력")}</span>
-              </span>
-            </div>
+            )}
             <div>
               <p className="gd-kicker">{t("About Da Nang Private Driver-Guide", "Về Da Nang Private Driver-Guide", "Da Nang Private Driver-Guide 소개")}</p>
               <h2 className="gd-title">

@@ -147,6 +147,13 @@ html[lang=ko] .gd-door h3{text-transform:none}
 .gd-about-media .gd-img-a{position:absolute;inset:0 18% 12% 0;overflow:hidden;border-radius:var(--gd-r)}
 .gd-about-media .gd-img-b{position:absolute;right:0;bottom:0;width:48%;aspect-ratio:3/4;overflow:hidden;border:10px solid var(--gd-paper);border-radius:var(--gd-r);box-shadow:var(--gd-shadow)}
 .gd-about-media img{object-fit:cover}
+/* four guest photos: tall + two 16:9 beside it, one 16:9 across. 44:56 makes the tall frame 0.7, the photo's own shape */
+.gd-about-collage{position:relative;display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:10px}
+.gd-about-collage>div{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:var(--gd-r)}
+.gd-about-collage>.is-tall{grid-row:span 2;aspect-ratio:auto}
+.gd-about-collage>.is-big{grid-column:1/-1}
+.gd-about-collage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gd-about-collage .gd-about-badge{top:-22px;bottom:auto}
 .gd-about-badge{position:absolute;left:-18px;bottom:22%;z-index:2;display:flex;flex-direction:column;gap:4px;padding:22px 26px;background:var(--gd-navy);color:#fff;border-radius:var(--gd-r);box-shadow:var(--gd-shadow)}
 .gd-about-badge b{font:500 46px/1 var(--gd-serif);color:var(--gd-gold-2)}
 .gd-about-badge span{font-size:11px;letter-spacing:.24em;text-transform:uppercase;opacity:.8}
@@ -577,6 +584,10 @@ html[lang=ko] .gd-block>h2{text-transform:none}
  .gd-cards{grid-template-columns:repeat(2,1fr)}
  .gd-about{grid-template-columns:1fr}
  .gd-about-media{max-width:560px}
+ .gd-about-collage{max-width:680px}
+ .gd-about-collage .gd-about-badge{left:-8px;padding:14px 16px}
+ .gd-about-collage .gd-about-badge b{font-size:32px}
+ .gd-about-collage .gd-about-badge span{font-size:9px;letter-spacing:.14em}
  .gd-services{grid-template-columns:repeat(2,1fr)}
  .gd-why{grid-template-columns:repeat(2,1fr)}
  .gd-consult{grid-template-columns:1fr}
