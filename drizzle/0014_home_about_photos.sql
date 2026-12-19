@@ -1,0 +1,1 @@
+ALTER TABLE "site_settings" ADD COLUMN "about_photos" text[] DEFAULT '{}'::text[] NOT NULL;

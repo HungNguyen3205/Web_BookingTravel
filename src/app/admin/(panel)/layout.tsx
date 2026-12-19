@@ -14,6 +14,7 @@ const NAV: (NavItem & { module: Module })[] = [
   { href: "/admin/finance", label: "Tài chính", icon: "wallet", module: "expenses", group: "more" },
   { href: "/admin/pricing", label: "Bảng giá", icon: "tag", module: "pricing", group: "more" },
   { href: "/admin/destinations", label: "Điểm đến", icon: "map", module: "content", group: "more" },
+  { href: "/admin/home-photos", label: "Ảnh trang chủ", icon: "home", module: "content", group: "more" },
   { href: "/admin/library", label: "Kho ảnh & video", icon: "image", module: "content", group: "more" },
   { href: "/admin/videos", label: "Video", icon: "film", module: "content", group: "more" },
   { href: "/admin/blog", label: "Blog", icon: "pen", module: "content", group: "more" },

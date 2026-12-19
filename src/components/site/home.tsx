@@ -165,8 +165,8 @@ export async function Home({ locale }: { locale: Locale }) {
                 <div className="is-tall">
                   <GuidePhoto photo={collage.tall} sizes="(max-width: 1020px) 42vw, 270px" className="gd-fill" />
                 </div>
-                {collage.small.map((p) => (
-                  <div key={p.id}>
+                {collage.small.map((p, i) => (
+                  <div key={i}>
                     <GuidePhoto photo={p} sizes="(max-width: 1020px) 54vw, 340px" className="gd-fill" />
                   </div>
                 ))}

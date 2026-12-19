@@ -80,6 +80,8 @@ export const siteSettings = pgTable("site_settings", {
   heroVi: text("hero_vi").notNull(),
   description: text("description").notNull(),
   descriptionVi: text("description_vi").notNull(),
+  /** home page "about" collage: four media ids in frame order, or empty (Admin → Ảnh trang chủ) */
+  aboutPhotos: text("about_photos").array().notNull().default(sql`'{}'::text[]`),
   updatedAt: timestamps.updatedAt,
 });
 

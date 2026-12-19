@@ -80,7 +80,7 @@ export async function PATCH(request: Request) {
     if (Array.isArray(add)) await addTags(kind, ids, add);
     if (Array.isArray(remove)) await removeTags(kind, ids, remove);
   }
-  revalidateTag(ABOUT_PHOTOS_TAG, { expire: 0 }); // home page collage, chosen by tag
+  revalidateTag(ABOUT_PHOTOS_TAG, { expire: 0 }); // alt texts of the home page collage
   await audit(u.id, "update", "library", items.length === 1 ? items[0].id : null, { count: items.length, name, tags, addTags: add, removeTags: remove });
   return Response.json({ ok: true });
 }

@@ -1,20 +1,25 @@
-import { arrayContains, desc } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/db";
 import { pick, type Locale } from "./i18n";
-import { HOME_ABOUT_TAG } from "./library-tags";
 import type { MediaRef } from "./media-url";
 
 export const ABOUT_PHOTOS_TAG = "about-photos";
 
-/** The collage has exactly four frames: one tall, two small wide ones beside it, one big wide one below. */
-const FRAMES = 4;
+/** Frames of the home page "about" collage, in the order site_settings.about_photos stores them. */
+export const ABOUT_FRAMES = 4;
 
-/** Metadata of the newest four photos labelled HOME_ABOUT_TAG in Admin → Kho ảnh & video, in upload order. */
-async function getAboutPhotos() {
+/**
+ * The photos chosen in Admin → Ảnh trang chủ, in frame order: tall, small top, small bottom, big.
+ * Empty when a frame has no photo (none chosen yet, or one was deleted from the library).
+ */
+export async function getAboutPhotos() {
   "use cache";
   cacheLife("hours");
   cacheTag(ABOUT_PHOTOS_TAG);
+  const [row] = await db.select({ ids: schema.siteSettings.aboutPhotos }).from(schema.siteSettings).where(eq(schema.siteSettings.id, "site"));
+  const ids = row?.ids ?? [];
+  if (ids.length !== ABOUT_FRAMES) return [];
   const m = schema.media;
   const rows = await db
     .select({
@@ -30,20 +35,15 @@ async function getAboutPhotos() {
       credit: m.credit,
     })
     .from(m)
-    .where(arrayContains(m.tags, [HOME_ABOUT_TAG]))
-    .orderBy(desc(m.createdAt))
-    .limit(FRAMES);
-  return rows.reverse();
+    .where(inArray(m.id, ids));
+  const photos = ids.flatMap((id) => rows.find((r) => r.id === id) ?? []);
+  return photos.length === ABOUT_FRAMES ? photos : [];
 }
 
-/**
- * Photos for the home page "about" collage: the first upright photo takes the tall frame, the last of the
- * others the big one. Null until four photos carry the tag.
- */
+/** The collage in the visitor's language, or null: the home page then keeps its built-in two-photo layout. */
 export async function getAboutCollage(locale: Locale, fallbackAlt: string): Promise<{ tall: MediaRef; small: MediaRef[]; big: MediaRef } | null> {
   const photos = (await getAboutPhotos()).map(({ altVi, altKo, ...p }) => ({ ...p, alt: pick(locale, p.alt, altVi, altKo) || fallbackAlt }));
-  if (photos.length < FRAMES) return null;
-  const tall = photos.find((p) => p.height > p.width) ?? photos[0];
-  const rest = photos.filter((p) => p !== tall);
-  return { tall, small: rest.slice(0, 2), big: rest[2] };
+  if (!photos.length) return null;
+  const [tall, top, bottom, big] = photos;
+  return { tall, small: [top, bottom], big };
 }

@@ -99,6 +99,13 @@
       "when": 1797241096055,
       "tag": "0013_korean_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797689070952,
+      "tag": "0014_home_about_photos",
+      "breakpoints": true
     }
   ]
 }

@@ -1,10 +1,8 @@
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { revalidateTag } from "next/cache";
 import { db, schema } from "@/db";
 import { AuthError, audit, getCurrentUser } from "@/lib/auth/dal";
 import { can } from "@/lib/auth/permissions";
-import { ABOUT_PHOTOS_TAG } from "@/lib/about-photos";
 import { addTags } from "@/lib/admin/library";
 import { downloadImage, MAX_UPLOAD_BYTES, saveMedia } from "@/lib/media";
 import { normalizeTags } from "@/lib/library-tags";
@@ -86,7 +84,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "File này không đọc được như một ảnh (hỗ trợ JPG, PNG, WebP, AVIF)." }, { status: 400 });
   }
   await addTags("image", [id], orig ? [...orig.tags, ...normalizeTags(tags)] : tags);
-  revalidateTag(ABOUT_PHOTOS_TAG, { expire: 0 }); // home page collage, chosen by tag
   await audit(user!.id, "upload", "media", id, { source: orig ? `edited:${from}` : source });
   return Response.json({ ok: true, path: `/media/${id}/${slug}.webp`, kind: "image", id });
 }

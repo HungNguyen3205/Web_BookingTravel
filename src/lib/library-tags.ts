@@ -5,9 +5,6 @@
 export const MAX_TAGS = 20;
 const MAX_TAG_LENGTH = 40;
 
-/** Photos with this tag fill the "about" collage on the home page (newest four, see lib/about-photos.ts). */
-export const HOME_ABOUT_TAG = "trang chủ";
-
 export function normalizeTags(input: string | readonly string[] | null | undefined): string[] {
   const parts = typeof input === "string" ? input.split(/[,;\n]/) : (input ?? []);
   const out: string[] = [];
