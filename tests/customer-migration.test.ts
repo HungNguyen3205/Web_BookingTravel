@@ -74,7 +74,9 @@ test("fresh setup seeds the full catalog and repeated seed preserves admin edits
     await run("seed");
     const first = new PGlite(dir);
     try {
-      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM services")).rows[0].count, 16);
+      // 16 seeded products + the day tours added by migrations (0009 flyer tours, 0015 join-in daily tours)
+      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM services")).rows[0].count, 35);
+      assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM services WHERE join_tour")).rows[0].count > 4, true);
       assert.equal((await first.query<{ count: number }>("SELECT count(*)::int FROM itinerary_days")).rows[0].count, 47);
       await first.exec("UPDATE services SET featured = false, name = 'Custom tour name' WHERE id = '6-day'; DELETE FROM itinerary_days WHERE service_id = '6-day' AND day_number = 6");
     } finally { await first.close(); }

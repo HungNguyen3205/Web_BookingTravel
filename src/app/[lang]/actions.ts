@@ -12,6 +12,7 @@ import {
   type BookingError,
 } from "@/lib/booking";
 import { notifyNewRequest } from "@/lib/notify";
+import { formatLabelVi, isTourFormat } from "@/lib/tour-formats";
 
 export type BookingState =
   | { status: "idle" }
@@ -103,8 +104,10 @@ export async function submitCallback(_prev: CallbackState, form: FormData): Prom
 
   const rawTopic = String(form.get("topic") ?? "");
   const tour = String(form.get("tour") ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+  const rawFormat = form.get("format");
+  const format = isTourFormat(rawFormat) ? formatLabelVi(rawFormat) : null;
   const topic = tour
-    ? `Tour: ${tour}`
+    ? `Tour: ${tour}${format ? ` · Hình thức: ${format}` : ""}`
     : (CALLBACK_TOPICS as readonly string[]).includes(rawTopic)
       ? TOPIC_LABEL[rawTopic as keyof typeof TOPIC_LABEL]
       : null;

@@ -44,7 +44,7 @@ export function GdPageHero({
         {tags && <div className="gd-phero-tags">{tags}</div>}
         {kicker && <p className="gd-kicker is-light">{kicker}</p>}
         <h1>{title}</h1>
-        {lead && <p className="gd-phero-lead">{lead}</p>}
+        {lead && <div className="gd-phero-lead">{lead}</div>}
         {children}
       </div>
     </section>

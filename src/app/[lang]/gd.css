@@ -2693,3 +2693,30 @@ body:has(.cw-sec.is-hero) .travel-concierge{display:none}
 .gd-footer .g-star-base{fill:rgba(255,255,255,.16)}
 .gd-footer .g-review-note{min-height:0;max-width:none;margin:2px 0 0;font-size:12.5px;line-height:1.4;color:#8f9bae}
 .gd-footer .g-review-bubble{width:24px;height:24px;margin-left:-12px;font-size:12px}
+
+/* ---------- tour formats: private car + guide · join-in daily tour (tour ghép) · group tour ---------- */
+.gd-formats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px;margin:0 0 28px}
+.gd-format{position:relative;display:flex;gap:14px;padding:20px 20px 18px;background:var(--gd-paper);border:1px solid var(--gd-line);border-radius:var(--gd-r);color:var(--gd-ink);text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s var(--gd-ease)}
+.gd-format-ico{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--gd-navy);color:var(--gd-gold-2)}
+.gd-format-ico .ico{width:20px;height:20px}
+.gd-format.is-join .gd-format-ico{background:var(--gd-foil);color:var(--gd-navy)}
+.gd-format-text{display:grid;gap:4px;min-width:0}
+.gd-format-text b{font:500 18px/1.25 var(--gd-serif);color:var(--gd-navy)}
+.gd-format-text small{font:600 11px/1.3 var(--gd-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gd-gold)}
+.gd-format-text>span:not(.gd-format-points){margin-top:4px;color:var(--gd-muted);font-size:14px;line-height:1.65}
+.gd-format-points{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gd-format-points i{font-style:normal;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--gd-ivory);color:var(--gd-navy)}
+.gd-rail-format{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--gd-ivory);font-size:13.5px;color:var(--gd-navy)}
+.gd-rail-format .ico{width:16px;height:16px;color:var(--gd-gold)}
+.gd-rail-format span{margin-left:auto;font-size:12.5px;color:var(--gd-muted)}
+.gd-format-btn{justify-self:start;margin-top:12px;height:42px;font-size:13.5px}
+@media (max-width:720px){.gd-format{padding:16px}.gd-format-text b{font-size:17px}}
+.gd-format-points i{line-height:1.3}
+/* /join-tours: four booking steps */
+.gd-join-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.gd-join-steps li{display:grid;gap:8px;align-content:start;padding:22px 20px;background:#fff;border:1px solid var(--gd-line);border-radius:var(--gd-r)}
+.gd-join-steps span{font:500 28px/1 var(--gd-serif);color:var(--gd-gold)}
+.gd-join-steps b{font:500 18px/1.3 var(--gd-serif);color:var(--gd-navy)}
+.gd-join-steps p{margin:0;color:var(--gd-muted);font-size:14px;line-height:1.65}
+@media (max-width:900px){.gd-join-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.gd-join-steps{grid-template-columns:1fr}}

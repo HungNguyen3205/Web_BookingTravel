@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
 import { ADDRESS, contactLinks, FACEBOOK_URL, GOOGLE_MAPS_URL, href, marketFor, type Channel } from "@/lib/market";
-import { categoryLabels } from "@/lib/tour-catalog";
+import { categoryLabels, joinLabel } from "@/lib/tour-catalog";
 import { TravelConcierge } from "../travel-concierge";
 import { BrandQr } from "../brand-qr";
 import { GoogleReview } from "../google-review";
@@ -43,9 +43,9 @@ export async function GdFooter({ locale }: { locale: Locale }) {
               </span>
               <p>
                 {t(
-                  "Private driver & local guide in Da Nang, Hoi An and Hue. Private trips only — no deposit, pay on the last day.",
-                  "Tài xế riêng kiêm hướng dẫn viên tại Đà Nẵng, Hội An và Huế. Chỉ đi riêng — không cọc, thanh toán ngày cuối.",
-                  "다낭 · 호이안 · 후에 프라이빗 기사 겸 현지 가이드. 100% 단독 여행 — 선금 없이 마지막 날 결제.",
+                  "Private driver & local guide in Da Nang, Hoi An and Hue. Private car + guide, join-in daily tours or group tours.",
+                  "Tài xế riêng kiêm hướng dẫn viên tại Đà Nẵng, Hội An và Huế. Xe riêng + HDV, tour ghép hằng ngày hoặc tour đoàn.",
+                  "다낭 · 호이안 · 후에 프라이빗 기사 겸 현지 가이드. 전용 차량 + 가이드, 매일 조인 투어, 단체 투어.",
                 )}
               </p>
               <p>{ADDRESS}</p>
@@ -55,6 +55,7 @@ export async function GdFooter({ locale }: { locale: Locale }) {
               <Link href={tours}>{t("All tours", "Tất cả tour", "전체 투어")}</Link>
               <Link href={`${tours}?cat=multi`}>{categoryLabels.multi[locale]}</Link>
               <Link href={`${tours}?cat=day`}>{categoryLabels.day[locale]}</Link>
+              <Link href={href(locale, "joinTours")}>{joinLabel[locale]}</Link>
               <GoogleReview locale={locale} />
             </div>
             <div>

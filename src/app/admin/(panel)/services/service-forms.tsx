@@ -24,6 +24,7 @@ export type ServiceValues = {
   price: number | null;
   active: boolean;
   featured: boolean;
+  joinTour: boolean;
   sortOrder: number;
 };
 
@@ -77,6 +78,10 @@ export function ServiceForm({ values, images }: { values: ServiceValues; images:
                 <label className="flex items-center gap-2 self-center text-sm" title="Gắn thẻ vàng và đưa vào hàng “Tour bán chạy” (trang chủ hiện 2 tour đầu)">
                   <input type="checkbox" name="featured" defaultChecked={values.featured} className="h-4 w-4 accent-[#0b1e3a]" />
                   <b>Best seller</b>
+                </label>
+                <label className="flex items-center gap-2 self-center text-sm" title="Tour có chạy ghép khách lẻ hằng ngày: tour hiện trên trang “Tour ghép” của website (trang tour thường vẫn là xe riêng + HDV).">
+                  <input type="checkbox" name="joinTour" defaultChecked={values.joinTour} className="h-4 w-4 accent-[#0b1e3a]" />
+                  <b>Có tour ghép</b>
                 </label>
                 <More
                   columns={3}

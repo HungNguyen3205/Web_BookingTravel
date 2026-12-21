@@ -7,7 +7,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { BRAND, LOCALE_COOKIE, localeNames, locales, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { SERVICE_SLUGS, serviceNav } from "@/lib/service-nav";
-import { nightsLabel } from "@/lib/tour-categories";
+import { joinLabel, nightsLabel } from "@/lib/tour-categories";
 
 type Item = { to: string; label: string; note?: string };
 
@@ -113,8 +113,9 @@ export function Header({ locale }: { locale: Locale }) {
     note: serviceNav[slug].short[locale],
   }));
   const allServices: Item = { to: href(locale, "services"), label: t("All services", "Xem tất cả dịch vụ", "전체 서비스 보기") };
-  // Tours menu: by length, like the /tours chips (?cat=day, ?days=N).
+  // Tours menu: the join-in daily tours (tour ghép), then by length, like the /tours chips (?cat=join|day, ?days=N).
   const tourItems: Item[] = [
+    { to: href(locale, "joinTours"), label: joinLabel[locale], note: t("Daily departures, from 1 guest", "Khởi hành hằng ngày, chỉ từ 1 khách", "매일 출발, 1인부터") },
     { to: `${tours}?cat=day`, label: t("Day tours", "Tour trong ngày", "데이 투어"), note: t("Ba Na, Hue, Hoi An, My Son…", "Bà Nà, Huế, Hội An, Mỹ Sơn…", "바나힐, 후에, 호이안, 미선…") },
     ...[2, 3, 4, 5, 6].map((d) => ({
       to: `${tours}?days=${d}`,
@@ -128,7 +129,7 @@ export function Header({ locale }: { locale: Locale }) {
   ];
 
   const labels = {
-    tours: t("Private tours", "Tour riêng", "프라이빗 투어"),
+    tours: t("Tours", "Tour", "투어"),
     destinations: t("Destinations", "Điểm đến", "여행지"),
     services: t("Services", "Dịch vụ", "서비스"),
     about: t("About us", "Về chúng tôi", "회사 소개"),

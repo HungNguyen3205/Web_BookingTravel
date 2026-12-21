@@ -18,6 +18,7 @@ import { contactLinks, href, marketFor, YEARS_EXPERIENCE } from "@/lib/market";
 import { asLocale, pageMeta, tourJsonLd } from "@/lib/seo";
 import { categoryLabels, contactPrice, toCardData } from "@/lib/tour-catalog";
 import { tourDetails } from "@/lib/tour-details";
+import { joinLabel } from "@/lib/tour-categories";
 import { programText } from "@/lib/tour-program";
 import { l3, viewDays, viewService, viewServices } from "@/lib/views";
 
@@ -31,16 +32,17 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[id]
   return pageMeta(lang, `/tours/${id}`, s.name, s.description, s.image);
 }
 
-export default function Page({ params }: PageProps<"/[lang]/tours/[id]">) {
+export default function Page({ params, searchParams }: PageProps<"/[lang]/tours/[id]">) {
   return (
     <Suspense fallback={<div className="shell-fallback" />}>
-      <TourPage params={params} />
+      <TourPage params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["params"] }) {
+async function TourPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours/[id]">, "params" | "searchParams">) {
   const { lang, id } = await params;
+  const { format: rawFormat } = await searchParams;
   if (!isLocale(lang)) notFound();
   await connection();
   const catalog = await getCatalog();
@@ -65,6 +67,9 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const photos = (program?.photos ?? []).filter(present);
   const minGuests = program?.minGuests ?? null;
   const multiDay = card.category === "multi";
+  // Two separate places (owner, 2026-12-21): a tour page is the private car + guide programme; opened from the
+  // "Tour ghép" page (/join-tours, ?format=join) the same tour is shown and requested as a join-in daily tour — no picker.
+  const join = rawFormat === "join" && row.joinTour && s.type === "tour";
   // a photo appears once per page: the cover and the album first, then itinerary photos, similar tours and the
   // closing banner each skip one already shown (guests noticed the same pictures over and over)
   const shown = new Set<string>([s.image, ...photos, ...(flyer ? [flyer] : [])]);
@@ -78,12 +83,13 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
       : (detail?.stops ?? []).map((stop) => ({ name: l3(locale, stop.name), text: l3(locale, stop.text), image: undefined as string | undefined, nameSource: null, textSource: null }))
   ).map((stop) => ({ ...stop, image: showOnce(stop.image) }));
   const matchesCustomerCopy = customer != null && s.name === l3(locale, customer.name) && s.description === l3(locale, customer.description);
-  const overview = detail && (!customer || matchesCustomerCopy) ? l3(locale, detail.overview) : s.description;
+  // the long overview copy describes the private car, so a join-in tour shows its short description instead
+  const overview = detail && !join && (!customer || matchesCustomerCopy) ? l3(locale, detail.overview) : s.description;
   const includesNote = matchesCustomerCopy && customer.includesNote ? l3(locale, customer.includesNote) : null;
   const whyChoose = matchesCustomerCopy && !plan ? customer.whyChoose : [];
   const storyQuote = matchesCustomerCopy ? customer.quote : null;
   // similar tours: same category first, starting after this tour in the list so each tour suggests different ones
-  const sameType = viewServices(locale, catalog.services).filter((o) => o.type === s.type);
+  const sameType = viewServices(locale, catalog.services).filter((o) => o.type === s.type && (!join || o.joinTour));
   const at = sameType.findIndex((o) => o.id === id);
   const others = [...sameType.slice(at + 1), ...sameType.slice(0, Math.max(at, 0))].map((o) => toCardData(locale, o));
   const related: typeof others = [];
@@ -93,19 +99,22 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   }
   const ctaImage = ctaPhotos.find((p) => !shown.has(p));
   const links = contactLinks(catalog.settings);
-  const consult = `${href(locale, "consult")}?tour=${encodeURIComponent(id)}`;
+  const consult = `${href(locale, "consult")}?tour=${encodeURIComponent(id)}${join ? "&format=join" : ""}`;
   const chat = marketFor(locale).channels.find((c) => c !== "phone") ?? "whatsapp";
-  const message = `${s.name} (${s.duration})\n${t(
-    "Hello Mr. Lam, I would like an itinerary and quotation for this private tour.",
+  const message = `${s.name} (${s.duration})${join ? ` · ${joinLabel[locale]}` : ""}\n${t(
+    "Hello Mr. Lam, I would like an itinerary and quotation for this tour.",
     "Chào anh Lâm, tôi muốn nhận lịch trình và báo giá cho hành trình này.",
-    "안녕하세요 람 기사님, 이 프라이빗 투어 일정과 견적을 문의드립니다.",
+    "안녕하세요 람 기사님, 이 투어 일정과 견적을 문의드립니다.",
   )}`;
   const chatHref = chat === "whatsapp" ? `${links.whatsapp}?text=${encodeURIComponent(message)}` : links.zalo;
 
   const facts: [string, string][] = [
     [t("Duration", "Thời lượng", "소요 시간"), s.duration],
-    [t("Format", "Hình thức", "형태"), t("100% private", "100% đi riêng", "100% 단독")],
-    [t("Vehicle", "Phương tiện", "차량"), t("4 · 7 · 16 seats", "Xe 4 · 7 · 16 chỗ", "4 · 7 · 16인승")],
+    [t("Format", "Hình thức", "형태"), join ? joinLabel[locale] : t("100% private", "100% đi riêng", "100% 단독")],
+    [
+      t("Vehicle", "Phương tiện", "차량"),
+      join ? t("Shared tour bus", "Xe du lịch ghép khách", "조인 투어 차량") : t("4 · 7 · 16 seats", "Xe 4 · 7 · 16 chỗ", "4 · 7 · 16인승"),
+    ],
     [
       t("Departure", "Khởi hành", "출발"),
       minGuests
@@ -116,9 +125,10 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
   const rail: [string, string][] = [
     [t("Category", "Loại hình", "유형"), categoryLabels[card.category][locale]],
     [t("Duration", "Thời lượng", "소요 시간"), s.duration],
-    ...(s.type === "tour" ? [[t("Driver-guide", "Tài xế kiêm HDV", "드라이버 가이드"), t(`English · ${YEARS_EXPERIENCE}+ yrs`, `Tiếng Anh · ${YEARS_EXPERIENCE}+ năm`, `영어 · ${YEARS_EXPERIENCE}년+`)] as [string, string]] : []),
+    ...(s.type === "tour" && !join ? [[t("Driver-guide", "Tài xế kiêm HDV", "드라이버 가이드"), t(`English · ${YEARS_EXPERIENCE}+ yrs`, `Tiếng Anh · ${YEARS_EXPERIENCE}+ năm`, `영어 · ${YEARS_EXPERIENCE}년+`)] as [string, string]] : []),
     [t("Shopping", "Mua sắm", "쇼핑"), t("No forced stops", "Không ép mua sắm", "강요 없음")],
-    [t("Payment", "Thanh toán", "결제"), t("No deposit · last day", "Không cọc · ngày cuối", "선금 없음 · 마지막 날")],
+    // private-car terms; a join-in tour's terms are given when staff confirm the seats
+    ...(join ? [] : [[t("Payment", "Thanh toán", "결제"), t("No deposit · last day", "Không cọc · ngày cuối", "선금 없음 · 마지막 날")] as [string, string]]),
   ];
   const anchors: [string, string][] = [
     ["#tong-quan", t("Overview", "Tổng quan", "소개")],
@@ -135,14 +145,18 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
         image={s.image}
         crumbs={[
           { label: t("Home", "Trang chủ", "홈"), href: href(locale, "home") },
-          { label: t("Tours", "Tour", "투어"), href: href(locale, "tours") },
-          { label: categoryLabels[card.category][locale], href: `${href(locale, "tours")}?cat=${card.category}` },
+          ...(join
+            ? [{ label: joinLabel[locale], href: href(locale, "joinTours") }]
+            : [
+                { label: t("Tours", "Tour", "투어"), href: href(locale, "tours") },
+                { label: categoryLabels[card.category][locale], href: `${href(locale, "tours")}?cat=${card.category}` },
+              ]),
           { label: s.name },
         ]}
         tags={
           <>
             {s.featured && <span className="gd-tag is-gold">{s.badge ?? t("Best seller", "Nổi bật", "추천")}</span>}
-            <span className="gd-tag">{t("Private tour", "Tour riêng", "프라이빗 투어")}</span>
+            {join ? <span className="gd-tag is-gold">{joinLabel[locale]}</span> : <span className="gd-tag">{t("Private tour", "Tour riêng", "프라이빗 투어")}</span>}
             <span className="gd-tag is-light">{s.duration}</span>
           </>
         }
@@ -186,7 +200,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                   ))}
                 </div>
               )}
-              {detail && detail.bestFor.length > 0 && (
+              {!join && detail && detail.bestFor.length > 0 && (
                 <div className="gd-tagrow">
                   {detail.bestFor.map((b, i) => (
                     <span key={i}>
@@ -347,8 +361,19 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
               <div className="gd-rail-head">
                 <small>{t("Quick consult", "Tư vấn nhanh", "빠른 상담")}</small>
                 <b>{contactPrice[locale]}</b>
-                <span>{t("Priced for your group and car", "Tính theo số khách & loại xe", "인원과 차량에 맞춰 견적")}</span>
+                <span>
+                  {join
+                    ? t("Priced per guest", "Tính theo số khách", "1인 기준 견적")
+                    : t("Priced for your group and car", "Tính theo số khách & loại xe", "인원과 차량에 맞춰 견적")}
+                </span>
               </div>
+              {join && (
+                <p className="gd-rail-format">
+                  <Icon name="calendar" />
+                  <b>{joinLabel[locale]}</b>
+                  <span>{t("Daily, from 1 guest", "Hằng ngày, từ 1 khách", "매일, 1인부터")}</span>
+                </p>
+              )}
               <dl>
                 {rail.map(([k, v]) => (
                   <div key={k}>
@@ -357,12 +382,14 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
                   </div>
                 ))}
               </dl>
-              <RailCallback locale={locale} tour={s.name} zalo={links.zalo} whatsapp={links.whatsapp} />
+              <RailCallback locale={locale} tour={s.name} format={join ? "join" : undefined} zalo={links.zalo} whatsapp={links.whatsapp} />
             </div>
-            <div className="gd-rail-note">
-              <b>{t("No deposit.", "Không cần đặt cọc.", "선금 없음.")}</b>{" "}
-              {t("You pay on the last day of your trip.", "Quý khách thanh toán vào ngày cuối hành trình.", "여행 마지막 날 결제하세요.")}
-            </div>
+            {!join && (
+              <div className="gd-rail-note">
+                <b>{t("No deposit.", "Không cần đặt cọc.", "선금 없음.")}</b>{" "}
+                {t("You pay on the last day of your trip.", "Quý khách thanh toán vào ngày cuối hành trình.", "여행 마지막 날 결제하세요.")}
+              </div>
+            )}
           </aside>
         </div>
       </section>
@@ -382,7 +409,7 @@ async function TourPage({ params }: { params: PageProps<"/[lang]/tours/[id]">["p
             <AutoTranslate source="en" target={locale}>
             <div className="gd-related">
               {related.map((o) => (
-                <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}`)}>
+                <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}${join ? "?format=join" : ""}`)}>
                   <div className="gd-mini-img">
                     <Image src={imgPath(o.image)} alt="" fill sizes="(max-width: 720px) 92vw, 300px" />
                   </div>

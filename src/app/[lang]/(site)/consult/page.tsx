@@ -10,6 +10,7 @@ import { getCatalog } from "@/lib/catalog";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href } from "@/lib/market";
 import { asLocale, pageMeta } from "@/lib/seo";
+import { isTourFormat } from "@/lib/tour-formats";
 import { viewServices } from "@/lib/views";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/consult">) {
@@ -39,7 +40,7 @@ export default function Page({ params, searchParams }: PageProps<"/[lang]/consul
 async function ConsultPage({ params, searchParams }: Pick<PageProps<"/[lang]/consult">, "params" | "searchParams">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const { tour } = await searchParams;
+  const { tour, format } = await searchParams;
   await connection();
   const catalog = await getCatalog();
   const locale: Locale = lang;
@@ -55,6 +56,7 @@ async function ConsultPage({ params, searchParams }: Pick<PageProps<"/[lang]/con
             locale={locale}
             minDate={todayInVietnam()}
             initialService={typeof tour === "string" ? tour : ""}
+            initialFormat={isTourFormat(format) ? format : "private"}
             services={services.map((s) => ({ id: s.id, label: s.name }))}
             contact={{ whatsapp: links.whatsapp, zalo: links.zalo, phone: catalog.settings.phone, phoneHref: links.phone }}
             crumbs={

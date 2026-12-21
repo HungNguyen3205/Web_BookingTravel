@@ -10,7 +10,11 @@ export function faqItems(locale: Locale): [string, string][] {
     ],
     [
       t("Is the tour really private?", "Tour có thật sự đi riêng không?", "정말 단독 투어인가요?"),
-      t("Yes. The car and driver are only for your group — we never join you with other travellers.", "Có. Xe và tài xế chỉ phục vụ nhóm của bạn — không bao giờ ghép với khách khác.", "네. 차량과 기사님은 우리 일행만을 위해 운행해요. 다른 여행객과 합류하지 않습니다."),
+      t(
+        "Yes, when you choose private car + guide: the car and driver are only for your group — never shared. Travelling solo or on a budget? You can choose a join-in daily tour instead, shared with other guests.",
+        "Có, khi quý khách chọn Xe riêng + HDV: xe và tài xế chỉ phục vụ nhóm của quý khách, không ghép khách khác. Nếu đi một mình hoặc muốn tiết kiệm, quý khách có thể chọn tour ghép hằng ngày, đi cùng các khách lẻ khác.",
+        "네, 전용 차량 + 가이드를 선택하시면 차량과 기사님은 우리 일행만을 위해 운행해요. 혼자 여행하거나 비용을 아끼고 싶다면 다른 여행자와 함께하는 조인 투어를 선택할 수 있어요.",
+      ),
     ],
     [
       t("What language does the driver speak?", "Tài xế nói được tiếng gì?", "기사님은 어떤 언어로 소통하나요?"),

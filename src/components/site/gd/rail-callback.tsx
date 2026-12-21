@@ -3,6 +3,7 @@
 import { useActionState, useState, type FormEvent } from "react";
 import { submitCallback, type CallbackState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
+import type { TourFormat } from "@/lib/tour-formats";
 import { Icon, WhatsAppIcon } from "../icons";
 
 const initial: CallbackState = { status: "idle" };
@@ -15,7 +16,7 @@ const phoneOk = (value: string) => {
  * Tour page rail: one phone field + "Send" (staff call back about this tour), then Zalo / WhatsApp below.
  * Saved like the floating quick-consult (source "callback") and posted to the staff Telegram group.
  */
-export function RailCallback({ locale, tour, zalo, whatsapp }: { locale: Locale; tour: string; zalo: string; whatsapp: string }) {
+export function RailCallback({ locale, tour, format, zalo, whatsapp }: { locale: Locale; tour: string; format?: TourFormat; zalo: string; whatsapp: string }) {
   const t = translator(locale);
   const [state, action, pending] = useActionState(submitCallback, initial);
   const [tel, setTel] = useState("");
@@ -82,6 +83,7 @@ export function RailCallback({ locale, tour, zalo, whatsapp }: { locale: Locale;
           </div>
           <input type="hidden" name="nameOptional" value="1" />
           <input type="hidden" name="tour" value={tour} />
+          {format && <input type="hidden" name="format" value={format} />}
           <input type="hidden" name="lang" value={locale} />
           <div className="qc-hp" aria-hidden="true">
             <label>

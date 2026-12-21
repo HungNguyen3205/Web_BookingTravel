@@ -12,7 +12,7 @@ import { pick, translator, type Locale } from "@/lib/i18n";
 import { contactLinks, href, YEARS_EXPERIENCE } from "@/lib/market";
 import { brandPromises } from "@/lib/brand";
 import { agencyJsonLd } from "@/lib/seo";
-import { categoryLabels, toCardData } from "@/lib/tour-catalog";
+import { categoryLabels, joinLabel, toCardData } from "@/lib/tour-catalog";
 import { viewHero, viewServices } from "@/lib/views";
 import { GdCta, GdHead } from "./gd/blocks";
 import { ConsultWizard } from "./gd/consult-wizard";
@@ -69,6 +69,8 @@ export async function Home({ locale }: { locale: Locale }) {
     { key: "best", list: cards.filter((c) => c.featured).slice(0, 2), title: t("Best sellers", "Tour bán chạy", "베스트셀러"), query: "?cat=best" },
     { key: "multi", list: longestFirst(cards.filter((c) => c.category === "multi")), title: t("Multi-day journeys", "Tour theo ngày đêm", "숙박 투어"), query: "?cat=multi" },
     { key: "day", list: cards.filter((c) => c.category === "day" && c.id !== "custom"), title: t("Day tours", "Tour trong ngày", "데이 투어"), query: "?cat=day" },
+    // owner, 2026-12-21: tours a guest can also join as a shared daily tour (tour ghép)
+    { key: "join", list: cards.filter((c) => c.joinTour), title: `${joinLabel[locale]} · ${t("daily, from 1 guest", "hằng ngày, từ 1 khách", "매일, 1인부터")}`, query: "", to: href(locale, "joinTours") },
   ].filter((r) => r.list.length > 0);
   const { hero, description } = viewHero(locale, settings);
   const links = contactLinks(settings);
@@ -264,12 +266,12 @@ export async function Home({ locale }: { locale: Locale }) {
               variant={r.key === "best" ? "best" : undefined}
               title={r.title}
               count={r.list.length}
-              more={{ href: tours + r.query, label: t("See all", "Xem tất cả", "전체 보기") }}
+              more={{ href: "to" in r && r.to ? r.to : tours + r.query, label: t("See all", "Xem tất cả", "전체 보기") }}
               prev={t("Previous", "Trước", "이전")}
               next={t("Next", "Tiếp", "다음")}
             >
               {r.list.map((tour) => (
-                <GdTourCard key={tour.id} locale={locale} tour={tour} />
+                <GdTourCard key={tour.id} locale={locale} tour={tour} query={r.key === "join" ? "?format=join" : ""} />
               ))}
             </TourRail>
           ))}

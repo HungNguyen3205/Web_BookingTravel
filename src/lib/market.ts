@@ -30,6 +30,7 @@ export const marketFor = (locale: Locale) => markets[locale];
 /**
  * Pages besides the home landing. `path` is appended to /{locale}.
  * - tours:  /tours — the catalog with category filters; /tours/{id} — one landing per tour (ad traffic)
+ * - joinTours: /join-tours — the join-in daily tours ("tour ghép") on their own page (owner, 2026-12-21)
  * - destinations: the four destination guides; /destinations/{id} — scroll story of one destination
  * - consult: free guided consultation (5 steps), the end of every "get a quote" path
  * - services: the four services (private car, airport, driver-guide, tickets & hotels); /services/{slug} for each
@@ -39,6 +40,7 @@ export const marketFor = (locale: Locale) => markets[locale];
 export const pages = [
   { id: "home", path: "" },
   { id: "tours", path: "/tours" },
+  { id: "joinTours", path: "/join-tours" },
   { id: "destinations", path: "/destinations" },
   { id: "consult", path: "/consult" },
   { id: "services", path: "/services" },

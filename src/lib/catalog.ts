@@ -48,6 +48,7 @@ export async function getCatalog() {
         days: services.days,
         price: services.price,
         featured: services.featured,
+        joinTour: services.joinTour,
         program: services.program,
       })
       .from(services)

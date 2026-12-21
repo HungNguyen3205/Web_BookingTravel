@@ -33,6 +33,7 @@ const serviceInput = z.object({
   price: optMoney,
   active: checkbox,
   featured: checkbox,
+  joinTour: checkbox,
   sortOrder: z.coerce.number().int().min(0).max(9999),
 })
   .refine((v) => v.name || v.nameVi, { message: "Nhập tên tour", path: ["nameVi"] })
@@ -41,6 +42,7 @@ const serviceInput = z.object({
     name: value.name || "",
     nameVi: value.nameVi || "",
     featured: value.type === "tour" && value.featured,
+    joinTour: value.type === "tour" && value.joinTour,
   }));
 const slug = z
   .string()
@@ -159,17 +161,21 @@ export async function saveItinerary(_prev: ActionState, form: FormData): Promise
   return { ok: true, message: `Đã lưu lịch trình ${parsed.data.length} ngày.` };
 }
 
-/** One-click switches on the tour board: "featured" (Best selling on the home page) and "active" (shown on the site). */
-export async function setServiceFlag(id: string, flag: "featured" | "active", value: boolean): Promise<ActionState> {
+/**
+ * One-click switches on the tour board: "featured" (Best selling on the home page), "joinTour" (also sold as a join-in
+ * daily tour, "tour ghép") and "active" (shown on the site).
+ */
+export async function setServiceFlag(id: string, flag: "featured" | "joinTour" | "active", value: boolean): Promise<ActionState> {
   const auth = await guard("services");
   if (!auth.user) return { message: auth.error };
-  if (flag !== "featured" && flag !== "active") return { message: "Thao tác không hợp lệ." };
+  if (flag !== "featured" && flag !== "joinTour" && flag !== "active") return { message: "Thao tác không hợp lệ." };
   const [service] = await db.select({ type: schema.services.type }).from(schema.services).where(eq(schema.services.id, id));
   if (!service) return { message: "Tour không tồn tại." };
   if (flag === "featured" && value && service.type !== "tour") return { message: "Chỉ tour mới đặt nổi bật được." };
+  if (flag === "joinTour" && value && service.type !== "tour") return { message: "Chỉ tour mới bật tour ghép được." };
   await db
     .update(schema.services)
-    .set(flag === "featured" ? { featured: value } : { active: value })
+    .set({ [flag]: value })
     .where(eq(schema.services.id, id));
   updateTag(CATALOG_TAG);
   await audit(auth.user.id, "update", "service", id, { [flag]: value });

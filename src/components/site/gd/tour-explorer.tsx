@@ -8,7 +8,7 @@ import { translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
 import { matches } from "@/lib/search";
 import type { TourCardData } from "@/lib/tour-catalog";
-import { categoryLabels, nightsLabel, type DurationFilter } from "@/lib/tour-categories";
+import { CAT_FILTERS, categoryLabels, nightsLabel, type DurationFilter } from "@/lib/tour-categories";
 import { PosterPicker, type DestinationPoster } from "./poster-picker";
 import { RouteMap } from "./route-map";
 import { GdTourCard } from "./tour-card";
@@ -49,7 +49,7 @@ export function TourExplorer({
   const sync = (nextDur: DurationFilter, nextDest: string, nextQuery = query) => {
     const params = new URLSearchParams();
     if (nextQuery) params.set("q", nextQuery);
-    if (nextDur === "day" || nextDur === "multi" || nextDur === "best") params.set("cat", nextDur);
+    if ((CAT_FILTERS as readonly string[]).includes(nextDur)) params.set("cat", nextDur);
     else if (nextDur !== "all") params.set("days", nextDur);
     if (nextDest) params.set("dest", nextDest);
     const qs = params.toString();
@@ -80,7 +80,15 @@ export function TourExplorer({
   const byQuery = query ? tours.filter((tour) => matches([tour.name, tour.description, tour.duration, ...tour.placeNames, ...tour.places.map((p) => p.replace(/-/g, " "))].join(" "), query)) : tours;
   const byDest = dest ? byQuery.filter((tour) => tour.places.includes(dest)) : byQuery;
   const fits = (tour: TourCardData, d: DurationFilter) =>
-    d === "all" ? tour.category !== "transfer" : d === "best" ? tour.featured && tour.category !== "transfer" : d === "day" || d === "multi" ? tour.category === d : tour.days === Number(d);
+    d === "all"
+      ? tour.category !== "transfer"
+      : d === "best"
+        ? tour.featured && tour.category !== "transfer"
+        : d === "join"
+          ? tour.joinTour
+          : d === "day" || d === "multi"
+            ? tour.category === d
+            : tour.days === Number(d);
   const shown = byDest.filter((tour) => fits(tour, dur));
   const count = (d: DurationFilter) => byDest.filter((tour) => fits(tour, d)).length;
   // one chip per length that exists in the catalog (2D1N … 6D5N), so a chip never leads to an empty list

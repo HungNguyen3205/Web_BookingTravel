@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { submitBooking, type BookingState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
+import { formatLabelVi, tourFormats, type TourFormat } from "@/lib/tour-formats";
 import { vehicleForGuests } from "@/lib/trip-planner";
 import { Icon } from "../icons";
 
@@ -31,6 +32,7 @@ export function ConsultWizard({
   services,
   minDate,
   initialService = "",
+  initialFormat = "private",
   contact,
   crumbs,
 }: {
@@ -38,6 +40,8 @@ export function ConsultWizard({
   services: Option[];
   minDate: string;
   initialService?: string;
+  /** set when the guest came from the "Tour ghép" page: join-in or group tour (no picker — owner wants few choices) */
+  initialFormat?: TourFormat;
   contact: { whatsapp: string; zalo: string; phone: string; phoneHref: string };
   /** Breadcrumb shown above the badge when the studio is the page hero. */
   crumbs?: ReactNode;
@@ -142,7 +146,9 @@ export function ConsultWizard({
         } as const)[state.error]
       : null;
 
-  const serviceLabel = services.find((s) => s.id === d.serviceId)?.label ?? "";
+  const chosen = services.find((s) => s.id === d.serviceId);
+  const special = initialFormat !== "private" ? initialFormat : null;
+  const serviceLabel = [chosen?.label, special && tourFormats[special].name[locale]].filter(Boolean).join(" · ");
   const empty = t("Not yet", "Chưa nhập", "미입력");
   const profile: [string, string][] = [
     [t("Name", "Tên", "성함"), d.name],
@@ -359,7 +365,7 @@ export function ConsultWizard({
             <input type="hidden" name="guests" value={d.guests} />
             <input type="hidden" name="vehicle" value={vehicleForGuests(d.guests)} />
             <input type="hidden" name="pickup" value={d.pickup} />
-            <input type="hidden" name="notes" value={[t("[Consult form]", "[Form tư vấn]", "[상담 폼]"), d.notes].filter(Boolean).join(" ")} />
+            <input type="hidden" name="notes" value={[t("[Consult form]", "[Form tư vấn]", "[상담 폼]"), special && `[Hình thức: ${formatLabelVi(special)}]`, d.notes].filter(Boolean).join(" ")} />
             <div className="honeypot" aria-hidden="true">
               <input name="website" tabIndex={-1} autoComplete="off" />
             </div>

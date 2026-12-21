@@ -106,6 +106,13 @@
       "when": 1797689070952,
       "tag": "0014_home_about_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797775470952,
+      "tag": "0015_join_tours",
+      "breakpoints": true
     }
   ]
 }

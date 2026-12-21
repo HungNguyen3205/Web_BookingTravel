@@ -120,6 +120,8 @@ export const services = pgTable(
     price: money("price"),
     active: boolean("active").notNull().default(true),
     featured: boolean("featured").notNull().default(false),
+    /** also sold as a join-in daily tour ("tour ghép", shared with other guests) besides private car + guide — lib/tour-formats */
+    joinTour: boolean("join_tour").notNull().default(false),
     /** hour-by-hour programme, included / not included, children prices, flyer images — see lib/tour-program */
     program: jsonb("program").$type<TourProgram>(),
     sortOrder: integer("sort_order").notNull().default(0),

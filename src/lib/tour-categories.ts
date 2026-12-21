@@ -8,12 +8,14 @@ export const VISIBLE_TOUR_CATEGORIES: readonly TourCategory[] = ["multi", "day"]
 
 /**
  * Duration filter on /tours and in the header menu: "day" (same-day tours), "multi" (all multi-day), "best" (tours starred
- * Best selling in the admin) or a day count ("2" … "6"). Lives in the URL as ?cat=day|multi|best or ?days=N.
+ * Best selling in the admin), "join" (tours also sold as a join-in daily tour, "tour ghép") or a day count ("2" … "6").
+ * Lives in the URL as ?cat=day|multi|best|join or ?days=N.
  */
-export type DurationFilter = "all" | "day" | "multi" | "best" | `${number}`;
+export type DurationFilter = "all" | "day" | "multi" | "best" | "join" | `${number}`;
+export const CAT_FILTERS = ["day", "multi", "best", "join"] as const;
 export const parseDuration = (cat: unknown, days: unknown): DurationFilter => {
   if (typeof days === "string" && /^[2-9]$/.test(days)) return days as `${number}`;
-  if (cat === "day" || cat === "multi" || cat === "best") return cat;
+  if ((CAT_FILTERS as readonly unknown[]).includes(cat)) return cat as (typeof CAT_FILTERS)[number];
   return "all";
 };
 /** "2N1Đ" / "2D1N" / "1박 2일" */
@@ -36,6 +38,9 @@ export const categoryLabels: Record<TourCategory, Record<Locale, string>> = {
  * Public pages never show a figure: every price reads "Contact us" (owner's decision, 2026-12-07 — quotes depend on
  * group size, car and season). Stored prices stay for the admin and bookings.
  */
+/** The join-in daily tours ("tour ghép") as a listing: chip, menu item, home row. */
+export const joinLabel: Record<Locale, string> = { en: "Join-in daily tours", vi: "Tour ghép", ko: "조인 투어" };
+
 export const contactPrice: Record<Locale, string> = { en: "Contact us", vi: "Liên hệ", ko: "문의" };
 
 export const formatPrice =(price: number | null) => (price != null ? `${price.toLocaleString("vi-VN")}₫` : null);

@@ -14,6 +14,8 @@ export type ServiceView = {
   image: string;
   price: number | null;
   featured: boolean;
+  /** also sold as a join-in daily tour (tour ghép) */
+  joinTour: boolean;
   badge?: string;
   /** length in days: set in the admin, else from the built-in itinerary; null = unknown (treated as a day tour) */
   days: number | null;
@@ -50,6 +52,7 @@ export function viewService(locale: Locale, s: CatalogService): ServiceView {
     image: serviceImage(s.id, s.image),
     price: s.price,
     featured: s.featured,
+    joinTour: s.joinTour,
     badge: customer?.badge?.[locale],
     days: s.days ?? customer?.days ?? null,
     autoName: !!name.source,

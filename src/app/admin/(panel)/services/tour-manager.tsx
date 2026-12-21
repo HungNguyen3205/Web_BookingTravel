@@ -8,8 +8,8 @@ import { money } from "@/lib/admin/labels";
 import { removeService, setServiceFlag } from "./actions";
 
 export type TourRow = TourBoardRow & { photo: string };
-type Filter = "all" | "live" | "featured" | "hidden";
-type Patch = { id: string; featured?: boolean; active?: boolean; gone?: boolean };
+type Filter = "all" | "live" | "featured" | "join" | "hidden";
+type Patch = { id: string; featured?: boolean; joinTour?: boolean; active?: boolean; gone?: boolean };
 
 const fold = (v: string) =>
   v
@@ -34,6 +34,7 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
     all: list.length,
     live: list.filter((r) => r.active).length,
     featured: list.filter((r) => r.featured).length,
+    join: list.filter((r) => r.joinTour).length,
     hidden: list.filter((r) => !r.active).length,
   };
   const shown = useMemo(() => {
@@ -41,12 +42,13 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
     return list.filter((r) => {
       if (filter === "live" && !r.active) return false;
       if (filter === "featured" && !r.featured) return false;
+      if (filter === "join" && !r.joinTour) return false;
       if (filter === "hidden" && r.active) return false;
       return !q || fold(`${r.name} ${r.nameEn} ${r.id} ${r.duration ?? ""}`).includes(q);
     });
   }, [list, filter, query]);
 
-  function flip(row: TourRow, flag: "featured" | "active") {
+  function flip(row: TourRow, flag: "featured" | "joinTour" | "active") {
     const value = !row[flag];
     setNotice(null);
     setBusy(row.id + flag);
@@ -63,9 +65,13 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
               ? value
                 ? `Đã đưa “${row.name}” vào Best selling trên trang chủ.`
                 : `Đã bỏ “${row.name}” khỏi Best selling.`
-              : value
-                ? `“${row.name}” đã hiển thị lại trên website.`
-                : `Đã ẩn “${row.name}” khỏi website.`,
+              : flag === "joinTour"
+                ? value
+                  ? `“${row.name}” đã có trên trang Tour ghép của website.`
+                  : `Đã bỏ “${row.name}” khỏi mục Tour ghép.`
+                : value
+                  ? `“${row.name}” đã hiển thị lại trên website.`
+                  : `Đã ẩn “${row.name}” khỏi website.`,
         });
     });
   }
@@ -86,6 +92,7 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
     ["all", "Tất cả"],
     ["live", "Đang hiển thị"],
     ["featured", "Best selling"],
+    ["join", "Tour ghép"],
     ["hidden", "Đang ẩn"],
   ];
 
@@ -126,7 +133,7 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
       </div>
 
       <p className="tm-hint">
-        ★ <b>Best selling</b>: tour được đưa lên mục nổi bật ở trang chủ. 👁 <b>Hiển thị</b>: tắt để ẩn tour khỏi website mà vẫn giữ dữ liệu.
+        ★ <b>Best selling</b>: tour được đưa lên mục nổi bật ở trang chủ. 👥 <b>Tour ghép</b>: bật nếu tour có chạy ghép khách lẻ hằng ngày — tour sẽ hiện trên trang Tour ghép (trang tour thường vẫn là xe riêng + HDV). 👁 <b>Hiển thị</b>: tắt để ẩn tour khỏi website mà vẫn giữ dữ liệu.
       </p>
 
       {notice && (
@@ -203,6 +210,20 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
                     <i aria-hidden="true" />
                     {t.active ? "Hiển thị" : "Đang ẩn"}
                   </button>
+                  {t.type === "tour" && (
+                    <button
+                      type="button"
+                      className={`tm-switch${t.joinTour ? " is-on" : ""}`}
+                      role="switch"
+                      aria-checked={t.joinTour}
+                      onClick={() => flip(t, "joinTour")}
+                      disabled={busy === t.id + "joinTour"}
+                      title="Khách có thể chọn đi tour ghép (ghép khách lẻ, khởi hành hằng ngày)"
+                    >
+                      <i aria-hidden="true" />
+                      Tour ghép
+                    </button>
+                  )}
                   <Link href={`/admin/services/${t.id}`} className="tm-btn is-primary">
                     Sửa
                   </Link>

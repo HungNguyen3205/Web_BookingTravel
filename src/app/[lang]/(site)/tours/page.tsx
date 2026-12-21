@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -41,6 +41,8 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const query = await searchParams;
+  // the join-in daily tours have their own page now (owner, 2026-12-21); old ?cat=join links go there
+  if (query.cat === "join") redirect(href(lang, "joinTours"));
   await connection();
   const locale: Locale = lang;
   const [catalog, guides] = await Promise.all([getCatalog(), getGuideViews(locale)]);
