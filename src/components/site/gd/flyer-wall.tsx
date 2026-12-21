@@ -29,7 +29,7 @@ const phoneOk = (value: string) => {
 /**
  * The Tour ghép page (owner, 2026-12-21): every tour is its printed flyer — all the information is in the picture.
  * Tap the flyer → it opens large in a viewer to read (arrows go to the next flyer). "Đặt tour" → a small form asking only
- * name + phone; staff call back to confirm the date (saved as a request linked to the tour, posted to Telegram).
+ * name + phone; staff call back to confirm the date (saved as a request linked to the tour; the admin app chimes and shows it).
  */
 export function FlyerWall({ locale, items, zalo, whatsapp }: { locale: Locale; items: FlyerItem[]; zalo: string; whatsapp: string }) {
   const t = translator(locale);

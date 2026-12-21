@@ -93,7 +93,7 @@ export function RequestPulse({ onCount }: { onCount: (n: number) => void }) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-light">
-              {t.source === "callback" ? "Khách cần gọi lại" : "Khách đặt tour mới"}
+              {t.service?.endsWith("· Tour ghép") ? "Khách đặt tour ghép" : t.source === "callback" ? "Khách cần gọi lại" : "Khách đặt tour mới"}
             </p>
             <p className="truncate text-[15px] font-semibold text-white">{t.name}</p>
             <p className="truncate text-sm text-white/65">{t.service}</p>

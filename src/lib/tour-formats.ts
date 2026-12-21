@@ -49,5 +49,5 @@ export const tourFormats: Record<TourFormat, { icon: IconName; name: L3; short: 
   },
 };
 
-/** Vietnamese label for staff (admin notes, Telegram). */
+/** Vietnamese label for staff (admin notes). */
 export const formatLabelVi = (f: TourFormat) => tourFormats[f].name.vi;

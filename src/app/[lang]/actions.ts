@@ -2,7 +2,6 @@
 
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { after } from "next/server";
 import { db, schema } from "@/db";
 import {
   createBooking,
@@ -12,7 +11,6 @@ import {
   todayInVietnam,
   type BookingError,
 } from "@/lib/booking";
-import { notifyNewRequest } from "@/lib/notify";
 import { formatLabelVi, isTourFormat } from "@/lib/tour-formats";
 
 export type BookingState =
@@ -51,21 +49,6 @@ export async function submitBooking(_prev: BookingState, form: FormData): Promis
   try {
     const result = await createBooking(parsed.data);
     if (!result.ok) return { status: "error", error: result.error };
-    const b = parsed.data;
-    after(() =>
-      notifyNewRequest({
-        kind: "booking",
-        reference: result.booking.id,
-        name: b.name,
-        contact: b.contact,
-        service: result.booking.serviceName,
-        date: b.time ? `${b.date} · ${b.time}` : b.date,
-        guests: b.guests,
-        vehicle: b.vehicle,
-        pickup: b.pickup,
-        notes: [b.destination && `Điểm đến: ${b.destination}`, b.nationality && `Quốc tịch: ${b.nationality}`, b.notes].filter(Boolean).join("\n") || null,
-      }),
-    );
     return { status: "success", reference: result.booking.id };
   } catch (error) {
     console.error("booking failed", error);
@@ -151,18 +134,6 @@ export async function submitCallback(_prev: CallbackState, form: FormData): Prom
         .returning({ id: schema.bookings.id });
       return row.id;
     });
-    after(() =>
-      notifyNewRequest({
-        kind: joinBooking ? "join" : "callback",
-        reference,
-        name: guestName,
-        contact: phone,
-        service: service ? `${service.nameVi}${joinBooking ? " · Tour ghép" : ""}` : undefined,
-        topic: joinBooking ? null : topic,
-        lang: lang || undefined,
-        page: page || undefined,
-      }),
-    );
     return { status: "success", reference, name };
   } catch (error) {
     console.error("callback failed", error);

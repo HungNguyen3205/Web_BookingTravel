@@ -14,7 +14,7 @@ const phoneOk = (value: string) => {
 
 /**
  * Tour page rail: one phone field + "Send" (staff call back about this tour), then Zalo / WhatsApp below.
- * Saved like the floating quick-consult (source "callback") and posted to the staff Telegram group.
+ * Saved like the floating quick-consult (source "callback") and announced in the admin app.
  */
 export function RailCallback({ locale, tour, format, zalo, whatsapp }: { locale: Locale; tour: string; format?: TourFormat; zalo: string; whatsapp: string }) {
   const t = translator(locale);
