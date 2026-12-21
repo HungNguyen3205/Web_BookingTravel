@@ -47,7 +47,11 @@ async function ToursPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours
   const locale: Locale = lang;
   const [catalog, guides] = await Promise.all([getCatalog(), getGuideViews(locale)]);
   const t = translator(locale);
-  const tours = uniqueTourCardImages(viewServices(locale, catalog.services).map((s) => toCardData(locale, s)), catalog.allItinerary);
+  // private tours only: the join-in daily tours (tour ghép) have their own page, /join-tours
+  const tours = uniqueTourCardImages(
+    viewServices(locale, catalog.services.filter((s) => !s.joinTour)).map((s) => toCardData(locale, s)),
+    catalog.allItinerary,
+  );
   const duration = parseDuration(query.cat, query.days);
   const dest = isFilterDestination(query.dest) ? query.dest : "";
   // Hero: the destination posters (guides with a poster or stop photo), each one a tour filter.

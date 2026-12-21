@@ -1,16 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AutoTranslate } from "@/components/site/auto-translate";
 import { GdCta, GdFaq, GdHead, GdPageHero } from "@/components/site/gd/blocks";
+import { FlyerWall } from "@/components/site/gd/flyer-wall";
 import { TourFormats } from "@/components/site/gd/tour-formats";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
-import { href } from "@/lib/market";
+import { contactLinks, href } from "@/lib/market";
 import { mediaPresent } from "@/lib/media-present";
 import { imgPath } from "@/lib/media-url";
 import { asLocale, pageMeta } from "@/lib/seo";
@@ -21,7 +21,8 @@ import { viewServices } from "@/lib/views";
  * /join-tours — the join-in daily tours ("tour ghép") on their own page (owner, 2026-12-21): what a join-in tour is next to
  * the private car + guide and the group tour, how to book one, then every tour flagged "Có tour ghép" in the admin.
  * The owner wants the tours shown as their printed flyers (the Drive "LỊCH TRÌNH DAILY TOUR" images), not as tour cards:
- * each flyer opens the tour page in join mode (?format=join). A tour without an uploaded flyer shows its cover photo.
+ * tap a flyer to read it large, "Đặt tour" asks only name + phone (FlyerWall). A tour without an uploaded flyer shows its
+ * cover photo and links to its tour page.
  */
 export async function generateMetadata({ params }: PageProps<"/[lang]/join-tours">) {
   const { lang } = await params;
@@ -68,6 +69,7 @@ async function JoinToursPage({ params }: Pick<PageProps<"/[lang]/join-tours">, "
     return { tour, image: flyer ?? tour.image, flyer: !!flyer };
   });
   const consult = href(locale, "consult");
+  const links = contactLinks(catalog.settings);
 
   const steps: [string, string][] = [
     [t("Pick a tour", "Chọn tour", "투어 선택"), t("Choose a programme below and open it to read the day hour by hour.", "Chọn một chương trình bên dưới, xem lịch trình từng giờ.", "아래에서 투어를 골라 시간별 일정을 확인하세요.")],
@@ -175,34 +177,21 @@ async function JoinToursPage({ params }: Pick<PageProps<"/[lang]/join-tours">, "
           />
           {flyers.length > 0 ? (
             <AutoTranslate source="en" target={locale}>
-              <ul className="gd-flyers">
-                {flyers.map(({ tour, image, flyer }, i) => {
-                  const page = href(locale, "tours", `/${tour.id}?format=join`);
-                  return (
-                    <li key={tour.id} className={flyer ? "" : "is-cover"}>
-                      <Link className="gd-flyer-img" href={page}>
-                        <Image src={imgPath(image)} alt={`${tour.name} — ${t("programme", "lịch trình", "일정표")}`} fill priority={i < 4} sizes="(max-width: 520px) 92vw, (max-width: 1020px) 46vw, 300px" />
-                        {!flyer && <b data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>{tour.name}</b>}
-                      </Link>
-                      <div className="gd-flyer-foot">
-                        <Link href={page} data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>
-                          {tour.name}
-                        </Link>
-                        <span>
-                          {flyer && (
-                            <a href={imgPath(image)} target="_blank" rel="noopener" title={t("Open the programme to save or share", "Mở ảnh lịch trình để lưu hoặc gửi Zalo", "일정표 열기")}>
-                              {t("Full size", "Xem ảnh lớn", "크게 보기")}
-                            </a>
-                          )}
-                          <Link className="gd-btn" href={page}>
-                            {t("Book", "Đặt tour", "예약")} <Icon name="arrow" />
-                          </Link>
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <FlyerWall
+                locale={locale}
+                zalo={links.zalo}
+                whatsapp={links.whatsapp}
+                items={flyers.map(({ tour, image, flyer }) => ({
+                  id: tour.id,
+                  name: tour.name,
+                  duration: tour.duration,
+                  image: imgPath(image),
+                  flyer,
+                  page: href(locale, "tours", `/${tour.id}`),
+                  autoName: tour.autoName,
+                  nameSource: tour.nameSource,
+                }))}
+              />
             </AutoTranslate>
           ) : (
             <div className="gd-empty">

@@ -38,7 +38,7 @@ async function AboutRoute({ params }: Pick<PageProps<"/[lang]/about">, "params">
   if (!isLocale(lang)) notFound();
   await connection();
   const [catalog, gallery] = await Promise.all([getCatalog(), getGallery(lang)]);
-  const tourCount = catalog.services.filter((s) => s.type === "tour").length;
+  const tourCount = catalog.services.filter((s) => s.type === "tour" && !s.joinTour).length;
   return (
     <>
       <AboutPageView locale={lang} settings={catalog.settings} tourCount={tourCount} gallery={gallery} />

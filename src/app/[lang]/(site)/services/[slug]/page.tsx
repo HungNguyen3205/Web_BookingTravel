@@ -37,7 +37,7 @@ async function ServiceRoute({ params }: Pick<PageProps<"/[lang]/services/[slug]"
   const catalog = await getCatalog();
   const locale: Locale = lang;
   const page = servicePages[slug];
-  const cards = viewServices(locale, catalog.services).map((s) => toCardData(locale, s));
+  const cards = viewServices(locale, catalog.services.filter((s) => !s.joinTour)).map((s) => toCardData(locale, s));
   const related = page.related.ids
     ? page.related.ids.map((id) => cards.find((c) => c.id === id)).filter((c) => c != null)
     : cards.filter((c) => c.category === page.related.cat);

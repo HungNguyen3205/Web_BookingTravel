@@ -3,7 +3,8 @@ import { siteUrl } from "./market";
 
 /** A new request from the public site, as staff should see it in the Telegram group. */
 export type NewRequest = {
-  kind: "booking" | "callback";
+  /** "join": a join-in daily tour booked from the Tour ghép page (name + phone only) */
+  kind: "booking" | "callback" | "join";
   reference: string;
   name: string;
   contact: string;
@@ -26,7 +27,12 @@ export function requestMessage(r: NewRequest, adminBase = process.env.ADMIN_URL 
     value === undefined || value === null || value === "" ? null : `<b>${label}:</b> ${escape(String(value))}`;
   const digits = r.contact.replace(/[^\d+]/g, "");
   const isPhone = /^\+?\d{8,15}$/.test(digits);
-  const title = r.kind === "callback" ? "📞 <b>YÊU CẦU GỌI LẠI</b> — tư vấn nhanh" : "🧳 <b>ĐẶT TOUR MỚI</b> từ website";
+  const title =
+    r.kind === "join"
+      ? "🚌 <b>ĐẶT TOUR GHÉP</b> — khách để lại tên & SĐT, gọi lại xác nhận ngày đi"
+      : r.kind === "callback"
+        ? "📞 <b>YÊU CẦU GỌI LẠI</b> — tư vấn nhanh"
+        : "🧳 <b>ĐẶT TOUR MỚI</b> từ website";
   return [
     title,
     "",

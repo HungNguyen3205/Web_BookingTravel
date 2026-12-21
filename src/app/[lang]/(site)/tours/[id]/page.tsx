@@ -31,17 +31,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[id]
   return pageMeta(lang, `/tours/${id}`, s.name, s.description, s.image);
 }
 
-export default function Page({ params, searchParams }: PageProps<"/[lang]/tours/[id]">) {
+export default function Page({ params }: PageProps<"/[lang]/tours/[id]">) {
   return (
     <Suspense fallback={<div className="shell-fallback" />}>
-      <TourPage params={params} searchParams={searchParams} />
+      <TourPage params={params} />
     </Suspense>
   );
 }
 
-async function TourPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours/[id]">, "params" | "searchParams">) {
+async function TourPage({ params }: Pick<PageProps<"/[lang]/tours/[id]">, "params">) {
   const { lang, id } = await params;
-  const { format: rawFormat } = await searchParams;
   if (!isLocale(lang)) notFound();
   await connection();
   const catalog = await getCatalog();
@@ -66,9 +65,9 @@ async function TourPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours/
   const photos = (program?.photos ?? []).filter(present);
   const minGuests = program?.minGuests ?? null;
   const multiDay = card.category === "multi";
-  // Two separate places (owner, 2026-12-21): a tour page is the private car + guide programme; opened from the
-  // "Tour ghép" page (/join-tours, ?format=join) the same tour is shown and requested as a join-in daily tour — no picker.
-  const join = rawFormat === "join" && row.joinTour && s.type === "tour";
+  // Two separate places (owner, 2026-12-21): a tour flagged "Có tour ghép" is sold only as a join-in daily tour (its page
+  // says Tour ghép and links back to /join-tours); every other tour page is the private car + guide programme.
+  const join = row.joinTour && s.type === "tour";
   // a photo appears once per page: the cover and the album first, then itinerary photos, similar tours and the
   // closing banner each skip one already shown (guests noticed the same pictures over and over)
   const shown = new Set<string>([s.image, ...photos, ...(flyer ? [flyer] : [])]);
@@ -88,7 +87,7 @@ async function TourPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours/
   const whyChoose = matchesCustomerCopy && !plan ? customer.whyChoose : [];
   const storyQuote = matchesCustomerCopy ? customer.quote : null;
   // similar tours: same category first, starting after this tour in the list so each tour suggests different ones
-  const sameType = viewServices(locale, catalog.services).filter((o) => o.type === s.type && (!join || o.joinTour));
+  const sameType = viewServices(locale, catalog.services).filter((o) => o.type === s.type && o.joinTour === join);
   const at = sameType.findIndex((o) => o.id === id);
   const others = [...sameType.slice(at + 1), ...sameType.slice(0, Math.max(at, 0))].map((o) => toCardData(locale, o));
   const related: typeof others = [];
@@ -408,7 +407,7 @@ async function TourPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours/
             <AutoTranslate source="en" target={locale}>
             <div className="gd-related">
               {related.map((o) => (
-                <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}${join ? "?format=join" : ""}`)}>
+                <Link key={o.id} className="gd-mini" href={href(locale, "tours", `/${o.id}`)}>
                   <div className="gd-mini-img">
                     <Image src={imgPath(o.image)} alt="" fill sizes="(max-width: 720px) 92vw, 300px" />
                   </div>

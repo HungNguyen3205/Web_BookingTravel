@@ -56,7 +56,9 @@ export async function Home({ locale }: { locale: Locale }) {
   const { settings, content } = catalog;
   const t = translator(locale);
   const services = viewServices(locale, catalog.services);
-  const cards = services.map((s) => toCardData(locale, s));
+  const all = services.map((s) => toCardData(locale, s));
+  // tours sold as join-in daily tours live only on the Tour ghép page (owner, 2026-12-21); the rows below are private tours
+  const cards = all.filter((c) => !c.joinTour);
   // Multi-day journeys first, longest to shortest (6D5N → 2D1N), then the day tours in catalog order.
   const longestFirst = (list: typeof cards) =>
     list
@@ -70,7 +72,7 @@ export async function Home({ locale }: { locale: Locale }) {
     { key: "multi", list: longestFirst(cards.filter((c) => c.category === "multi")), title: t("Multi-day journeys", "Tour theo ngày đêm", "숙박 투어"), query: "?cat=multi" },
     { key: "day", list: cards.filter((c) => c.category === "day" && c.id !== "custom"), title: t("Day tours", "Tour trong ngày", "데이 투어"), query: "?cat=day" },
     // owner, 2026-12-21: tours a guest can also join as a shared daily tour (tour ghép)
-    { key: "join", list: cards.filter((c) => c.joinTour), title: `${joinLabel[locale]} · ${t("daily, from 1 guest", "hằng ngày, từ 1 khách", "매일, 1인부터")}`, query: "", to: href(locale, "joinTours") },
+    { key: "join", list: all.filter((c) => c.joinTour), title: `${joinLabel[locale]} · ${t("daily, from 1 guest", "hằng ngày, từ 1 khách", "매일, 1인부터")}`, query: "", to: href(locale, "joinTours") },
   ].filter((r) => r.list.length > 0);
   const { hero, description } = viewHero(locale, settings);
   const links = contactLinks(settings);
@@ -80,7 +82,7 @@ export async function Home({ locale }: { locale: Locale }) {
 
   const stats: [string, string, string][] = [
     [String(YEARS_EXPERIENCE), "+", t("Years of experience", "Năm kinh nghiệm", "년 경력")],
-    [String(services.filter((s) => s.type === "tour").length), "", t("Private journeys", "Hành trình riêng", "프라이빗 여행")],
+    [String(services.filter((s) => s.type === "tour" && !s.joinTour).length), "", t("Private journeys", "Hành trình riêng", "프라이빗 여행")],
     ["16", "", t("Seats — up to", "Chỗ — xe tối đa", "인승까지")],
     ["0", "₫", t("Deposit required", "Tiền đặt cọc", "선금")],
   ];
@@ -271,7 +273,7 @@ export async function Home({ locale }: { locale: Locale }) {
               next={t("Next", "Tiếp", "다음")}
             >
               {r.list.map((tour) => (
-                <GdTourCard key={tour.id} locale={locale} tour={tour} query={r.key === "join" ? "?format=join" : ""} />
+                <GdTourCard key={tour.id} locale={locale} tour={tour} />
               ))}
             </TourRail>
           ))}

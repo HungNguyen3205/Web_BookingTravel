@@ -8,8 +8,7 @@ import { categoryLabels, contactPrice } from "@/lib/tour-categories";
 import { Icon } from "../icons";
 
 /** Image-led tour card: badge on the photo, location pin, then title, summary, price, duration and a details button. */
-/** `query` is appended to the tour link, e.g. "?format=join" so the tour page opens with "Tour ghép" chosen. */
-export function GdTourCard({ locale, tour, priority = false, query = "" }: { locale: Locale; tour: TourCardData; priority?: boolean; query?: string }) {
+export function GdTourCard({ locale, tour, priority = false }: { locale: Locale; tour: TourCardData; priority?: boolean }) {
   const t = translator(locale);
   const place = tour.placeNames.slice(0, 2).join(" · ");
   return (
@@ -35,7 +34,7 @@ export function GdTourCard({ locale, tour, priority = false, query = "" }: { loc
       </div>
       <div className="gd-card-body">
         <h3>
-          <Link href={href(locale, "tours", `/${tour.id}${query}`)} data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>{tour.name}</Link>
+          <Link href={href(locale, "tours", `/${tour.id}`)} data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>{tour.name}</Link>
         </h3>
         {tour.description && <p data-auto-translate={tour.autoDescription || undefined} data-translate-source={tour.descriptionSource || undefined}>{tour.description}</p>}
         {tour.duration && (

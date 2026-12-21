@@ -108,7 +108,7 @@ export async function GuideDetail({ locale, guide, others }: { locale: Locale; g
   await connection();
   const catalog = await getCatalog();
   const t = translator(locale);
-  const tours = viewServices(locale, catalog.services)
+  const tours = viewServices(locale, catalog.services.filter((s) => !s.joinTour))
     .map((s) => toCardData(locale, s))
     .filter((c) => c.places.includes(guide.id))
     .slice(0, 3);

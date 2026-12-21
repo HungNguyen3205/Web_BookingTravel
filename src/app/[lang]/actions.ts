@@ -1,5 +1,6 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { db, schema } from "@/db";
@@ -113,7 +114,18 @@ export async function submitCallback(_prev: CallbackState, form: FormData): Prom
       : null;
   const lang = String(form.get("lang") ?? "").slice(0, 5);
   const page = String(form.get("page") ?? "").slice(0, 200);
-  const notes = ["[Gọi lại nhanh] Khách để lại SĐT, cần gọi lại tư vấn.", topic && `Quan tâm: ${topic}`, lang && `Ngôn ngữ trang: ${lang}`, page && `Trang: ${page}`]
+  // the Tour ghép page books a tour straight from its flyer: link the request to that tour
+  const rawService = String(form.get("serviceId") ?? "").slice(0, 60);
+  const [service] = rawService
+    ? await db
+        .select({ id: schema.services.id, nameVi: schema.services.nameVi })
+        .from(schema.services)
+        .where(and(eq(schema.services.id, rawService), eq(schema.services.active, true)))
+    : [];
+  const joinBooking = !!service && rawFormat === "join";
+  const notes = [
+    joinBooking ? "[Đặt tour ghép] Khách để lại tên & SĐT từ trang Tour ghép — gọi lại xác nhận ngày đi, số khách, điểm đón." : "[Gọi lại nhanh] Khách để lại SĐT, cần gọi lại tư vấn.",
+    topic && `Quan tâm: ${topic}`, lang && `Ngôn ngữ trang: ${lang}`, page && `Trang: ${page}`]
     .filter(Boolean)
     .join("\n");
 
@@ -124,8 +136,8 @@ export async function submitCallback(_prev: CallbackState, form: FormData): Prom
         .insert(schema.bookings)
         .values({
           id: newReference(),
-          serviceId: null,
-          serviceName: "Yêu cầu tư vấn nhanh",
+          serviceId: service?.id ?? null,
+          serviceName: service ? `${service.nameVi}${joinBooking ? " · Tour ghép" : ""}` : "Yêu cầu tư vấn nhanh",
           customerId,
           customerName: guestName,
           contact: phone,
@@ -140,7 +152,16 @@ export async function submitCallback(_prev: CallbackState, form: FormData): Prom
       return row.id;
     });
     after(() =>
-      notifyNewRequest({ kind: "callback", reference, name: guestName, contact: phone, topic, lang: lang || undefined, page: page || undefined }),
+      notifyNewRequest({
+        kind: joinBooking ? "join" : "callback",
+        reference,
+        name: guestName,
+        contact: phone,
+        service: service ? `${service.nameVi}${joinBooking ? " · Tour ghép" : ""}` : undefined,
+        topic: joinBooking ? null : topic,
+        lang: lang || undefined,
+        page: page || undefined,
+      }),
     );
     return { status: "success", reference, name };
   } catch (error) {

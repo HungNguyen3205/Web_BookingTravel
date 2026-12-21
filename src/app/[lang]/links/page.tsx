@@ -44,7 +44,7 @@ async function Links({ params }: Pick<PageProps<"/[lang]/links">, "params">) {
   const links = contactLinks(settings);
   const contact = settings.contact ?? "Mr. Lam";
   const featured = viewServices(locale, catalog.services)
-    .filter((s) => s.type === "tour")
+    .filter((s) => s.type === "tour" && !s.joinTour)
     .slice(0, 4);
   const channel: Record<Channel, string> = {
     whatsapp: `WhatsApp · ${settings.phone}`,
