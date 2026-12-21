@@ -1,16 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AutoTranslate } from "@/components/site/auto-translate";
 import { GdCta, GdFaq, GdHead, GdPageHero } from "@/components/site/gd/blocks";
-import { GdTourCard } from "@/components/site/gd/tour-card";
 import { TourFormats } from "@/components/site/gd/tour-formats";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
 import { getCatalog } from "@/lib/catalog";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
+import { mediaPresent } from "@/lib/media-present";
+import { imgPath } from "@/lib/media-url";
 import { asLocale, pageMeta } from "@/lib/seo";
 import { joinLabel, toCardData, uniqueTourCardImages } from "@/lib/tour-catalog";
 import { viewServices } from "@/lib/views";
@@ -18,7 +20,8 @@ import { viewServices } from "@/lib/views";
 /**
  * /join-tours — the join-in daily tours ("tour ghép") on their own page (owner, 2026-12-21): what a join-in tour is next to
  * the private car + guide and the group tour, how to book one, then every tour flagged "Có tour ghép" in the admin.
- * Each card opens the tour page with "Tour ghép" already chosen (?format=join).
+ * The owner wants the tours shown as their printed flyers (the Drive "LỊCH TRÌNH DAILY TOUR" images), not as tour cards:
+ * each flyer opens the tour page in join mode (?format=join). A tour without an uploaded flyer shows its cover photo.
  */
 export async function generateMetadata({ params }: PageProps<"/[lang]/join-tours">) {
   const { lang } = await params;
@@ -53,6 +56,17 @@ async function JoinToursPage({ params }: Pick<PageProps<"/[lang]/join-tours">, "
   const catalog = await getCatalog();
   const all = uniqueTourCardImages(viewServices(locale, catalog.services).map((s) => toCardData(locale, s)), catalog.allItinerary);
   const tours = all.filter((tour) => tour.joinTour);
+  // the flyer in the page language (Vietnamese → pink VI flyer, everyone else → English), once its photo is uploaded
+  const programs = new Map(catalog.services.map((row) => [row.id, row.program]));
+  const candidates = (id: string) => {
+    const f = programs.get(id)?.flyers;
+    return (locale === "vi" ? [f?.vi, f?.en] : [f?.en, f?.vi]).filter((p): p is string => !!p);
+  };
+  const present = await mediaPresent(tours.flatMap((tour) => candidates(tour.id)));
+  const flyers = tours.map((tour) => {
+    const flyer = candidates(tour.id).find(present);
+    return { tour, image: flyer ?? tour.image, flyer: !!flyer };
+  });
   const consult = href(locale, "consult");
 
   const steps: [string, string][] = [
@@ -159,13 +173,36 @@ async function JoinToursPage({ params }: Pick<PageProps<"/[lang]/join-tours">, "
               </Link>
             }
           />
-          {tours.length > 0 ? (
+          {flyers.length > 0 ? (
             <AutoTranslate source="en" target={locale}>
-              <div className="gd-cards gd-tour-grid">
-                {tours.map((tour, i) => (
-                  <GdTourCard key={tour.id} locale={locale} tour={tour} priority={i < 4} query="?format=join" />
-                ))}
-              </div>
+              <ul className="gd-flyers">
+                {flyers.map(({ tour, image, flyer }, i) => {
+                  const page = href(locale, "tours", `/${tour.id}?format=join`);
+                  return (
+                    <li key={tour.id} className={flyer ? "" : "is-cover"}>
+                      <Link className="gd-flyer-img" href={page}>
+                        <Image src={imgPath(image)} alt={`${tour.name} — ${t("programme", "lịch trình", "일정표")}`} fill priority={i < 4} sizes="(max-width: 520px) 92vw, (max-width: 1020px) 46vw, 300px" />
+                        {!flyer && <b data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>{tour.name}</b>}
+                      </Link>
+                      <div className="gd-flyer-foot">
+                        <Link href={page} data-auto-translate={tour.autoName || undefined} data-translate-source={tour.nameSource || undefined}>
+                          {tour.name}
+                        </Link>
+                        <span>
+                          {flyer && (
+                            <a href={imgPath(image)} target="_blank" rel="noopener" title={t("Open the programme to save or share", "Mở ảnh lịch trình để lưu hoặc gửi Zalo", "일정표 열기")}>
+                              {t("Full size", "Xem ảnh lớn", "크게 보기")}
+                            </a>
+                          )}
+                          <Link className="gd-btn" href={page}>
+                            {t("Book", "Đặt tour", "예약")} <Icon name="arrow" />
+                          </Link>
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </AutoTranslate>
           ) : (
             <div className="gd-empty">

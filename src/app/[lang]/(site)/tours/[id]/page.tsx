@@ -1,5 +1,5 @@
-import { inArray } from "drizzle-orm";
 import { imgPath } from "@/lib/media-url";
+import { mediaPresent } from "@/lib/media-present";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +7,6 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { GdCta, GdFaq, GdPageHero } from "@/components/site/gd/blocks";
 import { AutoTranslate } from "@/components/site/auto-translate";
-import { db, schema } from "@/db";
 import { RailCallback } from "@/components/site/gd/rail-callback";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
@@ -457,14 +456,3 @@ async function TourPage({ params, searchParams }: Pick<PageProps<"/[lang]/tours/
 
 /** Backdrops for the closing banner: the first one not already on the page. */
 const ctaPhotos = ["places/hoi-an-river.jpg", "places/hai-van-pass.jpg", "places/da-nang-2.jpg", "places/road-trip-2.jpg", "places/son-tra-2.jpg"];
-
-/** Which of these image paths are usable: a path outside the media library always is, a /media/{id}/… one once that photo exists. */
-async function mediaPresent(paths: (string | null | undefined)[]) {
-  const idOf = (p: string) => p.match(/^\/media\/([0-9a-f]{16})\//)?.[1];
-  const ids = [...new Set(paths.flatMap((p) => (p && idOf(p) ? [idOf(p)!] : [])))];
-  const found = new Set(ids.length ? (await db.select({ id: schema.media.id }).from(schema.media).where(inArray(schema.media.id, ids))).map((r) => r.id) : []);
-  return (p: string) => {
-    const id = idOf(p);
-    return !id || found.has(id);
-  };
-}

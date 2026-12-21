@@ -2720,3 +2720,19 @@ body:has(.cw-sec.is-hero) .travel-concierge{display:none}
 .gd-join-steps p{margin:0;color:var(--gd-muted);font-size:14px;line-height:1.65}
 @media (max-width:900px){.gd-join-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.gd-join-steps{grid-template-columns:1fr}}
+/* /join-tours: the tours shown as their printed flyers (owner's Daily Tour images), A4 portrait */
+.gd-flyers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,1.8vw,26px);margin:0;padding:0;list-style:none}
+.gd-flyers li{display:flex;flex-direction:column;background:#fff;border:1px solid var(--gd-line);border-radius:var(--gd-r);overflow:hidden;box-shadow:var(--gd-shadow);transition:transform .25s var(--gd-ease)}
+.gd-flyers li:hover{transform:translateY(-4px)}
+.gd-flyer-img{position:relative;display:block;aspect-ratio:1414/2000;background:var(--gd-ivory)}
+.gd-flyer-img img{object-fit:cover;object-position:top}
+.gd-flyers li.is-cover .gd-flyer-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,29,56,.82))}
+.gd-flyer-img b{position:absolute;z-index:1;left:18px;right:18px;bottom:18px;font:500 22px/1.25 var(--gd-serif);color:#fff}
+.gd-flyer-foot{display:grid;gap:10px;padding:14px 16px 16px}
+.gd-flyer-foot>a{font:500 16px/1.35 var(--gd-serif);color:var(--gd-navy);text-decoration:none}
+.gd-flyer-foot span{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gd-flyer-foot span a:not(.gd-btn){font-size:13px;color:var(--gd-muted)}
+.gd-flyer-foot .gd-btn{height:38px;padding:0 18px;font-size:13px;margin-left:auto}
+@media (max-width:1180px){.gd-flyers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.gd-flyers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.gd-flyers{grid-template-columns:1fr}}
