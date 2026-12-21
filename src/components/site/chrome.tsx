@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
-import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, section, type Channel } from "@/lib/market";
+import { ADDRESS, contactLinks, FACEBOOK_URL, GOOGLE_MAPS_URL, href, marketFor, section, type Channel } from "@/lib/market";
 import { TravelConcierge } from "./travel-concierge";
 import { BrandQr } from "./brand-qr";
 
@@ -78,6 +78,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         phone={links.phone}
         phoneDisplay={settings.phone}
         facebook={FACEBOOK_URL}
+        maps={GOOGLE_MAPS_URL}
         qr={{
           zalo: <BrandQr url={links.zalo} brand="zalo" label="Zalo QR" />,
           whatsapp: <BrandQr url={links.whatsapp} brand="whatsapp" label="WhatsApp QR" />,

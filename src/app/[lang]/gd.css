@@ -2078,6 +2078,8 @@ html[lang=ko] .gd-post-foot b{font-family:var(--font-kr),sans-serif;font-size:cl
 .concierge-contacts .is-call{background:#10233F;color:#e5c273}
 .concierge-contacts .is-wa{background:#25d366}
 .concierge-contacts .is-fb{background:#1877f2}
+.concierge-contacts .is-maps{background:#fff;border-color:#e3e7ee;box-shadow:0 6px 16px -8px rgba(16,35,63,.45)}
+.concierge-contacts .is-maps svg{width:26px;height:26px}
 /* label pill to the left, on hover / keyboard focus */
 .concierge-contacts a>span{position:absolute;right:calc(100% + 10px);top:50%;transform:translate(6px,-50%);padding:6px 11px;border-radius:999px;background:#10233F;color:#fff;
  font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
@@ -2659,3 +2661,35 @@ body:has(.cw-sec.is-hero) .travel-concierge{display:none}
   .gd-timeline.is-hours::before{display:none}
   .gd-checks{grid-template-columns:1fr}
 }
+
+/* ---------- Google review card (above every footer) ---------- */
+.g-review{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(560px,92vw);margin:clamp(40px,6vw,70px) auto;padding:clamp(26px,4vw,40px) 24px;box-sizing:border-box;
+ background:#fff;border-radius:18px;box-shadow:0 24px 60px -36px rgba(11,26,44,.45);text-align:center;font-family:Arial,Helvetica,sans-serif}
+.g-review-word{display:flex;font:500 clamp(48px,8vw,76px)/1 "Product Sans",Arial,Helvetica,sans-serif;letter-spacing:-.02em;text-decoration:none}
+.g-review-title{margin:4px 0 6px;font:400 clamp(24px,4vw,34px)/1.2 Arial,Helvetica,sans-serif;color:#e06b0e;letter-spacing:.01em;text-transform:none}
+.g-review-stars{position:relative;display:flex;gap:clamp(4px,1.5vw,12px);padding:6px 4px;border-radius:12px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.g-review-stars:focus-visible{outline:2px solid #4285f4;outline-offset:4px}
+.g-star{position:relative;display:block;width:clamp(42px,9vw,68px);aspect-ratio:1;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.g-star svg{display:block;width:100%;height:100%}
+.g-star-base{fill:#f6dcc4}
+.g-star-fill{position:absolute;inset:0 auto 0 0;overflow:hidden;transition:width .18s ease-out}
+.g-star-fill svg{width:clamp(42px,9vw,68px);fill:#e06b0e}
+.g-review-stars.is-picking .g-star-fill svg{fill:#ff8a00}
+.g-star.is-on{transform:scale(1.1)}
+.g-review-stars.is-dragging .g-star.is-on{transform:scale(1.16) translateY(-3px)}
+.g-review-bubble{position:absolute;bottom:calc(100% + 4px);display:grid;place-items:center;width:34px;height:34px;margin-left:-17px;border-radius:999px;
+ background:#ff8a00;color:#fff;font:700 15px/1 Arial,Helvetica,sans-serif;box-shadow:0 8px 16px -8px rgba(224,107,14,.8);pointer-events:none;transition:left .15s ease-out}
+.g-review-note{min-height:3.2em;margin:10px 0 0;max-width:40ch;font-size:14.5px;line-height:1.6;color:#5f6b7a}
+@media (prefers-reduced-motion:reduce){.g-star,.g-star-fill,.g-review-bubble{transition:none}.g-star.is-on,.g-review-stars.is-dragging .g-star.is-on{transform:none}}
+.g-review-head{display:flex;flex-direction:column;align-items:center}
+/* in the dark footer, under the Tours links: one compact block */
+.gd-footer .g-review{align-items:flex-start;gap:0;width:auto;margin:30px 0 0;padding:16px 18px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;box-shadow:none;text-align:left}
+.gd-footer .g-review-head{flex-direction:row;align-items:baseline;gap:10px}
+.gd-footer .g-review .g-review-word{display:flex;padding:0;font-size:26px;letter-spacing:-.01em}
+.gd-footer .g-review-title{margin:0;font:700 20px/1 Arial,Helvetica,sans-serif;color:#f29a4a}
+.gd-footer .g-review-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gd-footer .g-review-stars{gap:3px;margin:8px 0 0 -4px;padding:4px}
+.gd-footer .g-star,.gd-footer .g-star-fill svg{width:26px}
+.gd-footer .g-star-base{fill:rgba(255,255,255,.16)}
+.gd-footer .g-review-note{min-height:0;max-width:none;margin:2px 0 0;font-size:12.5px;line-height:1.4;color:#8f9bae}
+.gd-footer .g-review-bubble{width:24px;height:24px;margin-left:-12px;font-size:12px}

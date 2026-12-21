@@ -3,10 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, translator, type Locale } from "@/lib/i18n";
-import { ADDRESS, contactLinks, FACEBOOK_URL, href, marketFor, type Channel } from "@/lib/market";
+import { ADDRESS, contactLinks, FACEBOOK_URL, GOOGLE_MAPS_URL, href, marketFor, type Channel } from "@/lib/market";
 import { categoryLabels } from "@/lib/tour-catalog";
 import { TravelConcierge } from "../travel-concierge";
 import { BrandQr } from "../brand-qr";
+import { GoogleReview } from "../google-review";
 
 /** Footer + the floating travel concierge, shared by every public page. */
 export async function GdFooter({ locale }: { locale: Locale }) {
@@ -54,6 +55,7 @@ export async function GdFooter({ locale }: { locale: Locale }) {
               <Link href={tours}>{t("All tours", "Tất cả tour", "전체 투어")}</Link>
               <Link href={`${tours}?cat=multi`}>{categoryLabels.multi[locale]}</Link>
               <Link href={`${tours}?cat=day`}>{categoryLabels.day[locale]}</Link>
+              <GoogleReview locale={locale} />
             </div>
             <div>
               <h4>{t("Explore", "Khám phá", "둘러보기")}</h4>
@@ -95,6 +97,7 @@ export async function GdFooter({ locale }: { locale: Locale }) {
         phone={links.phone}
         phoneDisplay={settings.phone}
         facebook={FACEBOOK_URL}
+        maps={GOOGLE_MAPS_URL}
         qr={{
           zalo: <BrandQr url={links.zalo} brand="zalo" label="Zalo QR" />,
           whatsapp: <BrandQr url={links.whatsapp} brand="whatsapp" label="WhatsApp QR" />,

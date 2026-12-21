@@ -161,6 +161,20 @@ export function FacebookIcon() {
   );
 }
 
+/** Google Maps pin in the brand colours (fills are fixed, not currentColor). */
+export function GoogleMapsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="gmaps-ico">
+      <path fill="#1a73e8" d="M12 1.8A7.4 7.4 0 0 0 4.6 9.2c0 1.6.5 3 1.3 4.3L12 9.2Z" />
+      <path fill="#ea4335" d="M12 1.8a7.4 7.4 0 0 1 5.8 2.8L12 9.2l-6.1 4.3a7.3 7.3 0 0 1 0-8.6A7.4 7.4 0 0 1 12 1.8Z" />
+      <path fill="#4285f4" d="M17.8 4.6A7.3 7.3 0 0 1 19.4 9.2c0 1.6-.5 3-1.3 4.3L12 9.2Z" />
+      <path fill="#fbbc04" d="M5.9 13.5 12 9.2l6.1 4.3c-1.5 2.4-3.6 4.4-5 6.9-.3.5-.5 1.1-.6 1.6a.5.5 0 0 1-1 0c-.1-.5-.3-1.1-.6-1.6-1.4-2.5-3.5-4.5-5-6.9Z" />
+      <path fill="#34a853" d="M18.1 13.5c-1.5 2.4-3.6 4.4-5 6.9-.3.5-.5 1.1-.6 1.6a.5.5 0 0 1-1 0L12 9.2Z" />
+      <circle cx="12" cy="9.2" r="2.6" fill="#fff" />
+    </svg>
+  );
+}
+
 export function WhatsAppIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">

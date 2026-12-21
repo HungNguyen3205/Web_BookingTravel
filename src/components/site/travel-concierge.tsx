@@ -4,7 +4,7 @@ import { useActionState, useEffect, useId, useRef, useState, type FormEvent } fr
 import { submitCallback, type CallbackState } from "@/app/[lang]/actions";
 import { translator, type Locale } from "@/lib/i18n";
 import { OPEN_PLANNER_EVENT } from "@/lib/trip-planner";
-import { FacebookIcon, Icon, WhatsAppIcon } from "./icons";
+import { FacebookIcon, GoogleMapsIcon, Icon, WhatsAppIcon } from "./icons";
 import { Mascot } from "./mascot";
 import { QrCards, type QrCodes } from "./qr-cards";
 
@@ -15,6 +15,8 @@ type Props = {
   phone: string;
   phoneDisplay: string;
   facebook: string;
+  /** the office on Google Maps */
+  maps: string;
   /** server-rendered QR codes for the thank-you screen */
   qr?: QrCodes;
 };
@@ -32,7 +34,7 @@ const phoneOk = (value: string) => {
  * Floating "quick consult" helper: the greeter character opens a small card with just a name and a phone
  * number. The request is saved as a new booking request (source "callback") for staff to call back.
  */
-export function TravelConcierge({ locale, whatsapp, zalo, phone, phoneDisplay, facebook, qr }: Props) {
+export function TravelConcierge({ locale, whatsapp, zalo, phone, phoneDisplay, facebook, maps, qr }: Props) {
   const t = translator(locale);
   const titleId = useId();
   const [open, setOpen] = useState(false);
@@ -377,6 +379,10 @@ export function TravelConcierge({ locale, whatsapp, zalo, phone, phoneDisplay, f
           <a href={facebook} target="_blank" rel="noopener noreferrer" className="is-fb">
             <FacebookIcon />
             <span>Facebook</span>
+          </a>
+          <a href={maps} target="_blank" rel="noopener noreferrer" className="is-maps">
+            <GoogleMapsIcon />
+            <span>Google Maps</span>
           </a>
         </div>
       ) : null}
