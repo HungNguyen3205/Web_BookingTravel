@@ -75,8 +75,7 @@ export const FACEBOOK_URL = "https://www.facebook.com/share/1GsNMQJB74/";
 
 /** Google Business profile: "write a review" link and the office on Google Maps. */
 export const GOOGLE_REVIEW_URL = "https://g.page/r/CUAlQ567tDDEECE/review";
-export const GOOGLE_MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("1081 Ngo Quyen, An Hai, Da Nang, Vietnam");
+export const GOOGLE_MAPS_URL = "https://maps.app.goo.gl/LYJh1JcXna1dV7pMA";
 
 /** Office address (shown in the footer). */
 export const ADDRESS = "1081 Ngô Quyền, phường An Hải, TP. Đà Nẵng";

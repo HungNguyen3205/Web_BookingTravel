@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Catalog } from "@/lib/catalog";
 import { translator, type Locale } from "@/lib/i18n";
-import { ADDRESS, contactLinks, href, marketFor } from "@/lib/market";
+import { ADDRESS, GOOGLE_MAPS_URL, contactLinks, href, marketFor } from "@/lib/market";
 import { faqItems } from "../faq";
 import { Icon } from "../icons";
 
@@ -135,7 +135,7 @@ export function GdCta({ locale, settings, image = "places/hoi-an-river.jpg" }: {
               <b>{t("Chat with Mr. Lam", "Nhắn anh Lâm", "람 기사님과 채팅")}</b>
             </span>
           </a>
-          <a className="gd-contact" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`} target="_blank" rel="noopener">
+          <a className="gd-contact" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener">
             <span className="gd-contact-ico">
               <Icon name="pin" />
             </span>
