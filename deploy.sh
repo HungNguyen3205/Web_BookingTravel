@@ -56,8 +56,9 @@ npm cache clean --force >/dev/null 2>&1 || rm -rf "$HOME/.npm/_cacache"
 rm -rf .next/cache "$HOME/.cache/next" 2>/dev/null || true
 [ -z "$PGLITE_DIR" ] || rm -rf "${PGLITE_DIR}-build"
 git gc --prune=now --quiet 2>/dev/null || true
+# Chỉ đo các thư mục của app (đo cả $HOME trên hosting rất lâu — 23/12/2026 tưởng deploy bị treo), tối đa 20 giây.
 echo "Dung lượng đang dùng:"
-{ du -sh "$HOME" "$APP_DIR" "$APP_DIR/node_modules" "$APP_DIR/.git" ${PGLITE_DIR:+"$(dirname "$PGLITE_DIR")"} 2>/dev/null || true; } | sed 's/^/  /'
+{ timeout 20 du -sh "$APP_DIR/node_modules" "$APP_DIR/.git" "$APP_DIR/public" ${PGLITE_DIR:+"$(dirname "$PGLITE_DIR")"} 2>/dev/null || true; } | sed 's/^/  /'
 
 step "Lấy code mới từ GitHub"
 SELF_BEFORE="$(sha1sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)"
