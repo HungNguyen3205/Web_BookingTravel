@@ -7,7 +7,8 @@ import type { TourBoardRow } from "@/lib/admin/bookings";
 import { money } from "@/lib/admin/labels";
 import { removeService, setServiceFlag } from "./actions";
 
-export type TourRow = TourBoardRow & { photo: string };
+export type TourRow = TourBoardRow & { photo: string; kind: "multi" | "day" | "join" | null };
+const KIND_LABEL = { multi: "Tour dài ngày", day: "Daily tour", join: "Tour ghép" } as const;
 type Filter = "all" | "live" | "featured" | "join" | "hidden";
 type Patch = { id: string; featured?: boolean; joinTour?: boolean; active?: boolean; gone?: boolean };
 
@@ -19,7 +20,7 @@ const fold = (v: string) =>
     .toLowerCase();
 
 /** The tour board: search, filter and one-click switches (Best selling, show/hide), edit and delete. */
-export function TourManager({ rows }: { rows: TourRow[] }) {
+export function TourManager({ rows, newHref = "/admin/services/new" }: { rows: TourRow[]; newHref?: string }) {
   const [list, apply] = useOptimistic(rows, (state, p: Patch) =>
     p.gone ? state.filter((r) => r.id !== p.id) : state.map((r) => (r.id === p.id ? { ...r, ...p } : r)),
   );
@@ -92,7 +93,6 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
     ["all", "Tất cả"],
     ["live", "Đang hiển thị"],
     ["featured", "Best selling"],
-    ["join", "Tour ghép"],
     ["hidden", "Đang ẩn"],
   ];
 
@@ -127,13 +127,13 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
             </button>
           ))}
         </div>
-        <Link href="/admin/services/new" className="tm-new">
+        <Link href={newHref} className="tm-new">
           + Tạo tour mới
         </Link>
       </div>
 
       <p className="tm-hint">
-        ★ <b>Best selling</b>: tour được đưa lên mục nổi bật ở trang chủ. 👥 <b>Tour ghép</b>: bật nếu tour có chạy ghép khách lẻ hằng ngày — tour sẽ hiện trên trang Tour ghép (trang tour thường vẫn là xe riêng + HDV). 👁 <b>Hiển thị</b>: tắt để ẩn tour khỏi website mà vẫn giữ dữ liệu.
+        ★ <b>Best selling</b>: đưa tour lên mục nổi bật ở trang chủ. 👁 <b>Hiển thị</b>: tắt để ẩn tour khỏi website mà vẫn giữ dữ liệu. Muốn đổi loại tour (Daily tour / Tour dài ngày / Tour ghép) hãy bấm <b>Sửa</b> và chọn ở bước 1.
       </p>
 
       {notice && (
@@ -148,7 +148,7 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
       {shown.length === 0 ? (
         <div className="tm-empty">
           {query ? `Không tìm thấy tour nào khớp “${query}”.` : "Chưa có tour nào trong mục này."}
-          <Link href="/admin/services/new">+ Tạo tour mới</Link>
+          <Link href={newHref}>+ Tạo tour mới</Link>
         </div>
       ) : (
         <div className="tm-grid">
@@ -161,9 +161,9 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
                   type="button"
                   className={`tm-star${t.featured ? " is-on" : ""}`}
                   onClick={() => flip(t, "featured")}
-                  disabled={t.type !== "tour" || busy === t.id + "featured"}
+                  disabled={t.type !== "tour" || t.joinTour || busy === t.id + "featured"}
                   aria-pressed={t.featured}
-                  title={t.type !== "tour" ? "Chỉ tour mới đặt nổi bật" : t.featured ? "Bỏ khỏi Best selling" : "Đặt làm Best selling"}
+                  title={t.joinTour ? "Tour ghép hiện ở trang Tour ghép, không đưa lên Best selling" : t.type !== "tour" ? "Chỉ tour mới đặt nổi bật" : t.featured ? "Bỏ khỏi Best selling" : "Đặt làm Best selling"}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
@@ -171,7 +171,7 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
                   {t.featured ? "Best selling" : "Đặt nổi bật"}
                 </button>
                 {t.waiting > 0 && <span className="tm-new-pill">{t.waiting} yêu cầu mới</span>}
-                <span className="tm-type">{t.type === "tour" ? "Tour" : "Xe / đưa đón"}</span>
+                <span className="tm-type">{t.kind ? KIND_LABEL[t.kind] : "Xe / đưa đón"}</span>
               </div>
 
               <div className="tm-body">
@@ -210,20 +210,6 @@ export function TourManager({ rows }: { rows: TourRow[] }) {
                     <i aria-hidden="true" />
                     {t.active ? "Hiển thị" : "Đang ẩn"}
                   </button>
-                  {t.type === "tour" && (
-                    <button
-                      type="button"
-                      className={`tm-switch${t.joinTour ? " is-on" : ""}`}
-                      role="switch"
-                      aria-checked={t.joinTour}
-                      onClick={() => flip(t, "joinTour")}
-                      disabled={busy === t.id + "joinTour"}
-                      title="Khách có thể chọn đi tour ghép (ghép khách lẻ, khởi hành hằng ngày)"
-                    >
-                      <i aria-hidden="true" />
-                      Tour ghép
-                    </button>
-                  )}
                   <Link href={`/admin/services/${t.id}`} className="tm-btn is-primary">
                     Sửa
                   </Link>

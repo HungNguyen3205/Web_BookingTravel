@@ -7,7 +7,18 @@ import { SidebarNav, type NavItem } from "./sidebar-nav";
 
 const NAV: (NavItem & { module: Module })[] = [
   { href: "/admin", label: "Tổng quan", icon: "home", module: "dashboard" },
-  { href: "/admin/services", label: "Tour", icon: "map", module: "services" },
+  {
+    href: "/admin/services",
+    label: "Tour",
+    icon: "map",
+    module: "services",
+    // one menu entry for every kind of tour; each sub-page lists only that kind
+    children: [
+      { href: "/admin/services?cat=multi", label: "Tour dài ngày" },
+      { href: "/admin/services?cat=day", label: "Daily tour" },
+      { href: "/admin/join-tours", label: "Tour ghép" },
+    ],
+  },
   { href: "/admin/bookings", label: "Khách đăng ký", icon: "ticket", module: "bookings" },
   { href: "/admin/customers", label: "Khách hàng", icon: "users", module: "customers" },
   { href: "/admin/users", label: "Nhân viên", icon: "shield", module: "users" },
@@ -28,7 +39,7 @@ async function Sidebar() {
   const newRequests = can(user.role, "bookings") ? await newRequestCount() : undefined;
   return (
     <SidebarNav
-      items={NAV.filter((i) => can(user.role, i.module)).map(({ href, label, icon, group }) => ({ href, label, icon, group }))}
+      items={NAV.filter((i) => can(user.role, i.module)).map(({ href, label, icon, group, children }) => ({ href, label, icon, group, children }))}
       user={{ name: user.fullName || user.username, role: roleLabels[user.role] }}
       newRequests={newRequests}
     />

@@ -84,6 +84,12 @@ export async function GdFooter({ locale }: { locale: Locale }) {
             <span>
               © {new Date().getFullYear()} <span translate="no">{BRAND}</span>
             </span>
+            <a className="gd-by" href="https://danava.com.vn" target="_blank" rel="noopener" title="Danava Solutions — danava.com.vn">
+              <small>{t("Website built by", "Website được xây dựng bởi", "웹사이트 제작")}</small>
+              <span className="gd-by-logo">
+                <Image src="/images/danava-logo.webp" alt="Danava Solutions" width={629} height={160} sizes="140px" />
+              </span>
+            </a>
             <Link href="/admin" prefetch={false}>
               Admin
             </Link>

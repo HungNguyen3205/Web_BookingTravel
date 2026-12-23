@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { logout } from "../login/actions";
 import { RequestPulse } from "./request-pulse";
 
-export type NavItem = { href: string; label: string; icon: keyof typeof icons; group?: "more" };
+export type NavItem = { href: string; label: string; icon: keyof typeof icons; group?: "more"; children?: { href: string; label: string }[] };
 
 const icons = {
   home: "M3 11.5 12 4l9 7.5M5 10v10h5v-6h4v6h5V10",
@@ -14,6 +14,7 @@ const icons = {
   users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 10a6 6 0 0 1 12 0m1-10a3 3 0 1 0 0-6m2 16a5 5 0 0 0-3-4.6",
   wallet: "M3 7h16a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2V7Zm0 0 12-4 2 4m-1 7h2",
   tag: "M3 12V4h8l10 10-8 8L3 12Zm5-4h.01",
+  bus: "M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11M5 17h14M5 17v2m14-2v2M5 11h14M8 14h.01M16 14h.01",
   map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
   file: "M6 3h9l4 4v14H6V3Zm9 0v4h4M9 12h7M9 16h5",
   image: "M4 5h16v14H4V5Zm0 11 5-5 4 4 3-3 4 4M15.5 9.5h.01",
@@ -26,6 +27,7 @@ const icons = {
 /** Night-sky sidebar: the main sections are stops along a dashed route; extras sit below. */
 export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; user: { name: string; role: string }; newRequests?: number }) {
   const pathname = usePathname();
+  const search = useSearchParams();
   const [open, setOpen] = useState(false);
   // unhandled guest requests (status "new"); kept live by <RequestPulse>. undefined = role can't see bookings
   const [fresh, setFresh] = useState(newRequests ?? 0);
@@ -36,18 +38,31 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
     setPrevProp(newRequests);
     setFresh(newRequests ?? 0);
   }
+  /** a sub-item ("/admin/services?cat=day") matches its path and its query; "/admin/join-tours" its path */
+  const subActive = (href: string) => {
+    const [path, query] = href.split("?");
+    if (!pathname.startsWith(path)) return false;
+    if (!query) return true;
+    const want = new URLSearchParams(query);
+    return [...want].every(([k, v]) => search.get(k) === v);
+  };
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  /** the parent is lit only on its own list (no sub-item chosen); with a sub-item open, the sub-item is lit */
+  const itemActive = (item: NavItem) => {
+    const sub = item.children?.some((c) => subActive(c.href));
+    return sub ? false : active(item.href) && !(item.children && search.get("cat"));
+  };
   const main = items.filter((i) => !i.group);
   const more = items.filter((i) => i.group === "more");
 
   const link = (item: NavItem, route: boolean) => (
+    <div key={item.href} className="flex flex-col">
     <Link
-      key={item.href}
       href={item.href}
       onClick={() => setOpen(false)}
-      aria-current={active(item.href) ? "page" : undefined}
+      aria-current={itemActive(item) ? "page" : undefined}
       className={`adm-stop flex items-center gap-3 rounded-2xl px-3 py-2 text-[15px] transition-colors ${
-        active(item.href) ? "bg-white/10 font-medium text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
+        itemActive(item) ? "bg-white/10 font-medium text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
       }`}
     >
       <span className={route ? "adm-dot" : "grid w-[30px] place-items-center"}>
@@ -62,6 +77,25 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
         </span>
       )}
     </Link>
+    {item.children && (
+      <ul className="adm-sub mb-1 ml-[54px] mt-0.5 flex flex-col gap-0.5 border-l border-white/10 pl-3">
+        {item.children.map((c) => (
+          <li key={c.href}>
+            <Link
+              href={c.href}
+              onClick={() => setOpen(false)}
+              aria-current={subActive(c.href) ? "page" : undefined}
+              className={`block rounded-xl px-3 py-1.5 text-[14px] transition-colors ${
+                subActive(c.href) ? "bg-white/10 font-medium text-gold-light" : "text-white/60 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              {c.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    )}
+    </div>
   );
 
   return (

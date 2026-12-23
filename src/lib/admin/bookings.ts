@@ -195,6 +195,7 @@ export async function tourBoard() {
       active: services.active,
       featured: services.featured,
       joinTour: services.joinTour,
+      days: services.days,
       registrations: sql<number>`count(${bookings.id}) filter (where ${live})`.mapWith(Number),
       guests: sql<number>`coalesce(sum(${bookings.guests}) filter (where ${live}), 0)`.mapWith(Number),
       upcoming: sql<number>`count(${bookings.id}) filter (where ${ahead})`.mapWith(Number),

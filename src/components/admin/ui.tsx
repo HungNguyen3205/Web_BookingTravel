@@ -228,3 +228,68 @@ export function HeroButton({ href, children, light = false }: { href: string; ch
     </Link>
   );
 }
+
+/**
+ * One numbered step of an edit page ("① Thông tin tour", "② Lịch trình"…): what to fill in, in order, with a short
+ * line saying what the step is for. Used by the tour editor so the owner sees at a glance where to type.
+ */
+export function StepCard({ step, title, hint, actions, children }: { step: number; title: string; hint?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="adm-rise overflow-hidden rounded-3xl border border-line bg-paper shadow-[0_18px_40px_-30px_rgba(11,30,58,.45)]">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white/60 px-5 py-4">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-night text-sm font-semibold text-gold-light">{step}</span>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-serif text-xl font-semibold leading-tight text-ink">{title}</h2>
+          {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+        </div>
+        {actions}
+      </header>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
+/** Two or three choices shown side by side as big buttons (a radio group), e.g. the kind of tour. */
+export function Segmented<T extends string>({
+  name,
+  value,
+  onChange,
+  options,
+}: {
+  name: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; hint?: string }[];
+}) {
+  return (
+    <div role="radiogroup" className="grid gap-2 sm:grid-cols-3">
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className={cx(
+            "flex cursor-pointer flex-col rounded-2xl border px-4 py-3 transition-colors",
+            value === o.value ? "border-night bg-night text-white shadow-sm" : "border-line bg-white text-ink hover:border-gold",
+          )}
+        >
+          <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
+          <b className="text-sm">{o.label}</b>
+          {o.hint && <span className={cx("mt-0.5 text-xs", value === o.value ? "text-white/70" : "text-muted")}>{o.hint}</span>}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** On / off switch inside a form (posts "on" like a checkbox). */
+export function Toggle({ name, defaultChecked, label, hint }: { name: string; defaultChecked?: boolean; label: string; hint?: string }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white px-4 py-3 hover:border-gold">
+      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
+      <span className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-emerald-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-gold" />
+      <span>
+        <b className="block text-sm text-ink">{label}</b>
+        {hint && <span className="text-xs text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}

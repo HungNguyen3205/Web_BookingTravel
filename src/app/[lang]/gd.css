@@ -558,6 +558,14 @@ html[lang=ko] .gd-block>h2{text-transform:none}
 .gd-footer-logo img{width:70px;height:auto}
 .gd-footer-base{display:flex;justify-content:space-between;gap:20px;margin-top:60px;padding:24px 0;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;letter-spacing:.04em;color:#7a879b}
 .gd-footer-base a:hover{color:#fff}
+.gd-footer-base{align-items:center}
+/* "Website built by Danava" → danava.com.vn: the Danava Solutions logo on a white seal, like the trade-ministry badge */
+.gd-by{display:inline-flex;align-items:center;gap:12px;color:#8d99ac;letter-spacing:0;transition:transform .25s}
+.gd-by small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;white-space:nowrap}
+.gd-by-logo{display:flex;align-items:center;padding:7px 14px;border-radius:12px;background:#fff;box-shadow:0 6px 18px -8px rgba(0,0,0,.6);transition:box-shadow .25s}
+.gd-by-logo img{display:block;width:auto;height:30px}
+.gd-footer-base a.gd-by:hover{color:#fff;transform:translateY(-1px)}
+.gd-footer-base a.gd-by:hover .gd-by-logo{box-shadow:0 0 0 2px #e5c273,0 8px 22px -8px rgba(0,0,0,.7)}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
@@ -635,7 +643,7 @@ html[lang=ko] .gd-block>h2{text-transform:none}
  .gd-chip{flex-shrink:0}
  .gd-footer-top{flex-direction:column;align-items:flex-start}
  .gd-footer-grid{grid-template-columns:1fr}
- .gd-footer-base{flex-direction:column}
+ .gd-footer-base{flex-direction:column;align-items:flex-start}
  .gd-brand-name{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){
