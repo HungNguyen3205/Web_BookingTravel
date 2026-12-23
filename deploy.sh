@@ -12,6 +12,8 @@ cd "$APP_DIR"
 if [ -z "${DEPLOY_LOGGING:-}" ]; then
   export DEPLOY_LOGGING=1
   set +e
+  # deploy.log chỉ giữ 3000 dòng cuối (cắt trước khi tee mở file)
+  if [ -f deploy.log ]; then tail -n 3000 deploy.log > deploy.log.tmp && mv deploy.log.tmp deploy.log; fi
   bash "${BASH_SOURCE[0]}" "$@" 2>&1 | tee -a deploy.log
   exit "${PIPESTATUS[0]}"
 fi
@@ -47,6 +49,16 @@ else
   echo "Database: PGlite tại $PGLITE_DIR"
 fi
 
+# Hosting có hạn mức dung lượng: 23/12/2026 deploy hỏng hai lần vì hết chỗ ("Disk quota exceeded"), lần đầu ngay ở git pull.
+# Dọn mọi thứ tự tạo lại được TRƯỚC khi làm gì khác: cache npm, cache build của Next, bản sao database cho build còn sót.
+step "Dọn dung lượng"
+npm cache clean --force >/dev/null 2>&1 || rm -rf "$HOME/.npm/_cacache"
+rm -rf .next/cache "$HOME/.cache/next" 2>/dev/null || true
+[ -z "$PGLITE_DIR" ] || rm -rf "${PGLITE_DIR}-build"
+git gc --prune=now --quiet 2>/dev/null || true
+echo "Dung lượng đang dùng:"
+{ du -sh "$HOME" "$APP_DIR" "$APP_DIR/node_modules" "$APP_DIR/.git" ${PGLITE_DIR:+"$(dirname "$PGLITE_DIR")"} 2>/dev/null || true; } | sed 's/^/  /'
+
 step "Lấy code mới từ GitHub"
 SELF_BEFORE="$(sha1sum "${BASH_SOURCE[0]}" | cut -d' ' -f1)"
 git pull --ff-only
@@ -67,6 +79,7 @@ if [ -z "${FORCE_INSTALL:-}" ] && [ -f "$LOCK_STAMP" ] && [ "$(cat "$LOCK_STAMP"
 else
   step "Cài thư viện (npm ci)"
   npm ci --include=dev --no-audit --no-fund
+  npm cache clean --force >/dev/null 2>&1 || true
   echo "$LOCK_HASH" > "$LOCK_STAMP"
 fi
 
@@ -108,10 +121,19 @@ if [ -n "$PGLITE_DIR" ] && [ -d "$PGLITE_DIR" ]; then
   step "Sao lưu database"
   rm -rf "${PGLITE_DIR}-build"
   # Chỉ giữ bản sao lưu của lần deploy này (18/12/2026: giữ 3 bản ≈ 1,6 GB làm build hết chỗ, lỗi -122 lần nữa).
-  { ls -1d "${PGLITE_DIR}"-auto-* 2>/dev/null || true; } | while read -r old; do rm -rf "$old"; done
-  cp -a "$PGLITE_DIR" "${PGLITE_DIR}-auto-$(date +%Y%m%d-%H%M%S)"
+  # Từ 23/12/2026 bản sao lưu được NÉN (.tgz): phần lớn database là file WAL nén rất nhỏ, nên không còn tốn gấp đôi chỗ.
+  # Khôi phục:  rm -rf "$PGLITE_DIR" && tar -xzf <file>.tgz -C "$(dirname "$PGLITE_DIR")"
+  BACKUP="${PGLITE_DIR}-auto-$(date +%Y%m%d-%H%M%S).tgz"
+  tar -C "$(dirname "$PGLITE_DIR")" -czf "$BACKUP.part" "$(basename "$PGLITE_DIR")"
+  # bản mới đã nén xong mới xóa các bản cũ (thư mục kiểu cũ hoặc .tgz)
+  # (grep không thấy dòng nào trả về 1: "|| true" để set -e / pipefail không coi là lỗi)
+  { ls -1d "${PGLITE_DIR}"-auto-* 2>/dev/null | grep -vF "$BACKUP.part" || true; } | while read -r old; do rm -rf "$old"; done
+  mv "$BACKUP.part" "$BACKUP"
+  # Build cần một bản sao mở được: kiểm tra còn đủ chỗ trước khi chép (df theo hạn mức user thường không chính xác,
+  # nên chỉ báo trước; nếu chép lỗi thì bản sao bị xóa và database thật không bị đụng tới).
+  echo "Database $(du -sh "$PGLITE_DIR" | cut -f1) — chép một bản cho build"
   BUILD_DB="${PGLITE_DIR}-build"
-  cp -a "$PGLITE_DIR" "$BUILD_DB"
+  cp -a "$PGLITE_DIR" "$BUILD_DB" || { rm -rf "$BUILD_DB"; echo "✗ Hết dung lượng khi chép database cho build. Database thật và bản sao lưu $BACKUP vẫn nguyên."; echo "  Xem mục nào nặng:  du -sh ~/* ~/.[!.]* | sort -h | tail"; exit 1; }
   echo "Dung lượng database và các bản sao:"
   { du -sh "$PGLITE_DIR" "${PGLITE_DIR}"-* 2>/dev/null || true; } | sed 's/^/  /'
 fi
@@ -147,7 +169,7 @@ npm run db:migrate
 npm run db:seed
 if [ -n "$PGLITE_DIR" ]; then
   # Mở lại database một lần, đọc hết mọi bảng: chỉ bật web khi chắc chắn database mở được.
-  node scripts/pglite-rescue.mjs --open "$PGLITE_DIR" | grep -q '^RESCUE_OK' || { echo "✗ Database không mở được sau khi cập nhật — web vẫn tắt. Khôi phục từ ${PGLITE_DIR}-auto-* (bản mới nhất vừa sao lưu)."; exit 1; }
+  node scripts/pglite-rescue.mjs --open "$PGLITE_DIR" | grep -q '^RESCUE_OK' || { echo "✗ Database không mở được sau khi cập nhật — web vẫn tắt. Khôi phục từ ${PGLITE_DIR}-auto-*.tgz (bản vừa sao lưu): rm -rf $PGLITE_DIR && tar -xzf <file>.tgz -C $(dirname "$PGLITE_DIR")"; exit 1; }
   echo "✓ Database mở được, đủ dữ liệu"
 fi
 
