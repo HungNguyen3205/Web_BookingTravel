@@ -65,7 +65,7 @@ export function AutoTranslate({ source, target, allText = false, children }: {
     return () => { controller.abort(); window.clearTimeout(timeout); };
   }, [source, target, allText]);
   return <div ref={root} className="auto-translate" style={{ display: "contents" }}>
-    {status !== "idle" && <p role="status" className="auto-translate-status">{status === "loading" ? (target === "vi" ? "Đang dịch…" : target === "ko" ? "번역 중…" : "Translating…") : (target === "vi" ? "Không thể dịch lúc này; đang hiển thị bản gốc." : target === "ko" ? "번역할 수 없어 원문을 표시합니다." : "Translation unavailable; showing original text.")}</p>}
+    {status !== "idle" && <p role="status" className="auto-translate-status">{status === "loading" ? (target === "vi" ? "Đang dịch…" : target === "ko" ? "번역 중…" : "Translating…") : (target === "vi" ? "Đang hiển thị ngôn ngữ gốc của bài." : target === "ko" ? "원문으로 표시합니다." : "Shown in the original language.")}</p>}
     {children}
   </div>;
 }

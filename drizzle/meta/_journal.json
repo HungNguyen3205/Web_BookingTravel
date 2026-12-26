@@ -113,6 +113,20 @@
       "when": 1797775470952,
       "tag": "0015_join_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798280349687,
+      "tag": "0016_blog_studio",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798288727377,
+      "tag": "0017_blog_translations",
+      "breakpoints": true
     }
   ]
 }

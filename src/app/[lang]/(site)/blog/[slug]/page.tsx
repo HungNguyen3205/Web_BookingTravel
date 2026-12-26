@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { GdCta, GdPageHero } from "@/components/site/gd/blocks";
@@ -11,8 +11,9 @@ import { AutoTranslate } from "@/components/site/auto-translate";
 import { getCatalog } from "@/lib/catalog";
 import { BRAND, isLocale, translator, type Locale } from "@/lib/i18n";
 import { href, siteUrl } from "@/lib/market";
-import { imgPath } from "@/lib/media-url";
-import { getPosts, postDate, readTime, viewPost } from "@/lib/posts";
+import { homeMoved } from "@/lib/blog/home-site";
+import { imgPath, smallCopy } from "@/lib/media-url";
+import { getPosts, postAt, postDate, readTime, viewPost } from "@/lib/posts";
 import { asLocale, pageMeta } from "@/lib/seo";
 
 const FALLBACK_COVER = "places/hoi-an-blog-street.webp";
@@ -20,10 +21,18 @@ const FALLBACK_COVER = "places/hoi-an-blog-street.webp";
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { lang, slug } = await params;
   await connection();
-  const row = (await getPosts()).find((p) => p.slug === slug);
+  const row = postAt(await getPosts(), slug);
   if (!row) return {};
   const post = viewPost(asLocale(lang), row);
-  return pageMeta(lang, `/blog/${slug}`, post.title, post.excerpt, post.cover || FALLBACK_COVER);
+  const seo = post.studio?.seo;
+  if (!seo) return pageMeta(lang, `/blog/${slug}`, post.title, post.excerpt, post.cover || FALLBACK_COVER);
+  // every language that was written has its own address; one that is missing points search engines to the text it shows
+  const written = Object.entries(row.studio ?? {}).map(([l, v]) => [l, `/${l}/blog/${v.slug}`]);
+  const own = `/${post.bodySource ?? asLocale(lang)}/blog/${post.slug}`;
+  const languages = Object.fromEntries(written);
+  const meta = pageMeta(lang, `/blog/${post.slug}`, seo.title, seo.description, seo.image?.url ?? FALLBACK_COVER);
+  // an own title for Google stands alone: with the brand added it would be cut off
+  return { ...meta, title: { absolute: seo.title }, alternates: { canonical: seo.canonical ?? own, ...(written.length > 1 ? { languages: { ...languages, "x-default": languages.en ?? languages.vi } } : {}) }, openGraph: { ...meta.openGraph, type: "article" }, ...(seo.robots === "noindex" ? { robots: { index: false, follow: true } } : {}) };
 }
 
 export default function Page({ params }: PageProps<"/[lang]/blog/[slug]">) {
@@ -41,15 +50,21 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
   const locale: Locale = lang;
   const t = translator(locale);
   const [catalog, rows] = await Promise.all([getCatalog(), getPosts()]);
-  const row = rows.find((p) => p.slug === slug);
-  if (!row) notFound();
+  const row = postAt(rows, slug);
+  if (!row) {
+    const moved = await homeMoved(slug);
+    if (moved) permanentRedirect(`/${lang}/blog/${moved}`);
+    notFound();
+  }
   const post = viewPost(locale, row);
+  // switching language keeps the old address: go on to the one of this language
+  if (post.slug !== slug) redirect(href(locale, "blog", `/${post.slug}`));
   const more = rows
-    .filter((p) => p.slug !== slug)
+    .filter((p) => p !== row)
     .slice(0, 3)
     .map((p) => viewPost(locale, p));
   const blog = href(locale, "blog");
-  const jsonLd = {
+  const jsonLd = post.studio ? { ...post.studio.jsonLd, ...(post.studio.jsonLd.image ? { image: post.studio.jsonLd.image.map((i) => `${siteUrl}${i}`) } : {}) } : {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
@@ -74,8 +89,14 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
       />
       <article className="gd-sec gb-article">
         <div className="gb-narrow">
-          {post.excerpt && <AutoTranslate source={post.excerptSource || "en"} target={locale}><p className="gb-standfirst" data-auto-translate={post.autoExcerpt || undefined}>{post.excerpt}</p></AutoTranslate>}
-          {post.body && <AutoTranslate source={post.bodySource || "en"} target={locale} allText={post.autoBody}><PostBody text={post.body} /></AutoTranslate>}
+          {post.excerpt && (!post.studio || post.studio.hasExcerpt) && <AutoTranslate source={post.excerptSource || "en"} target={locale}><p className="gb-standfirst" data-auto-translate={post.autoExcerpt || undefined}>{post.excerpt}</p></AutoTranslate>}
+          {post.studio && (
+            <AutoTranslate source={post.bodySource ?? locale} target={locale} allText={post.autoBody}>
+              <style>{post.studio.css}</style>
+              <div dangerouslySetInnerHTML={{ __html: post.studio.html }} />
+            </AutoTranslate>
+          )}
+          {!post.studio && post.body && <AutoTranslate source={post.bodySource || "en"} target={locale} allText={post.autoBody}><PostBody text={post.body} /></AutoTranslate>}
           <PostPhotos locale={locale} photos={post.photos} title={post.title} />
           {post.fbUrl && <FbPost locale={locale} url={post.fbUrl} />}
           <div className="gb-end">
@@ -103,7 +124,7 @@ async function PostPage({ params }: Pick<PageProps<"/[lang]/blog/[slug]">, "para
                 <article key={p.slug} className="gb-card">
                   <div className="gb-cover">
                     {/* eslint-disable-next-line @next/next/no-img-element -- already sized WebP copies */}
-                    <img src={imgPath(p.cover || FALLBACK_COVER).replace(/^(\/media\/.+)\.webp$/, "$1.sm.webp")} alt="" loading="lazy" decoding="async" />
+                    <img src={smallCopy(imgPath(p.cover || FALLBACK_COVER)) ?? imgPath(p.cover || FALLBACK_COVER)} alt="" loading="lazy" decoding="async" />
                   </div>
                   <div className="gb-card-body">
                     <p className="gb-meta">{postDate(locale, p.date)}</p>

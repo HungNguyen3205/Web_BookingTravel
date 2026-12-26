@@ -19,11 +19,11 @@ export const getCurrentUser = cache(async () => {
   return userForToken((await cookies()).get(SESSION_COOKIE)?.value);
 });
 
-/** For pages: redirect to login when signed out, to the dashboard when the role lacks the module. */
+/** For pages: redirect to login when signed out, to the dashboard when the role lacks the module (Blog Studio for people who only have that). */
 export async function requirePage(module: Module): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
-  if (!can(user.role, module)) redirect("/admin?denied=" + module);
+  if (!can(user.role, module)) redirect(can(user.role, "dashboard") ? "/admin?denied=" + module : "/admin/blog");
   return user;
 }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { logout } from "../login/actions";
 import { RequestPulse } from "./request-pulse";
 
@@ -24,11 +24,45 @@ const icons = {
   shield: "M12 3 4 6v6c0 4.5 3.4 8.4 8 9 4.6-.6 8-4.5 8-9V6l-8-3Z",
 } as const;
 
+/** Folded menu: remembered in this browser for the whole admin. Blog Studio always starts folded, to leave room for writing. */
+const KEY = "dn_menu_folded";
+const listeners = new Set<() => void>();
+const subscribe = (f: () => void) => {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+};
+const remembered = () => {
+  try {
+    return localStorage.getItem(KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 /** Night-sky sidebar: the main sections are stops along a dashed route; extras sit below. */
 export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; user: { name: string; role: string }; newRequests?: number }) {
   const pathname = usePathname();
   const search = useSearchParams();
   const [open, setOpen] = useState(false);
+  const inBlog = pathname.startsWith("/admin/blog");
+  const [openInBlog, setOpenInBlog] = useState(false);
+  // leaving Blog Studio forgets that its menu was opened: the next visit starts folded again
+  const [wasInBlog, setWasInBlog] = useState(inBlog);
+  if (wasInBlog !== inBlog) {
+    setWasInBlog(inBlog);
+    setOpenInBlog(false);
+  }
+  const saved = useSyncExternalStore(subscribe, remembered, () => false);
+  const folded = inBlog ? !openInBlog : saved;
+  const fold = () => {
+    if (inBlog) return setOpenInBlog(folded);
+    try {
+      localStorage.setItem(KEY, folded ? "0" : "1");
+    } catch {}
+    listeners.forEach((f) => f());
+  };
+  /** words that make way for the icons on a computer; phones always show the full menu */
+  const word = folded ? "lg:hidden" : "";
   // unhandled guest requests (status "new"); kept live by <RequestPulse>. undefined = role can't see bookings
   const [fresh, setFresh] = useState(newRequests ?? 0);
   const watch = newRequests !== undefined;
@@ -60,9 +94,11 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
     <Link
       href={item.href}
       onClick={() => setOpen(false)}
-      aria-current={itemActive(item) ? "page" : undefined}
-      className={`adm-stop flex items-center gap-3 rounded-2xl px-3 py-2 text-[15px] transition-colors ${
-        itemActive(item) ? "bg-white/10 font-medium text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
+      aria-current={itemActive(item) || (folded && active(item.href)) ? "page" : undefined}
+      aria-label={item.label}
+      title={folded ? item.label : undefined}
+      className={`adm-stop flex ${folded ? "lg:justify-center lg:px-0" : ""} items-center gap-3 rounded-2xl px-3 py-2 text-[15px] transition-colors ${
+        itemActive(item) || (folded && active(item.href)) ? "bg-white/10 font-medium text-gold-light" : "text-white/75 hover:bg-white/5 hover:text-white"
       }`}
     >
       <span className={route ? "adm-dot" : "grid w-[30px] place-items-center"}>
@@ -70,15 +106,15 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
           <path d={icons[item.icon]} />
         </svg>
       </span>
-      {item.label}
+      <span className={word}>{item.label}</span>
       {watch && item.href === "/admin/bookings" && fresh > 0 && (
-        <span className="adm-badge ml-auto" aria-label={`${fresh} yêu cầu mới`}>
+        <span className={`adm-badge ml-auto ${folded ? "lg:absolute lg:right-0.5 lg:top-0" : ""}`} aria-label={`${fresh} yêu cầu mới`}>
           {fresh > 99 ? "99+" : fresh}
         </span>
       )}
     </Link>
     {item.children && (
-      <ul className="adm-sub mb-1 ml-[54px] mt-0.5 flex flex-col gap-0.5 border-l border-white/10 pl-3">
+      <ul className={`adm-sub mb-1 ml-[54px] mt-0.5 flex flex-col gap-0.5 border-l border-white/10 pl-3 ${word}`}>
         {item.children.map((c) => (
           <li key={c.href}>
             <Link
@@ -99,11 +135,23 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
   );
 
   return (
-    <aside className="adm-side sticky top-0 z-30 text-white lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col">
-      <span className="adm-lantern" style={{ right: 34, top: 26 }} aria-hidden="true" />
-      <span className="adm-lantern" style={{ right: 70, top: 58, transform: "scale(.7)", animationDelay: "-3s" }} aria-hidden="true" />
-      <div className="flex items-center justify-between px-6 py-5 lg:py-7">
-        <Link href="/admin" className="text-xl font-semibold leading-none tracking-wide" onClick={() => setOpen(false)}>
+    // on phones the frame is not there ("contents"), so the bar keeps sticking to the top of the page
+    <div className={`adm-frame contents lg:sticky lg:top-0 lg:z-[33] lg:block lg:h-screen lg:shrink-0 ${folded ? "lg:w-[76px]" : "lg:w-72"}`}>
+    <button type="button" className="adm-fold hidden lg:grid" aria-expanded={!folded} aria-controls="admin-nav" aria-label={folded ? "Mở rộng menu" : "Thu nhỏ menu"} title={folded ? "Mở rộng menu" : "Thu nhỏ menu"} onClick={fold}>
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={folded ? "m10 6 6 6-6 6" : "m14 6-6 6 6 6"} />
+      </svg>
+    </button>
+    <aside className="adm-side sticky top-0 z-30 text-white lg:static lg:flex lg:h-screen lg:w-full lg:flex-col">
+      <span className={`adm-lantern ${word}`} style={{ right: 34, top: 26 }} aria-hidden="true" />
+      <span className={`adm-lantern ${word}`} style={{ right: 70, top: 58, transform: "scale(.7)", animationDelay: "-3s" }} aria-hidden="true" />
+      <div className={`flex items-center justify-between px-6 py-5 lg:py-7 ${folded ? "lg:justify-center lg:px-0" : ""}`}>
+        {folded && (
+          <Link href="/admin" title="Da Nang Private Driver-Guide" aria-label="Trang tổng quan" className="hidden h-11 w-11 place-items-center rounded-2xl border border-gold/50 bg-white/5 text-lg font-semibold text-gold-light lg:grid">
+            DN
+          </Link>
+        )}
+        <Link href="/admin" className={`text-xl font-semibold leading-none tracking-wide ${word}`} onClick={() => setOpen(false)}>
           Da Nang <span className="text-gold-light">Private Driver-Guide</span>
           <small className="mt-2 block text-[10px] font-normal uppercase tracking-[0.32em] text-white/50">Quản lý tour</small>
         </Link>
@@ -122,26 +170,31 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
         </button>
       </div>
 
-      <div id="admin-nav" className={`${open ? "block" : "hidden"} relative z-10 border-t border-white/10 lg:flex lg:flex-1 lg:flex-col lg:border-0`}>
-        <nav className="flex flex-col px-3 py-3 lg:flex-1 lg:overflow-y-auto">
-          <p className="px-3 pb-2 text-[10px] uppercase tracking-[0.3em] text-white/40">Hành trình</p>
-          <div className="adm-route flex flex-col gap-1">{main.map((i) => link(i, true))}</div>
+      <div id="admin-nav" className={`${open ? "block" : "hidden"} relative z-10 border-t border-white/10 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:border-0`}>
+        <nav className="flex flex-col px-3 py-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          {main.length > 0 && (
+            <>
+              <p className={`px-3 pb-2 text-[10px] uppercase tracking-[0.3em] text-white/40 ${word}`}>Hành trình</p>
+              <div className={`${folded ? "" : "adm-route"} flex flex-col gap-1`}>{main.map((i) => link(i, true))}</div>
+            </>
+          )}
           {more.length > 0 && (
             <>
-              <p className="mt-6 px-3 pb-2 text-[10px] uppercase tracking-[0.3em] text-white/40">Khác</p>
+              <p className={`mt-6 px-3 pb-2 text-[10px] uppercase tracking-[0.3em] text-white/40 ${word}`}>Khác</p>
+              {folded && <hr className="mx-3 my-3 hidden border-white/10 lg:block" />}
               <div className="flex flex-col gap-0.5">{more.map((i) => link(i, false))}</div>
             </>
           )}
         </nav>
-        <div className="border-t border-white/10 px-6 py-4">
-          <Link href="/admin/account" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg hover:text-gold-light">
+        <div className={`border-t border-white/10 px-6 py-4 ${folded ? "lg:grid lg:justify-center lg:px-0" : ""}`}>
+          <Link href="/admin/account" title={folded ? `${user.name} · Tài khoản` : undefined} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg hover:text-gold-light">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold font-semibold text-night">{user.name.slice(0, 1).toUpperCase()}</span>
-            <span className="min-w-0">
+            <span className={`min-w-0 ${word}`}>
               <span className="block truncate text-sm font-medium">{user.name}</span>
               <span className="block text-xs text-white/50">{user.role} · Tài khoản</span>
             </span>
           </Link>
-          <div className="mt-3 flex items-center gap-4 text-xs">
+          <div className={`mt-3 flex items-center gap-4 text-xs ${word}`}>
             <Link href="/" className="text-white/60 hover:text-gold-light">
               Xem website ↗
             </Link>
@@ -155,5 +208,6 @@ export function SidebarNav({ items, user, newRequests }: { items: NavItem[]; use
       </div>
       {watch && <RequestPulse onCount={setFresh} />}
     </aside>
+    </div>
   );
 }

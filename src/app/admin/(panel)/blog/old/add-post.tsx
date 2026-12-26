@@ -39,7 +39,7 @@ export function AddPost({ count }: { count: number }) {
             <p className="max-w-2xl text-sm text-muted">
               Tự viết bài bằng 3 thứ tiếng: tiêu đề, tóm tắt, nội dung có tiêu đề mục, danh sách, link, ảnh chèn giữa bài, album nhiều ảnh và ảnh bìa. Cách này tốt nhất cho Google.
             </p>
-            <LinkButton href="/admin/blog/new">+ Viết bài mới</LinkButton>
+            <LinkButton href="/admin/blog/old/new">+ Viết bài mới</LinkButton>
           </div>
         </Card>
       )}

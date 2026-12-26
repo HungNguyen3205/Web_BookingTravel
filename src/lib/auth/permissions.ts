@@ -12,7 +12,7 @@ export const modules = [
 ] as const;
 export type Module = (typeof modules)[number];
 
-export const roles = ["admin", "manager", "sales", "dispatcher", "accountant", "marketing"] as const;
+export const roles = ["admin", "manager", "sales", "dispatcher", "accountant", "marketing", "blog"] as const;
 export type Role = (typeof roles)[number];
 
 const access: Record<Role, readonly Module[] | "*"> = {
@@ -23,6 +23,8 @@ const access: Record<Role, readonly Module[] | "*"> = {
   dispatcher: ["dashboard", "bookings", "services"],
   accountant: ["dashboard", "bookings", "expenses"],
   marketing: ["dashboard", "services", "content", "settings", "pricing"],
+  // people of a Blog Studio customer: nothing of the tour business, only the websites given to them (lib/blog/access)
+  blog: [],
 };
 
 export const can = (role: Role, module: Module) => {
@@ -37,4 +39,5 @@ export const roleLabels: Record<Role, string> = {
   dispatcher: "Nhân viên tour",
   accountant: "Kế toán",
   marketing: "Marketing",
+  blog: "Blog (khách hàng)",
 };

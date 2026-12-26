@@ -57,6 +57,20 @@ drizzle/                Migration SQL (commit vào git)
 scripts/                migrate, seed, set-password
 ```
 
+## Blog Studio
+
+Viết, dàn trang và quản lý bài viết cho nhiều website, tại `/admin/blog`. Bài của website này tự hiện ở trang chủ và `/blog`; website khác lấy bài qua API.
+
+- [docs/blog-studio.md](docs/blog-studio.md): cách dùng, phân quyền, cấu hình AI và kho ảnh, kiểm thử, sao lưu.
+- [docs/blog-api.md](docs/blog-api.md): API, webhook và cách nối website khác.
+- [examples/](examples/): website mẫu bằng Node.js và PHP, HTML đã xuất.
+
+| Lệnh | Việc làm |
+|---|---|
+| `npm run blog:demo` | Tạo dữ liệu mẫu `[MẪU]` (chỉ dùng cho database phát triển) |
+| `npm run blog:backup` | Sao lưu database và ảnh blog |
+| `npm run test:e2e` | Kiểm thử giao diện bằng Chrome |
+
 ## Triển khai lên cPanel (danangdriverguide.com)
 
 Code nằm ở `~/danangdriverguide` trên server; app trong **Setup Node.js App**: Node 22, Application root `danangdriverguide`,

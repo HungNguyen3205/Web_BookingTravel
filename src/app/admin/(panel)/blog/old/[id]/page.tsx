@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { LinkButton, PageHeader } from "@/components/admin/ui";
 import { db, schema } from "@/db";
 import { requirePage } from "@/lib/auth/dal";
+import { ConvertPost } from "@/components/blog/admin/convert-post";
 import { DeletePost, PostForm } from "../post-form";
 
 export const metadata: Metadata = { title: "Sửa bài viết" };
 
-export default async function PostPage({ params }: PageProps<"/admin/blog/[id]">) {
+export default async function PostPage({ params }: PageProps<"/admin/blog/old/[id]">) {
   await requirePage("content");
   const { id } = await params;
   const [post] = await db.select().from(schema.posts).where(eq(schema.posts.id, id));
@@ -25,6 +26,7 @@ export default async function PostPage({ params }: PageProps<"/admin/blog/[id]">
                 Xem trên website ↗
               </LinkButton>
             )}
+            <ConvertPost id={post.id} hasOtherLanguages={!!(post.body || post.bodyKo)} />
             <DeletePost id={post.id} name={post.titleVi} />
           </>
         }

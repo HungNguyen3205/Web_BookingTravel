@@ -44,23 +44,24 @@ body {
 
 /* sidebar: night sky with lanterns, menu items as stops on a route */
 .adm-side {
+  /* the golden glow at the foot is a background layer: as an element it scrolled with a long menu and was cut off half way */
   background:
+    radial-gradient(90% 180px at 50% 100%, #c9a45c2b, transparent 70%),
     radial-gradient(ellipse at 30% -10%, #1c3b6b 0%, transparent 60%),
     linear-gradient(180deg, #06152b 0%, #0b1e3a 100%);
   /* no "position" here: it would override Tailwind's sticky (unlayered CSS beats utilities) and the
-     sidebar would scroll away with the page. sticky already anchors the ::after glow.
+     sidebar would scroll away with the page.
      Capped at the screen height and scrollable, so the opened phone menu never runs off-screen. */
   max-height: 100svh;
   overflow-x: hidden;
   overflow-y: auto;
 }
-.adm-side::after {
-  content: "";
-  position: absolute;
-  inset: auto -40px 0 -40px;
-  height: 180px;
-  background: radial-gradient(ellipse at 50% 100%, #c9a45c33, transparent 65%);
-  pointer-events: none;
+.adm-side nav { scrollbar-width: thin; scrollbar-color: #ffffff26 transparent; }
+/* the round button on the edge that folds the menu to icons (same shape as the one of the blog's right-hand panel) */
+.adm-fold { position: absolute; right: -15px; top: 50%; z-index: 34; place-items: center; width: 30px; height: 30px; border: 1px solid var(--color-gold); border-radius: 50%; background: var(--color-paper); color: #7a5a17; box-shadow: 0 8px 20px -10px rgb(11 30 58 / .6); transition: background .2s, color .2s; }
+.adm-fold:hover { background: var(--color-night); color: var(--color-gold-light); }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .adm-frame, .adm-side { transition: width .22s ease; }
 }
 .adm-lantern {
   position: absolute;

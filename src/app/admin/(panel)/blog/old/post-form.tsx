@@ -33,7 +33,7 @@ export function PostForm({ values }: { values: PostValues }) {
   const [photos, setPhotos] = useState(values.photos);
   const [title, setTitle] = useState(values.titleVi);
   return (
-    <EntityForm action={savePost} id={values.id} back="/admin/blog" bare submitLabel="Lưu bài viết">
+    <EntityForm action={savePost} id={values.id} back="/admin/blog/old" bare submitLabel="Lưu bài viết">
       {(e) => {
         return (
           <>

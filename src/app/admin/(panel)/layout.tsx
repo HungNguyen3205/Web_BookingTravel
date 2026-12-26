@@ -2,10 +2,12 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { can, roleLabels, type Module } from "@/lib/auth/permissions";
+import { accessList, managedOrgs } from "@/lib/blog/access";
 import { newRequestCount } from "@/lib/admin/pulse";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
-const NAV: (NavItem & { module: Module })[] = [
+/** "blog" is not an admin module: it shows for anyone with a website in Blog Studio (lib/blog/access) */
+const NAV: (NavItem & { module: Module | "blog" })[] = [
   { href: "/admin", label: "Tổng quan", icon: "home", module: "dashboard" },
   {
     href: "/admin/services",
@@ -28,7 +30,7 @@ const NAV: (NavItem & { module: Module })[] = [
   { href: "/admin/home-photos", label: "Ảnh trang chủ", icon: "home", module: "content", group: "more" },
   { href: "/admin/library", label: "Kho ảnh & video", icon: "image", module: "content", group: "more" },
   { href: "/admin/videos", label: "Video", icon: "film", module: "content", group: "more" },
-  { href: "/admin/blog", label: "Blog", icon: "pen", module: "content", group: "more" },
+  { href: "/admin/blog", label: "Blog Studio", icon: "pen", module: "blog", group: "more" },
   { href: "/admin/content", label: "Nội dung web", icon: "file", module: "content", group: "more" },
   { href: "/admin/settings", label: "Cài đặt web", icon: "settings", module: "settings", group: "more" },
 ];
@@ -37,9 +39,10 @@ async function Sidebar() {
   const user = await getCurrentUser();
   if (!user) redirect("/admin/login");
   const newRequests = can(user.role, "bookings") ? await newRequestCount() : undefined;
+  const blog = (await accessList(user)).length > 0 || (await managedOrgs(user)).length > 0;
   return (
     <SidebarNav
-      items={NAV.filter((i) => can(user.role, i.module)).map(({ href, label, icon, group, children }) => ({ href, label, icon, group, children }))}
+      items={NAV.filter((i) => (i.module === "blog" ? blog : can(user.role, i.module))).map(({ href, label, icon, group, children }) => ({ href, label, icon, group, children }))}
       user={{ name: user.fullName || user.username, role: roleLabels[user.role] }}
       newRequests={newRequests}
     />

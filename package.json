@@ -10,6 +10,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
+    "test:e2e": "node --import tsx tests/e2e/blog.e2e.ts",
+    "blog:demo": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/blog-seed-demo.ts",
+    "blog:articles": "tsx scripts/blog-articles.ts",
+    "blog:backup": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/blog-backup.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed.ts",
@@ -19,7 +23,12 @@
     "guides:bundle": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/guide-bundle.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@electric-sql/pglite": "^0.6.1",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "postgres": "^4.2.0",
@@ -37,6 +46,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

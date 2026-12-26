@@ -36,5 +36,8 @@ export function slugify(text: string) {
   );
 }
 
+/** The small copy of a stored photo ("/media/…webp", or "/blog-media/{id}/lg.webp" from Blog Studio); null for other files. */
+export const smallCopy = (url: string) => (/^\/media\/.+\.webp$/.test(url) ? url.replace(/\.webp$/, ".sm.webp") : /^\/blog-media\/[\w-]+\/lg\.webp$/.test(url) ? url.replace("/lg.webp", "/sm.webp") : null);
+
 /** A stored image reference → its URL: "places/hue.jpg" lives in /public/images, "/media/…" is a photo in the database. */
 export const imgPath = (p: string) => (p.startsWith("/") || /^https?:/.test(p) ? p : `/images/${p}`);

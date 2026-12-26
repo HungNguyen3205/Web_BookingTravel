@@ -1,20 +1,27 @@
 import { desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/db";
+import { homeArticles, type StudioPost } from "./blog/home-site";
 import { resolveText, type Locale } from "./i18n";
 
 export const POSTS_TAG = "posts";
 
-/** Published blog posts, newest first. Cached in server memory; Admin → Blog refreshes it at once. */
+/**
+ * Published blog posts, newest first: Blog Studio articles together with the older posts (an article replaces the old post
+ * with the same address). Cached in server memory; publishing refreshes it at once.
+ */
 export async function getPosts() {
   "use cache";
   cacheLife("hours");
   cacheTag(POSTS_TAG);
   const p = schema.posts;
-  return db.select().from(p).where(eq(p.published, true)).orderBy(desc(p.publishedAt), desc(p.createdAt));
+  const [articles, older] = await Promise.all([homeArticles(), db.select().from(p).where(eq(p.published, true)).orderBy(desc(p.publishedAt), desc(p.createdAt))]);
+  const taken = new Set(articles.map((a) => a.slug));
+  const all: Row[] = [...articles, ...older.filter((o) => !taken.has(o.slug))];
+  return all.sort((a, b) => (b.publishedAt ?? b.createdAt).getTime() - (a.publishedAt ?? a.createdAt).getTime());
 }
 
-type Row = Awaited<ReturnType<typeof getPosts>>[number];
+type Row = typeof schema.posts.$inferSelect & { /** set for articles written in Blog Studio: their finished HTML and SEO, by language */ studio?: StudioPost };
 
 /** One post in the visitor's language (Korean falls back to English, like the rest of the site). */
 export function viewPost(locale: Locale, p: Row) {
@@ -22,9 +29,10 @@ export function viewPost(locale: Locale, p: Row) {
   const article = resolveText(locale, p.body, p.bodyVi, p.bodyKo);
   const summary = resolveText(locale, p.excerpt, p.excerptVi, p.excerptKo);
   const body = article.text;
+  const studio = p.studio?.[article.source ?? locale] ?? null;
   const excerpt = summary.text || plainStart(body);
   return {
-    slug: p.slug,
+    slug: studio?.slug ?? p.slug,
     title: title.text,
     excerpt,
     body,
@@ -38,11 +46,14 @@ export function viewPost(locale: Locale, p: Row) {
     cover: p.cover || p.photos[0] || null,
     photos: p.photos,
     fbUrl: p.fbUrl,
+    studio,
     date: p.publishedAt ?? p.createdAt,
     /** rough reading time, 200 words a minute */
     minutes: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
   };
 }
+/** The post at an address: a studio article has one address per language. */
+export const postAt = (rows: Row[], slug: string) => rows.find((p) => p.slug === slug || Object.values(p.studio ?? {}).some((s) => s.slug === slug));
 export type PostView = ReturnType<typeof viewPost>;
 
 /** First ~160 characters of the text, marks removed — the summary when none was written. */

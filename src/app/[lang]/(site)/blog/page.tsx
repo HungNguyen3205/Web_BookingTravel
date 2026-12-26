@@ -5,11 +5,11 @@ import { Suspense } from "react";
 import { GdCta, GdPageHero } from "@/components/site/gd/blocks";
 import { Icon } from "@/components/site/icons";
 import { SiteEffects } from "@/components/site/site-effects";
+import { PostCard, PostCover } from "@/components/site/post-card";
 import { AutoTranslate } from "@/components/site/auto-translate";
 import { getCatalog } from "@/lib/catalog";
 import { isLocale, translator, type Locale } from "@/lib/i18n";
 import { href } from "@/lib/market";
-import { imgPath } from "@/lib/media-url";
 import { getPosts, postDate, readTime, viewPost } from "@/lib/posts";
 import { asLocale, pageMeta } from "@/lib/seo";
 
@@ -90,18 +90,7 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
               {rest.length > 0 && (
                 <div className="gb-grid">
                   {rest.map((p) => (
-                    <article key={p.slug} className="gb-card">
-                      <PostCover src={p.cover} sizes="(max-width: 720px) 92vw, (max-width: 1100px) 46vw, 400px" />
-                      <div className="gb-card-body">
-                        <p className="gb-meta">
-                          {postDate(locale, p.date)} · {readTime(locale, p.minutes)}
-                        </p>
-                        <h3>
-                        <Link href={href(locale, "blog", `/${p.slug}`)} data-auto-translate={p.autoTitle || undefined} data-translate-source={p.titleSource || undefined}>{p.title}</Link>
-                        </h3>
-                        <p data-auto-translate={p.autoExcerpt || undefined} data-translate-source={p.excerptSource || undefined}>{p.excerpt}</p>
-                      </div>
-                    </article>
+                    <PostCard key={p.slug} post={p} locale={locale} />
                   ))}
                 </div>
               )}
@@ -112,18 +101,6 @@ async function BlogPage({ params }: Pick<PageProps<"/[lang]/blog">, "params">) {
       </section>
       <GdCta locale={locale} settings={catalog.settings} image="places/road-trip-2.jpg" />
       <SiteEffects />
-    </div>
-  );
-}
-
-/** Cover photo: database photos come in two sizes (…webp / …sm.webp); files in /public are used as they are. */
-function PostCover({ src, sizes, eager = false }: { src: string | null; sizes: string; eager?: boolean }) {
-  const url = imgPath(src || "places/hoi-an-blog-street.webp");
-  const small = url.startsWith("/media/") ? url.replace(/\.webp$/, ".sm.webp") : null;
-  return (
-    <div className="gb-cover">
-      {/* eslint-disable-next-line @next/next/no-img-element -- already sized WebP copies */}
-      <img src={url} srcSet={small ? `${small} 760w, ${url} 2000w` : undefined} sizes={small ? sizes : undefined} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
     </div>
   );
 }

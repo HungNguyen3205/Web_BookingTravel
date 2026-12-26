@@ -6,6 +6,7 @@ import { getCatalog } from "@/lib/catalog";
 import { getDestination } from "@/lib/destinations";
 import { getAboutCollage } from "@/lib/about-photos";
 import { getGuideViews, type GuideView } from "@/lib/guides";
+import { getPosts, viewPost } from "@/lib/posts";
 import { getVideos } from "@/lib/video-data";
 import type { MediaRef } from "@/lib/media-url";
 import { pick, translator, type Locale } from "@/lib/i18n";
@@ -14,6 +15,9 @@ import { brandPromises } from "@/lib/brand";
 import { agencyJsonLd } from "@/lib/seo";
 import { categoryLabels, joinLabel, toCardData } from "@/lib/tour-catalog";
 import { viewHero, viewServices } from "@/lib/views";
+import { AutoTranslate } from "./auto-translate";
+import { MorePosts } from "./more-posts";
+import { PostCard } from "./post-card";
 import { GdCta, GdHead } from "./gd/blocks";
 import { ConsultWizard } from "./gd/consult-wizard";
 import { GdTourCard } from "./gd/tour-card";
@@ -50,9 +54,13 @@ const stopPhoto = (guides: GuideView[], id: string, index: number) => {
 };
 
 /** Home — full-screen cinematic poster hero, intro, about, featured tours, destinations, services, why us, gallery, consult, CTA. */
+/** posts shown before “Xem thêm” (two rows on a computer) */
+const HOME_POSTS = 6;
+
 export async function Home({ locale }: { locale: Locale }) {
   await connection(); // request-time: fresh "today" for the date picker, catalog from the memory cache
-  const [catalog, guides, videos] = await Promise.all([getCatalog(), getGuideViews(locale), getVideos()]);
+  const [catalog, guides, videos, postRows] = await Promise.all([getCatalog(), getGuideViews(locale), getVideos(), getPosts()]);
+  const posts = postRows.map((p) => viewPost(locale, p));
   const { settings, content } = catalog;
   const t = translator(locale);
   const services = viewServices(locale, catalog.services);
@@ -405,6 +413,41 @@ export async function Home({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+
+      {/* ---------- every blog post ---------- */}
+      {posts.length > 0 && (
+        <section className="gd-sec" id="blog">
+          <div className="gd-wrap">
+            <GdHead
+              kicker={t("Travel journal", "Nhật ký hành trình", "여행 저널")}
+              title={
+                <>
+                  {t("All our", "Tất cả", "모든")} <em>{t("stories & tips", "bài viết", "이야기와 팁")}</em>
+                </>
+              }
+              aside={
+                <Link className="gd-link" href={href(locale, "blog")}>
+                  {t("Open the blog", "Vào trang blog", "블로그 보기")} <Icon name="arrow" />
+                </Link>
+              }
+            />
+            <AutoTranslate source="en" target={locale}>
+              <div className="gb-grid">
+                {posts.slice(0, HOME_POSTS).map((p) => (
+                  <PostCard key={p.slug} post={p} locale={locale} />
+                ))}
+              </div>
+              {posts.length > HOME_POSTS && (
+                <MorePosts label={t(`Show ${posts.length - HOME_POSTS} more posts`, `Xem thêm ${posts.length - HOME_POSTS} bài viết`, `글 ${posts.length - HOME_POSTS}개 더 보기`)}>
+                  {posts.slice(HOME_POSTS).map((p) => (
+                    <PostCard key={p.slug} post={p} locale={locale} />
+                  ))}
+                </MorePosts>
+              )}
+            </AutoTranslate>
+          </div>
+        </section>
+      )}
 
       {/* ---------- free consultation ---------- */}
       <section className="cw-sec" id="booking">

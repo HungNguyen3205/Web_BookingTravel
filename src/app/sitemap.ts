@@ -16,9 +16,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
     ...services.map((s) => `/tours/${s.id}`),
     ...guides.map((g) => `/destinations/${g.id}`),
-    ...posts.map((p) => `/blog/${p.slug}`),
   ];
-  return paths.flatMap((path) =>
+  // studio articles: one address per written language; marked "not for Google" or first published elsewhere = left out
+  const articles = posts.flatMap((p) => {
+    const shown = Object.entries(p.studio ?? {}).filter(([, v]) => v.seo.robots !== "noindex" && (!v.seo.canonical || v.seo.canonical.endsWith(`/blog/${v.slug}`)));
+    const languages = Object.fromEntries(shown.map(([l, v]) => [l, `${siteUrl}/${l}/blog/${v.slug}`]));
+    return shown.map(([l, v]) => ({ url: languages[l], lastModified: v.updatedAt, changeFrequency: "weekly" as const, priority: 0.7, alternates: { languages } }));
+  });
+  paths.push(...posts.filter((p) => !p.studio).map((p) => `/blog/${p.slug}`));
+  const all: MetadataRoute.Sitemap = paths.flatMap((path) =>
     locales.map((lang) => ({
       url: `${siteUrl}/${lang}${path}`,
       changeFrequency: "weekly" as const,
@@ -26,4 +32,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages: Object.fromEntries(locales.map((l) => [l, `${siteUrl}/${l}${path}`])) },
     })),
   );
+  return [...all, ...articles];
 }

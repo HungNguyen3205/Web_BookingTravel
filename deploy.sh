@@ -49,6 +49,17 @@ else
   echo "Database: PGlite tại $PGLITE_DIR"
 fi
 
+# Ảnh của Blog Studio (src/lib/blog/storage.ts): mặc định nằm cạnh database, ngoài thư mục code, nên deploy không đụng tới.
+# Đường dẫn tương đối hoặc trong thư mục code sẽ rơi vào .next/standalone và MẤT ở lần deploy sau: chặn ngay từ đầu.
+BLOG_MEDIA="$(grep -E '^BLOG_MEDIA_DIR=' .env | tail -1 | cut -d= -f2- | tr -d "\"' " || true)"
+if [ -z "$BLOG_MEDIA" ] && [ -n "$PGLITE_DIR" ]; then BLOG_MEDIA="$(dirname "$PGLITE_DIR")/blog-media"; fi
+case "$BLOG_MEDIA" in
+  "$APP_DIR"|"$APP_DIR"/*) echo "✗ BLOG_MEDIA_DIR không được nằm trong $APP_DIR (deploy sẽ xóa mất ảnh blog)"; exit 1 ;;
+  /*) ;;
+  "") grep -qE '^BLOG_STORAGE=.?s3' .env || { echo "✗ Dùng PostgreSQL thì .env phải có BLOG_MEDIA_DIR (vd: $HOME/dndata/blog-media) hoặc BLOG_STORAGE=s3"; exit 1; } ;;
+  *) echo "✗ BLOG_MEDIA_DIR phải là đường dẫn tuyệt đối, vd: $HOME/dndata/blog-media"; exit 1 ;;
+esac
+
 # Hosting có hạn mức dung lượng: 23/12/2026 deploy hỏng hai lần vì hết chỗ ("Disk quota exceeded"), lần đầu ngay ở git pull.
 # Dọn mọi thứ tự tạo lại được TRƯỚC khi làm gì khác: cache npm, cache build của Next, bản sao database cho build còn sót.
 step "Dọn dung lượng"
@@ -137,6 +148,22 @@ if [ -n "$PGLITE_DIR" ] && [ -d "$PGLITE_DIR" ]; then
   cp -a "$PGLITE_DIR" "$BUILD_DB" || { rm -rf "$BUILD_DB"; echo "✗ Hết dung lượng khi chép database cho build. Database thật và bản sao lưu $BACKUP vẫn nguyên."; echo "  Xem mục nào nặng:  du -sh ~/* ~/.[!.]* | sort -h | tail"; exit 1; }
   echo "Dung lượng database và các bản sao:"
   { du -sh "$PGLITE_DIR" "${PGLITE_DIR}"-* 2>/dev/null || true; } | sed 's/^/  /'
+fi
+
+# Ảnh blog: "bản sao" bằng hard link — không tốn thêm dung lượng, vẫn còn ảnh nếu app lỡ xóa hoặc thay (app luôn ghi tệp mới, không sửa tệp cũ).
+# Chỉ giữ bản của lần deploy này. Bản này nằm cùng ổ đĩa: để phòng hỏng máy chủ, chép thêm một bản về máy khác (npm run blog:backup -- --photos-only).
+if [ -n "$BLOG_MEDIA" ] && [ -d "$BLOG_MEDIA" ]; then
+  step "Giữ một bản ảnh blog"
+  MEDIA_BACKUP="${BLOG_MEDIA}-auto-$(date +%Y%m%d-%H%M%S)"
+  rm -rf "${BLOG_MEDIA}"-auto-*.part
+  if cp -al "$BLOG_MEDIA" "$MEDIA_BACKUP.part" 2>/dev/null; then
+    for old in "${BLOG_MEDIA}"-auto-*; do [ "$old" = "$MEDIA_BACKUP.part" ] || rm -rf "$old"; done
+    mv "$MEDIA_BACKUP.part" "$MEDIA_BACKUP"
+    echo "✓ $MEDIA_BACKUP"
+  else
+    rm -rf "$MEDIA_BACKUP.part"
+    echo "! Hosting không cho hard link: bỏ qua bản sao ảnh blog để không tốn gấp đôi dung lượng (ảnh gốc ở $BLOG_MEDIA vẫn nguyên)."
+  fi
 fi
 
 step "Build (có thể mất vài phút)"

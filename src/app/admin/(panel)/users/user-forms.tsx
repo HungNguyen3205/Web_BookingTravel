@@ -14,6 +14,7 @@ const roleHints: Record<string, string> = {
   dispatcher: "Xem tour và danh sách khách đăng ký, cập nhật booking",
   accountant: "Booking, tài chính",
   marketing: "Dịch vụ, nội dung, cài đặt web, bảng giá",
+  blog: "Chỉ Blog Studio, theo website được giao (Blog Studio → Thành viên)",
 };
 
 export function UserForm({ values, isSelf }: { values: UserValues; isSelf: boolean }) {

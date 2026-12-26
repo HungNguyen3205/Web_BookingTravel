@@ -105,7 +105,7 @@ export async function savePost(_prev: ActionState, form: FormData): Promise<Acti
   }
   updateTag(POSTS_TAG);
   await audit(auth.user.id, id ? "update" : "create", "post", id || null, { slug, published: data.published, photos: photos.length });
-  redirect("/admin/blog?saved=1");
+  redirect("/admin/blog/old?saved=1");
 }
 
 export async function deletePost(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -115,7 +115,7 @@ export async function deletePost(_prev: ActionState, form: FormData): Promise<Ac
   await db.delete(schema.posts).where(eq(schema.posts.id, id));
   updateTag(POSTS_TAG);
   await audit(auth.user.id, "delete", "post", id);
-  redirect("/admin/blog?deleted=1");
+  redirect("/admin/blog/old?deleted=1");
 }
 
 /** Admin → Blog → "Link Facebook": one pasted link becomes a post (the Facebook post shown as it is); the title is optional. */
